@@ -8,3 +8,24 @@ services:
       - "7777:7777"
     volumes:
       - "./volumes/openfire:/var/lib/openfire"
+
+    xmpp-cli-1:
+      build:
+        context: .
+        dockerfile: Dockerfile
+      image: pcmagas/electron-dev
+      volumes:
+        - "/tmp/.X11-unix:/tmp/.X11-unix"
+      environment:
+        - DISPLAY=unix$DISPLAY
+      devices:
+        - "/dev/snd:/dev/snd"
+
+    xmpp-cli-2:
+      image: pcmagas/electron-dev
+      volumes:
+        - "/tmp/.X11-unix:/tmp/.X11-unix"
+      environment:
+        - DISPLAY=unix$DISPLAY
+      devices:
+        - "/dev/snd:/dev/snd"

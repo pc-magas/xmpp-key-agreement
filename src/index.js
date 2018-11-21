@@ -1,4 +1,6 @@
-import { app, BrowserWindow } from 'electron';
+const {app,BrowserWindow}=require('electron');
+// const app=electron.app;
+// const BrowserWindow=electron.BrowserWindow;
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (require('electron-squirrel-startup')) { // eslint-disable-line global-require
@@ -18,9 +20,12 @@ const createWindow = () => {
 
   // and load the index.html of the app.
   mainWindow.loadURL(`file://${__dirname}/index.html`);
+  var env = process.env.NODE_ENV || 'production';
 
-  // Open the DevTools.
-  mainWindow.webContents.openDevTools();
+  if(env==='dev'){
+    // Open the DevTools.
+    mainWindow.webContents.openDevTools();
+  }
 
   // Emitted when the window is closed.
   mainWindow.on('closed', () => {

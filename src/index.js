@@ -37,7 +37,7 @@ const createWindow = () => {
 
   const xmpp=require('./xmpp.js');
   console.log(xmpp)
-  xmpp.xmppCli(ipcMain,dialog);
+  xmpp.xmppCli(mainWindow,ipcMain,dialog);
 };
 
 // This method will be called when Electron has finished

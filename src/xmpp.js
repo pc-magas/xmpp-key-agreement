@@ -27,7 +27,7 @@ const initXmpp= function(xmpp){
 }
 
 
-const splitJId=function(jid){
+const splitJid=function(jid){
   if(jid.match(/^[\w.?]+@\w+.\w+$/)){
       return jid.split(/@/)
   } else {
@@ -36,33 +36,30 @@ const splitJId=function(jid){
 }
 
 
-module.exports.xmppCli=function(ipcMain,dialog){
+module.exports.xmppCli=function(mainWindow,ipcMain,dialog){
 
-  console.log("Cli called")
 
   ipcMain.on('login',(event,params)=>{
-    console.log("Ipc Called",params);
-
     if(!clientInstance){
-
       console.log("Client Works");
-
       let domain='';
       let username='';
-
       try{
-
           [username,domain]=splitJid(params.username)
-          clientInstance=new Client({
+          params.server="xmpp://"+params.server
+          console.log(username,domain,params.server)
+          clientInstance=new client({
+            'service': params.server,
             'domain': domain,
             'username':username,
             'password':params.password,
           })
           initXmpp(clientInstance)
       } catch(e) {
-        dialog.showErrorBox('Internal Error',e.message)
+        console.error('Internal Error',e.message)
+        console.error(e.stack)
+        clientInstance=null;
       }
-
     }
 
   });

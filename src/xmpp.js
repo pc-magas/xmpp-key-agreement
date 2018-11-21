@@ -1,13 +1,14 @@
 const {client, xml, jid} = require('@xmpp/client')
-const {} = require('electron');
 
 var clientInstance=null;
 
 console.log('xmpp.js loaded')
 
 const initXmpp= function(xmpp){
+
   xmpp.on('error', err => {
-    dialog.showErrorBox('Internal Error',err.toString())
+    console.error("Error occured",err.toString())
+    // dialog.showErrorBox('Internal Error',err.toString())
   })
 
   xmpp.on('offline', () => {
@@ -23,38 +24,35 @@ const initXmpp= function(xmpp){
     xmpp.stop()
   })
 
-  xmpp.start()
-}
+  process.on('unhandledRejection', function (reason, p) {
+    console.error('Possibly Unhandled Rejection at: Promise ', p, ' reason: ', reason)
+  })
 
-
-const splitJid=function(jid){
-  if(jid.match(/^[\w.?]+@\w+.\w+$/)){
-      return jid.split(/@/)
-  } else {
-    throw new Error("You have not provided correct jabber id");
+  try{
+    xmpp.start()
+  } catch(e) {
+    console.error(e.message)
   }
 }
-
 
 module.exports.xmppCli=function(mainWindow,ipcMain,dialog){
 
 
   ipcMain.on('login',(event,params)=>{
+    let jidVal=jid(params.username);
+    params.server="xmpp://"+params.server
+    console.log(jidVal.getLocal(),jidVal.getDomain(),params.server)
+
     if(!clientInstance){
       console.log("Client Works");
-      let domain='';
-      let username='';
       try{
-          [username,domain]=splitJid(params.username)
-          params.server="xmpp://"+params.server
-          console.log(username,domain,params.server)
           clientInstance=new client({
-            'service': params.server,
-            'domain': domain,
-            'username':username,
+            'service':params.server,
+            'domain': jidVal.getDomain(),
+            'username':jidVal.getLocal(),
             'password':params.password,
           })
-          initXmpp(clientInstance)
+          initXmpp(clientInstance,mainWindow)
       } catch(e) {
         console.error('Internal Error',e.message)
         console.error(e.stack)

@@ -64,3 +64,9 @@ app.on('activate', () => {
 
 // In this file you can include the rest of your app's specific main process
 // code. You can also put them in separate files and import them here.
+
+app.on('certificate-error', (event, webContents, url, error, certificate, callback) => {
+     event.preventDefault();
+     console.error(error.message);
+     callback(true);
+ });

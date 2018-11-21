@@ -1,4 +1,4 @@
-const {app,BrowserWindow}=require('electron');
+const {app,BrowserWindow,ipcMain,dialog}=require('electron');
 // const app=electron.app;
 // const BrowserWindow=electron.BrowserWindow;
 
@@ -12,6 +12,7 @@ if (require('electron-squirrel-startup')) { // eslint-disable-line global-requir
 let mainWindow;
 
 const createWindow = () => {
+  console.log("Message");
   // Create the browser window.
   mainWindow = new BrowserWindow();
 
@@ -33,6 +34,10 @@ const createWindow = () => {
   });
 
   mainWindow.maximize();
+
+  const xmpp=require('./xmpp.js');
+  console.log(xmpp)
+  xmpp.xmppCli(ipcMain,dialog);
 };
 
 // This method will be called when Electron has finished

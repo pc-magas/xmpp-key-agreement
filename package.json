@@ -5,7 +5,7 @@
   "description": "Key agreements On top of XMPP",
   "main": "src/index.js",
   "scripts": {
-    "start": "NODE_ENV=dev electron src/index.js && docker-compose up -d",
+    "start": "NODE_ENV=dev ELECTRON_ENABLE_LOGGING=1 electron src/index.js",
     "prod": "NODE_ENV=prod electron src/index.js"
   },
   "keywords": [

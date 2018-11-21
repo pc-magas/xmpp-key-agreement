@@ -19,7 +19,7 @@ const createWindow = () => {
   });
 
   // and load the index.html of the app.
-  mainWindow.loadURL(`file://${__dirname}/index.html`);
+  mainWindow.loadURL(`file://${__dirname}/ui/index.html`);
   var env = process.env.NODE_ENV || 'production';
 
   if(env==='dev'){

@@ -2,9 +2,43 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title></title>
+    <title>Login Page</title>
+
+    <link rel="stylesheet" href="../../node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <style>
+      html, body, .container-fluid {
+          height: 100%;
+      }
+
+      #form_wrapper{
+          border:1px solid;
+          border-radius: 10px;
+      }
+    </style>
+
+    <script>window.$ = window.jQuery = require('../../node_modules/jquery/dist/jquery.min.js');</script>
+    <script src="../../node_modules/jquery/dist/jquery.min.js"></script>
   </head>
-  <body>
-    Well hey there!!!
+  <body class="bg-secondary">
+    <div class="container-fluid d-flex justify-content-center align-items-center">
+      <div id="form_wrapper" class="p-2" style="background-color:white;">
+          <h1 class="text-center">XMPP KEY AGREEMENT CLI</h1>
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="server">XMPP Server</label>
+              <input id="server" class="form-control" type="text" name="server" placeholder="eg. example.com" required>
+            </div>
+            <div class="form-group">
+              <label for="username">Username</label>
+              <input id="username" class="form-control" type="text" name="username" placeholder="eg. user@example.com" required>
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input id="password" class="form-control" type="text" name="password" placeholder="Type your password here" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Login</button>
+          </form>
+      </div>
+    </div>
   </body>
 </html>

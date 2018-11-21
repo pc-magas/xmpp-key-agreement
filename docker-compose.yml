@@ -6,9 +6,11 @@ services:
       - "9090:9090"
       - "5222:5222"
       - "7777:7777"
+      - "7070:7070"
+      - "7443:7443"
     volumes:
       - "./volumes/openfire:/var/lib/openfire"
-  # 
+  #
   # xmpp-cli-1:
   #     build:
   #       context: .

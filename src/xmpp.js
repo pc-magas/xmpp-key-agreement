@@ -37,6 +37,7 @@ const destructClient = (xmpp) => {
   connectionInfo = {};
   clientInstance = null;
   logedin = false;
+  connectionCounter = 10;
   xmpp.stop();
 };
 
@@ -80,17 +81,14 @@ const initXmpp = (xmpp, ipcMain, dialogsHelper) => {
 
   xmpp.reconnect.on('reconnecting', () => {
     if (connectionCounter === 0) {
-      console.log("Fail");
-      destructClient();
       dialogsHelper.errorDialog('Connection Error', `Failed to connect into ${connectionInfo.service}.`);
+      destructClient();
     }
     connectionCounter -= 1;
   });
 
   xmpp.start().catch((e) => {
-    // clientInstance=null;
-    console.error('RRRR');
-    console.error(e.message);
+    console.error('Debug error', e.message);
   });
 };
 

@@ -19,7 +19,7 @@ if (require('electron-squirrel-startup')) { // eslint-disable-line global-requir
 let mainWindow;
 
 const createWindow = () => {
-  console.log("Message");
+
   // Create the browser window.
   mainWindow = new BrowserWindow();
 

@@ -2,7 +2,7 @@ const {app, BrowserWindow, ipcMain, session} = require('electron');
 const xmpp = require('./xmpp.js');
 const dialogModule = require('./dialogs.js');
 
-var env = process.env.NODE_ENV || 'production';
+const env = process.env.NODE_ENV || 'production';
 
 //Generic on development configuration
 if (env === 'dev' || env === 'debug') {

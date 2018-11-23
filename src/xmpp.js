@@ -28,7 +28,7 @@ const sanitizeServerUrl=function(url){
 * @param {Object} ipcMain The interpocess communicator
 * @param {Object} dialogsHelper The helper to create the dialogs
 */
-const initXmpp = function(xmpp,ipcMain,dialogsHelper){
+const initXmpp = function(xmpp, ipcMain, dialogsHelper){
 
   xmpp.on('error', err => {
     console.error("Error occured",err.toString())

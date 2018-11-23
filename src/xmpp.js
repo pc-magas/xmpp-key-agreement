@@ -8,7 +8,7 @@ const initXmpp= function(xmpp,mainWindow,dialog){
 
   xmpp.on('error', err => {
     console.error("Error occured",err.toString())
-    dialog.showErrorBox('Internal Error',err.toString())
+    dialog.showErrorBox(mainWindow,'Internal Error',err.toString())
   })
 
   xmpp.on('offline', () => {
@@ -16,7 +16,11 @@ const initXmpp= function(xmpp,mainWindow,dialog){
   })
 
   xmpp.on('online', async address => {
-    dialog.showMessageBox({'type':'info','message':"Online as:"+address.toString()})
+    dialog.showMessageBox(mainWindow,{
+      'type':'info',
+      'message':"Online as:"+address.toString(),
+      'buttons': ["OK"]
+    })
   })
 
   xmpp.on('stanza', stanza => {

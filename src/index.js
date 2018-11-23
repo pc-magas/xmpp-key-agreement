@@ -5,7 +5,7 @@ const dialogModule=require('./dialogs.js');
 var env = process.env.NODE_ENV || 'production';
 
 //Generic on development configuration
-if(env==='dev'){
+if(env==='dev' || env=='debug'){
   process.env.NODE_TLS_REJECT_UNAUTHORIZED=0;
 }
 

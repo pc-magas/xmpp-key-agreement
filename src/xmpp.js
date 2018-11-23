@@ -23,19 +23,44 @@ const sanitizeServerUrl=function(url){
 };
 
 /**
+ * Object of regular expressions
+ * That match various library generated errors
+ */
+const errorRegex={
+  'DNS_NOT_FOUND':/^getaddrinfo ENOTFOUND/,
+  'AUTH_FAILED':/^not-authorized/
+}
+
+const destructClient = (xmpp) => {
+  xmpp.stop();
+};
+
+/**
 * Bootstrap xmpp client
 * @param {Object} xmpp The xmpp client
 * @param {Object} ipcMain The interpocess communicator
 * @param {Object} dialogsHelper The helper to create the dialogs
 */
-const initXmpp =  (xmpp, ipcMain, dialogsHelper) => {
+const initXmpp = (xmpp, ipcMain, dialogsHelper) => {
+
   xmpp.on('error', (err) => {
-    console.error("Error occured",err.toString())
-    dialogsHelper.errorDialog('Internal Error',err.toString())
+    console.error("Error occured", err.message, Object.getPrototypeOf(err));
+
+    if(errorRegex.DNS_NOT_FOUND.test(err.message)){
+      dialogsHelper.errorDialog('Connection Error', `The provided server ${connectionInfo.service} does not exist.`);
+      destructClient(xmpp);
+    } else if(errorRegex.AUTH_FAILED.test(err.message)){
+      dialogsHelper.errorDialog('Authentication Error', "The provided username and password are not valid");
+      destructClient(xmpp);
+    }
   });
 
   xmpp.on('offline', () => {
     console.log('🛈', 'offline');
+
+    connectionInfo={};
+    clientInstance=null;
+    logedin=false;
   });
 
   xmpp.on('online', async (address) => {

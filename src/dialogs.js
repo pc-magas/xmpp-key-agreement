@@ -7,8 +7,8 @@ module.exports=function(mainWindow){
   * @param {string} title The title of the dialog
   * @param {string} message The message of the dialog
   */
-  this.messageDialog=(title,message)=>{
-    dialog.showMessageBox(mainWindow,{
+  this.messageDialog=(title, message) => {
+    dialog.showMessageBox(mainWindow, {
       'type':'info',
       'title':title,
       'message':message,
@@ -21,7 +21,7 @@ module.exports=function(mainWindow){
   * @param {string} title The title of the dialog
   * @param {string} message The message of the dialog
   */
-  this.errorDialog=(title,message)=>{
-    dialog.showErrorBox(mainWindow,title,message)
-  }
+  this.errorDialog = (title, message) => {
+    dialog.showErrorBox(title, message);
+  };
 }

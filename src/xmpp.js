@@ -28,7 +28,7 @@ const sanitizeServerUrl=function(url){
 * @param {Object} ipcMain The interpocess communicator
 * @param {Object} dialogsHelper The helper to create the dialogs
 */
-const initXmpp=function(xmpp,ipcMain,dialogsHelper){
+const initXmpp = function(xmpp,ipcMain,dialogsHelper){
 
   xmpp.on('error', err => {
     console.error("Error occured",err.toString())
@@ -36,12 +36,12 @@ const initXmpp=function(xmpp,ipcMain,dialogsHelper){
   });
 
   xmpp.on('offline', () => {
-    console.log('🛈', 'offline')
-  })
+    console.log('🛈', 'offline');
+  });
 
   xmpp.on('online', async address => {
-    logedin=true;
-    dialogsHelper.messageDialog('Connection Sucess',"Online as:"+address.toString())
+    logedin = true;
+    dialogsHelper.messageDialog('Connection Sucess', "Online as:"+address.toString() )
   });
 
   xmpp.on('stanza', stanza => {
@@ -56,13 +56,13 @@ const initXmpp=function(xmpp,ipcMain,dialogsHelper){
   });
 };
 
-module.exports.xmppCli = function ( mainWindow, ipcMain, dialogsHelper) {
+module.exports.xmppCli = function (mainWindow, ipcMain, dialogsHelper) {
 
 
-  ipcMain.on('login',(event,params)=>{
+  ipcMain.on('login', ( event, params )=> {
 
-    const jidVal=jid(params.username);
-    const serverUrl=sanitizeServerUrl(params.server);
+    const jidVal = jid(params.username);
+    const serverUrl = sanitizeServerUrl(params.server);
 
     if (!clientInstance){
       try {

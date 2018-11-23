@@ -38,8 +38,8 @@ const createWindow = () => {
 
   mainWindow.maximize();
 
-  var dialogsHelper=new dialogModule(mainWindow);
-  xmpp.xmppCli(mainWindow,ipcMain,dialogsHelper);
+  const dialogsHelper = new dialogModule(mainWindow);
+  xmpp.xmppCli(mainWindow, ipcMain, dialogsHelper);
 };
 
 // This method will be called when Electron has finished

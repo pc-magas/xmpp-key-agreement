@@ -35,7 +35,7 @@ const errorRegex = {
 
 const destructClient = (xmpp, completeDestruction) => {
   xmpp.stop();
-  if(completeDestruction){
+  if(completeDestruction) {
     connectionInfo = {};
     clientInstance = null;
     logedin = false;

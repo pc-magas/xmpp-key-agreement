@@ -1,5 +1,7 @@
 const {client, xml, jid} = require('@xmpp/client')
 
+process.env.NODE_TLS_REJECT_UNAUTHORIZED=0;
+
 const initXmpp=function(xmpp){
 
   xmpp.on('error', err => {
@@ -15,6 +17,10 @@ const initXmpp=function(xmpp){
     dialog.showMessageBox({'type':'info','message':"Online as:"+address.toString()})
   })
 
+  xmpp.once('open',function(el){
+    console.log(el);
+  })
+
   xmpp.on('stanza', stanza => {
     console.log('⮈', stanza.toString())
     xmpp.stop()
@@ -24,16 +30,21 @@ const initXmpp=function(xmpp){
     console.error('Possibly Unhandled Rejection at: Promise ', p, ' reason: ', reason)
   })
 
-  try{
-    xmpp.start()
-  } catch(e) {
-    console.error(e.message)
-  }
+  process.on('unhandledError', function (reason, p) {
+    console.error('Possibly Unhandled Rejection at: Promise ', p, ' reason: ', reason)
+  })
+
+  xmpp.start().then(address =>{
+      console.log(address)
+  }).catch(e =>{
+    console.error("Error Occured",e)
+  })
+
 }
 
 try{
   clientInstance=new client({
-    'service':"xmpp://0.0.0.0:5222",
+    'service':"xmpps://0.0.0.0:5222",
     'domain': "example.com",
     'username':"admin",
     'password':"admin",

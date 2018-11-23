@@ -1,10 +1,10 @@
-const {app, BrowserWindow, ipcMain, session} = require('electron');
+const { app, BrowserWindow, ipcMain } = require('electron');
 const xmpp = require('./xmpp.js');
 const dialogModule = require('./dialogs.js');
 
 const env = process.env.NODE_ENV || 'production';
 
-//Generic on development configuration
+// Generic on development configuration
 if (env === 'dev' || env === 'debug') {
   process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0;
 }
@@ -26,7 +26,7 @@ const createWindow = () => {
   // and load the index.html of the app.
   mainWindow.loadURL(`file://${__dirname}/ui/index.html`);
 
-  //On development environment window specific code
+  // On development environment window specific code
   if (env === 'dev') {
     mainWindow.webContents.openDevTools();
   }

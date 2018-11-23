@@ -1,4 +1,6 @@
-const {app,BrowserWindow,ipcMain,dialog}=require('electron');
+const {app,BrowserWindow,ipcMain}=require('electron');
+const xmpp=require('./xmpp.js');
+const dialogModule=require('./dialogs.js');
 
 var env = process.env.NODE_ENV || 'production';
 
@@ -26,23 +28,18 @@ const createWindow = () => {
 
   //On development environment window specific code
   if(env==='dev'){
-    // Open the DevTools.
     mainWindow.webContents.openDevTools();
   }
 
   // Emitted when the window is closed.
   mainWindow.on('closed', () => {
-    // Dereference the window object, usually you would store windows
-    // in an array if your app supports multi windows, this is the time
-    // when you should delete the corresponding element.
     mainWindow = null;
   });
 
   mainWindow.maximize();
 
-  const xmpp=require('./xmpp.js');
-  console.log(xmpp)
-  xmpp.xmppCli(mainWindow,ipcMain,dialog);
+  var dialogsHelper=new dialogModule(mainWindow);
+  xmpp.xmppCli(mainWindow,ipcMain,dialogsHelper);
 };
 
 // This method will be called when Electron has finished

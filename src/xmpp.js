@@ -4,11 +4,11 @@ var clientInstance=null;
 
 console.log('xmpp.js loaded')
 
-const initXmpp= function(xmpp,mainWindow,dialog){
+const initXmpp= function(xmpp,dialogsHelper){
 
   xmpp.on('error', err => {
     console.error("Error occured",err.toString())
-    dialog.showErrorBox(mainWindow,'Internal Error',err.toString())
+    dialogsHelper.errorDialog('Internal Error',err.toString())
   })
 
   xmpp.on('offline', () => {
@@ -16,11 +16,12 @@ const initXmpp= function(xmpp,mainWindow,dialog){
   })
 
   xmpp.on('online', async address => {
-    dialog.showMessageBox(mainWindow,{
-      'type':'info',
-      'message':"Online as:"+address.toString(),
-      'buttons': ["OK"]
-    })
+    // dialog.showMessageBox(mainWindow,{
+    //   'type':'info',
+    //   'message':"Online as:"+address.toString(),
+    //   'buttons': ["OK"]
+    // })
+    dialogsHelper.messageDialog('Connection Sucess',"Online as:"+address.toString())
   })
 
   xmpp.on('stanza', stanza => {
@@ -37,10 +38,11 @@ const initXmpp= function(xmpp,mainWindow,dialog){
   });
 }
 
-module.exports.xmppCli=function(mainWindow,ipcMain,dialog){
+module.exports.xmppCli=function(mainWindow,ipcMain,dialogsHelper){
 
 
   ipcMain.on('login',(event,params)=>{
+
     let jidVal=jid(params.username);
     params.server="xmpp://"+params.server
     console.log(jidVal.getLocal(),jidVal.getDomain(),params.server)
@@ -54,7 +56,7 @@ module.exports.xmppCli=function(mainWindow,ipcMain,dialog){
             'username':jidVal.getLocal(),
             'password':params.password,
           })
-          initXmpp(clientInstance,mainWindow,dialog)
+          initXmpp(clientInstance,dialogsHelper)
       } catch(e) {
         console.error('Internal Error',e.message)
         console.error(e.stack)

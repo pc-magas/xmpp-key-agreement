@@ -1,6 +1,6 @@
 const {dialog}=require('electron');
 
-module.exports.dialogModule=function(mainWindow){
+module.exports=function(mainWindow){
 
   /**
   * A simple message Dialog
@@ -9,7 +9,8 @@ module.exports.dialogModule=function(mainWindow){
   */
   this.messageDialog=(title,message)=>{
     dialog.showMessageBox(mainWindow,{
-      'type':title,
+      'type':'info',
+      'title':title,
       'message':message,
       'buttons': ["OK"]
     });

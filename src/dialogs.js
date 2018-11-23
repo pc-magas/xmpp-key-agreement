@@ -1,20 +1,19 @@
-const {dialog}=require('electron');
+const { dialog } = require('electron');
 
-module.exports=function(mainWindow){
-
+module.exports = function (mainWindow) {
   /**
   * A simple message Dialog
   * @param {string} title The title of the dialog
   * @param {string} message The message of the dialog
   */
-  this.messageDialog=(title, message) => {
+  this.messageDialog = (title, message) => {
     dialog.showMessageBox(mainWindow, {
-      'type':'info',
-      'title':title,
-      'message':message,
-      'buttons': ["OK"]
+      type: 'info',
+      title: title,
+      message: message,
+      buttons: ['OK'],
     });
-  }
+  };
 
   /**
   * A simple error Dialog
@@ -24,4 +23,4 @@ module.exports=function(mainWindow){
   this.errorDialog = (title, message) => {
     dialog.showErrorBox(title, message);
   };
-}
+};

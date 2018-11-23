@@ -28,9 +28,8 @@ const sanitizeServerUrl=function(url){
 * @param {Object} ipcMain The interpocess communicator
 * @param {Object} dialogsHelper The helper to create the dialogs
 */
-const initXmpp = function(xmpp, ipcMain, dialogsHelper){
-
-  xmpp.on('error', err => {
+const initXmpp =  (xmpp, ipcMain, dialogsHelper) => {
+  xmpp.on('error', (err) => {
     console.error("Error occured",err.toString())
     dialogsHelper.errorDialog('Internal Error',err.toString())
   });
@@ -39,7 +38,7 @@ const initXmpp = function(xmpp, ipcMain, dialogsHelper){
     console.log('🛈', 'offline');
   });
 
-  xmpp.on('online', async address => {
+  xmpp.on('online', async (address) => {
     logedin = true;
     dialogsHelper.messageDialog('Connection Sucess', "Online as:"+address.toString() )
   });
@@ -56,7 +55,13 @@ const initXmpp = function(xmpp, ipcMain, dialogsHelper){
   });
 };
 
-module.exports.xmppCli = function (mainWindow, ipcMain, dialogsHelper) {
+/**
+ * Main xmpp connection constructor and handler
+ * @param mainWindow {Object} The main window
+ * @param ipcMain {Object} A way to send events to the ui
+ * @param dialogsHelper {Object} Helper to proviude common ways to handle dialogs
+ */
+module.exports.xmppCli = (mainWindow, ipcMain, dialogsHelper) => {
 
 
   ipcMain.on('login', ( event, params )=> {

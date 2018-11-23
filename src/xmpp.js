@@ -4,11 +4,11 @@ var clientInstance=null;
 
 console.log('xmpp.js loaded')
 
-const initXmpp= function(xmpp){
+const initXmpp= function(xmpp,mainWindow,dialog){
 
   xmpp.on('error', err => {
     console.error("Error occured",err.toString())
-    // dialog.showErrorBox('Internal Error',err.toString())
+    dialog.showErrorBox('Internal Error',err.toString())
   })
 
   xmpp.on('offline', () => {
@@ -28,11 +28,9 @@ const initXmpp= function(xmpp){
     console.error('Possibly Unhandled Rejection at: Promise ', p, ' reason: ', reason)
   })
 
-  try{
-    xmpp.start()
-  } catch(e) {
+  xmpp.start().catch(e =>{
     console.error(e.message)
-  }
+  });
 }
 
 module.exports.xmppCli=function(mainWindow,ipcMain,dialog){
@@ -52,7 +50,7 @@ module.exports.xmppCli=function(mainWindow,ipcMain,dialog){
             'username':jidVal.getLocal(),
             'password':params.password,
           })
-          initXmpp(clientInstance,mainWindow)
+          initXmpp(clientInstance,mainWindow,dialog)
       } catch(e) {
         console.error('Internal Error',e.message)
         console.error(e.stack)

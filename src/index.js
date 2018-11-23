@@ -1,6 +1,11 @@
 const {app,BrowserWindow,ipcMain,dialog}=require('electron');
-// const app=electron.app;
-// const BrowserWindow=electron.BrowserWindow;
+
+var env = process.env.NODE_ENV || 'production';
+
+//Generic on development configuration
+if(env==='dev'){
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED=0;
+}
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (require('electron-squirrel-startup')) { // eslint-disable-line global-require
@@ -18,8 +23,8 @@ const createWindow = () => {
 
   // and load the index.html of the app.
   mainWindow.loadURL(`file://${__dirname}/ui/index.html`);
-  var env = process.env.NODE_ENV || 'production';
 
+  //On development environment window specific code
   if(env==='dev'){
     // Open the DevTools.
     mainWindow.webContents.openDevTools();
@@ -64,9 +69,3 @@ app.on('activate', () => {
 
 // In this file you can include the rest of your app's specific main process
 // code. You can also put them in separate files and import them here.
-
-app.on('certificate-error', (event, webContents, url, error, certificate, callback) => {
-     event.preventDefault();
-     console.error(error.message);
-     callback(true);
- });

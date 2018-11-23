@@ -27,7 +27,7 @@ const createWindow = () => {
   mainWindow.loadURL(`file://${__dirname}/ui/index.html`);
 
   //On development environment window specific code
-  if(env==='dev'){
+  if (env === 'dev') {
     mainWindow.webContents.openDevTools();
   }
 

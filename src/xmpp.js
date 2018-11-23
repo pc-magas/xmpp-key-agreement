@@ -1,10 +1,31 @@
 const {client, xml, jid} = require('@xmpp/client')
 
 var clientInstance=null;
+var logedin=false;
+var connectionInfo=null;
 
-console.log('xmpp.js loaded')
+/**
+* Check if user is loged in
+*/
+const isLogedIn=function(){
+  return clientInstance!==null && logedin;
+}
 
-const initXmpp= function(xmpp,dialogsHelper){
+const sanitizeServerUrl=function(url){
+  if(!/^xmpp(s)?:\/\//.test(url)){
+    url="xmpp://"+url;
+  }
+
+  return url
+}
+
+/**
+* Bootstrap xmpp client
+* @param {Object} xmpp The xmpp client
+* @param {Object} ipcMain The interpocess communicator
+* @param {Object} dialogsHelper The helper to create the dialogs
+*/
+const initXmpp=function(xmpp,ipcMain,dialogsHelper){
 
   xmpp.on('error', err => {
     console.error("Error occured",err.toString())
@@ -16,11 +37,7 @@ const initXmpp= function(xmpp,dialogsHelper){
   })
 
   xmpp.on('online', async address => {
-    // dialog.showMessageBox(mainWindow,{
-    //   'type':'info',
-    //   'message':"Online as:"+address.toString(),
-    //   'buttons': ["OK"]
-    // })
+    logedin=true;
     dialogsHelper.messageDialog('Connection Sucess',"Online as:"+address.toString())
   })
 
@@ -29,11 +46,9 @@ const initXmpp= function(xmpp,dialogsHelper){
     xmpp.stop()
   })
 
-  process.on('unhandledRejection', function (reason, p) {
-    console.error('Possibly Unhandled Rejection at: Promise ', p, ' reason: ', reason)
-  })
-
   xmpp.start().catch(e =>{
+    // clientInstance=null;
+    console.error("RRRR");
     console.error(e.message)
   });
 }
@@ -44,19 +59,18 @@ module.exports.xmppCli=function(mainWindow,ipcMain,dialogsHelper){
   ipcMain.on('login',(event,params)=>{
 
     let jidVal=jid(params.username);
-    params.server="xmpp://"+params.server
-    console.log(jidVal.getLocal(),jidVal.getDomain(),params.server)
+    params.server=sanitizeServerUrl(params.server);
 
     if(!clientInstance){
-      console.log("Client Works");
       try{
-          clientInstance=new client({
+          connectionInfo={
             'service':params.server,
             'domain': jidVal.getDomain(),
             'username':jidVal.getLocal(),
             'password':params.password,
-          })
-          initXmpp(clientInstance,dialogsHelper)
+          };
+          clientInstance=new client(connectionInfo);
+          initXmpp(clientInstance,ipcMain,dialogsHelper)
       } catch(e) {
         console.error('Internal Error',e.message)
         console.error(e.stack)

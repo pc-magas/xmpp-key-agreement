@@ -1,12 +1,12 @@
-const {app,BrowserWindow,ipcMain}=require('electron');
-const xmpp=require('./xmpp.js');
-const dialogModule=require('./dialogs.js');
+const {app, BrowserWindow, ipcMain, session} = require('electron');
+const xmpp = require('./xmpp.js');
+const dialogModule = require('./dialogs.js');
 
 var env = process.env.NODE_ENV || 'production';
 
 //Generic on development configuration
-if(env==='dev' || env=='debug'){
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED=0;
+if (env === 'dev' || env === 'debug') {
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0;
 }
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.

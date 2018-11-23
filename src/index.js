@@ -19,7 +19,6 @@ if (require('electron-squirrel-startup')) { // eslint-disable-line global-requir
 let mainWindow;
 
 const createWindow = () => {
-
   // Create the browser window.
   mainWindow = new BrowserWindow();
 
@@ -38,6 +37,7 @@ const createWindow = () => {
 
   mainWindow.maximize();
 
+  // eslint-disable-next-line new-cap
   const dialogsHelper = new dialogModule(mainWindow);
   xmpp.xmppCli(mainWindow, ipcMain, dialogsHelper);
 };
@@ -66,6 +66,6 @@ app.on('activate', () => {
 
 // In this file you can include the rest of your app's specific main process
 // code. You can also put them in separate files and import them here.
-process.on('unhandledRejection', function (reason, p) {
-  console.error('Possibly Unhandled Rejection at: Promise ', p, ' reason: ', reason)
-})
+process.on('unhandledRejection', (reason, p) => {
+  console.error('Possibly Unhandled Rejection at: Promise ', p, ' reason: ', reason);
+});

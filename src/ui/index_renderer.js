@@ -1,11 +1,10 @@
-$(document).ready(function(){
+$(document).ready(() => {
   const ipcRenderer = require('electron').ipcRenderer;
 
-  $("#loginForm").on('submit',function(e) {
+  $('#loginForm').on('submit', function (e) {
     e.preventDefault();
-    //https://stackoverflow.com/a/29000408/4706711
-    let data=$(this).serializeArray().reduce(function(a, x) { a[x.name] = x.value; return a; }, {});
-    ipcRenderer.send('login',data)
-  })
-
-})
+    // https://stackoverflow.com/a/29000408/4706711
+    const data = $(this).serializeArray().reduce((a, x) => { a[x.name] = x.value; return a; }, {});
+    ipcRenderer.send('login', data);
+  });
+});

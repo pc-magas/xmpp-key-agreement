@@ -9,15 +9,18 @@ var connectionInfo=null;
 */
 const isLogedIn=function(){
   return clientInstance!==null && logedin;
-}
+};
 
+/**
+ * @param {String} url The connection url
+ */
 const sanitizeServerUrl=function(url){
   if(!/^xmpp(s)?:\/\//.test(url)){
     url="xmpp://"+url;
   }
 
-  return url
-}
+  return url;
+};
 
 /**
 * Bootstrap xmpp client
@@ -30,7 +33,7 @@ const initXmpp=function(xmpp,ipcMain,dialogsHelper){
   xmpp.on('error', err => {
     console.error("Error occured",err.toString())
     dialogsHelper.errorDialog('Internal Error',err.toString())
-  })
+  });
 
   xmpp.on('offline', () => {
     console.log('🛈', 'offline')
@@ -39,45 +42,45 @@ const initXmpp=function(xmpp,ipcMain,dialogsHelper){
   xmpp.on('online', async address => {
     logedin=true;
     dialogsHelper.messageDialog('Connection Sucess',"Online as:"+address.toString())
-  })
+  });
 
   xmpp.on('stanza', stanza => {
     console.log('⮈', stanza.toString())
-    xmpp.stop()
-  })
+    xmpp.stop();
+  });
 
-  xmpp.start().catch(e =>{
+  xmpp.start().catch( e => {
     // clientInstance=null;
     console.error("RRRR");
-    console.error(e.message)
+    console.error(e.message);
   });
-}
+};
 
-module.exports.xmppCli=function(mainWindow,ipcMain,dialogsHelper){
+module.exports.xmppCli = function ( mainWindow, ipcMain, dialogsHelper) {
 
 
   ipcMain.on('login',(event,params)=>{
 
-    let jidVal=jid(params.username);
-    params.server=sanitizeServerUrl(params.server);
+    const jidVal=jid(params.username);
+    const serverUrl=sanitizeServerUrl(params.server);
 
-    if(!clientInstance){
-      try{
-          connectionInfo={
-            'service':params.server,
-            'domain': jidVal.getDomain(),
-            'username':jidVal.getLocal(),
-            'password':params.password,
+    if (!clientInstance){
+      try {
+          connectionInfo = {
+            'service' : serverUrl,
+            'domain' : jidVal.getDomain(),
+            'username' : jidVal.getLocal(),
+            'password': params.password,
           };
-          clientInstance=new client(connectionInfo);
-          initXmpp(clientInstance,ipcMain,dialogsHelper)
-      } catch(e) {
-        console.error('Internal Error',e.message)
-        console.error(e.stack)
-        clientInstance=null;
+          clientInstance = new client(connectionInfo);
+          initXmpp( clientInstance, ipcMain, dialogsHelper);
+      } catch (e) {
+
+        console.error('Internal Error', e.message);
+        console.error(e.stack);
+        clientInstance = null;
       }
     }
-
   });
 
-}
+};

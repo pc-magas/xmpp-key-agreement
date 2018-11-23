@@ -1,0 +1,26 @@
+const {dialog}=require('electron');
+
+module.exports.dialogModule=function(mainWindow){
+
+  /**
+  * A simple message Dialog
+  * @param {string} title The title of the dialog
+  * @param {string} message The message of the dialog
+  */
+  this.messageDialog=(title,message)=>{
+    dialog.showMessageBox(mainWindow,{
+      'type':title,
+      'message':message,
+      'buttons': ["OK"]
+    });
+  }
+
+  /**
+  * A simple error Dialog
+  * @param {string} title The title of the dialog
+  * @param {string} message The message of the dialog
+  */
+  this.errorDialog=(title,message)=>{
+    dialog.showErrorBox(mainWindow,title,message)
+  }
+}

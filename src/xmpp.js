@@ -33,12 +33,14 @@ const errorRegex = {
   AUTH_FAILED: /^not-authorized/,
 };
 
-const destructClient = (xmpp) => {
-  connectionInfo = {};
-  clientInstance = null;
-  logedin = false;
-  connectionCounter = 10;
+const destructClient = (xmpp, completeDestruction) => {
   xmpp.stop();
+  if(completeDestruction){
+    connectionInfo = {};
+    clientInstance = null;
+    logedin = false;
+    connectionCounter = 10;
+  }
 };
 
 /**
@@ -47,20 +49,23 @@ const destructClient = (xmpp) => {
 * @param {Object} ipcMain The interpocess communicator
 * @param {Object} dialogsHelper The helper to create the dialogs
 */
-const initXmpp = (xmpp, ipcMain, dialogsHelper) => {
+const initXmpp = (xmpp, ipcMain, dialogsHelper, mainWindow) => {
   xmpp.on('error', (err) => {
     console.error('Error occured', err.message, Object.getPrototypeOf(err));
 
     if (errorRegex.DNS_NOT_FOUND.test(err.message)) {
       dialogsHelper.errorDialog('Connection Error', `The provided server ${connectionInfo.service} does not exist.`);
+      mainWindow.webContents.send('disconnected', false, 'server');
       destructClient(xmpp);
     } else if (errorRegex.AUTH_FAILED.test(err.message)) {
       dialogsHelper.errorDialog('Authentication Error', 'The provided username and password are not valid');
+      mainWindow.webContents.send('disconnected', false, 'credentials');
       destructClient(xmpp);
     }
   });
 
   xmpp.on('offline', () => {
+    mainWindow.webContents.send('disconnected');
     console.log('🛈', 'offline');
   });
 
@@ -72,7 +77,7 @@ const initXmpp = (xmpp, ipcMain, dialogsHelper) => {
 
   xmpp.on('stanza', (stanza) => {
     console.log('⮈', stanza.toString());
-    destructClient();
+    destructClient(xmpp, true);
   });
 
   xmpp.on('reconnecting', () => {
@@ -112,7 +117,7 @@ module.exports.xmppCli = (mainWindow, ipcMain, dialogsHelper) => {
             password: params.password,
           };
         clientInstance = new client(connectionInfo);
-        initXmpp(clientInstance, ipcMain, dialogsHelper);
+        initXmpp(clientInstance, ipcMain, dialogsHelper, mainWindow);
       } catch (e) {
         console.error('Internal Error', e.message);
         console.error(e.stack);

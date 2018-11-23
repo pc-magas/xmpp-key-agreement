@@ -7,4 +7,8 @@ $(document).ready(() => {
     const data = $(this).serializeArray().reduce((a, x) => { a[x.name] = x.value; return a; }, {});
     ipcRenderer.send('login', data);
   });
+
+  ipcRenderer.on('disconnected', function(){
+    console.log("Disconnected");
+  });
 });

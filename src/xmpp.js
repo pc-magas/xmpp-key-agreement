@@ -66,7 +66,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
   });
 
   xmpp.on('offline', () => {
-    webContents.send('disconnected');
+    webContents.send('disconnected',true);
     destructClient(xmpp,true);
   });
 
@@ -88,6 +88,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
   xmpp.reconnect.on('reconnecting', () => {
     if (connectionCounter === 0) {
       dialogsHelper.errorDialog('Connection Error', `Failed to connect into ${connectionInfo.service}.`);
+      webContents.send('disconnected', false, 'server');
       destructClient(xmpp);
     }
     connectionCounter -= 1;

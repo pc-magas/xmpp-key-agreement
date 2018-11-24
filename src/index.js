@@ -1,8 +1,10 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
-const xmpp = require('./xmpp.js');
+const XmppCli = require('./xmpp.js');
 const dialogModule = require('./dialogs.js');
 
 const env = process.env.NODE_ENV || 'production';
+
+const xmpp=new XmppCli();
 
 // Generic on development configuration
 if (env === 'dev' || env === 'debug') {
@@ -30,16 +32,16 @@ const createWindow = () => {
     mainWindow.webContents.openDevTools();
   }
 
-  // Emitted when the window is closed.
+  mainWindow.maximize();
+
   mainWindow.on('closed', () => {
+    xmpp.disconnect();
     mainWindow = null;
   });
 
-  mainWindow.maximize();
-
   // eslint-disable-next-line new-cap
   const dialogsHelper = new dialogModule(mainWindow);
-  xmpp.xmppCli(mainWindow, ipcMain, dialogsHelper);
+  xmpp.init(mainWindow, ipcMain, dialogsHelper);
 };
 
 // This method will be called when Electron has finished
@@ -51,6 +53,7 @@ app.on('ready', createWindow);
 app.on('window-all-closed', () => {
   // On OS X it is common for applications and their menu bar
   // to stay active until the user quits explicitly with Cmd + Q
+  xmpp.disconnect();
   if (process.platform !== 'darwin') {
     app.quit();
   }

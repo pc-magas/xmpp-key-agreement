@@ -1,7 +1,6 @@
 const { client, jid } = require('@xmpp/client');
 
 let clientInstance = null;
-let logedin = false;
 let connectionInfo = null;
 // Connection tries
 let connectionCounter = 10;
@@ -10,7 +9,7 @@ let connectionCounter = 10;
 * Check if user is loged in
 */
 const isLogedIn = function () {
-  return clientInstance !== null && logedin;
+  return clientInstance !== null && clientInstance.status === 'online';
 };
 
 /**
@@ -34,11 +33,14 @@ const errorRegex = {
 };
 
 const destructClient = (xmpp, completeDestruction) => {
-  xmpp.stop();
+
+  if(xmpp) {
+    xmpp.stop();
+  }
+
   if(completeDestruction) {
     connectionInfo = {};
     clientInstance = null;
-    logedin = false;
     connectionCounter = 10;
   }
 };
@@ -71,14 +73,18 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
   });
 
   xmpp.on('online', async (address) => {
-    logedin = true;
-    connectionCounter = 10;
-    dialogsHelper.messageDialog('Connection Sucess', 'Online as:' + address.toString());
+    if(!isLogedIn()){
+      connectionCounter = 10;
+      dialogsHelper.messageDialog('Connection Sucess', 'Online as:' + address.toString());
+    }
   });
 
   xmpp.on('stanza', (stanza) => {
+    if (!stanza.is('message')) return
+    // const message = stanza.clone();
+    // message.attrs.to = stanza.attrs.from
+    // xmpp.send(message);
     console.log('⮈', stanza.toString());
-    destructClient(xmpp, true);
   });
 
   xmpp.on('reconnecting', () => {
@@ -95,7 +101,8 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
   });
 
   xmpp.start().catch((e) => {
-    console.error('Debug error', e.message);
+    console.error('Debug error', e.toString(), e.message);
+    console.error(e.stack);
   });
 };
 
@@ -105,21 +112,34 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
  * @param ipcMain {Object} A way to send events to the ui
  * @param dialogsHelper {Object} Helper to proviude common ways to handle dialogs
  */
-module.exports.xmppCli = (mainWindow, ipcMain, dialogsHelper) => {
-  ipcMain.on('login', (event, params) => {
-    const jidVal = jid(params.username);
-    const serverUrl = sanitizeServerUrl(params.server);
+module.exports = function XmppCli() {
 
-    if (!clientInstance) {
+  this.init = (mainWindow, ipcMain, dialogsHelper) => {
+    console.log("Initialized");
+
+    ipcMain.on('login', (event, params) => {
+      if (clientInstance) {
+        destructClient(clientInstance);
+      }
+
+      const jidVal = jid(params.username);
+      const serverUrl = sanitizeServerUrl(params.server);
+
       connectionInfo = {
         service: serverUrl,
         domain: jidVal.getDomain(),
         username: jidVal.getLocal(),
         password: params.password,
       };
+
       // eslint-disable-next-line new-cap
       clientInstance = new client(connectionInfo);
       initXmpp(clientInstance, dialogsHelper, mainWindow.webContents);
-    }
-  });
+    });
+  };
+
+  this.disconnect = () => {
+    destructClient(clientInstance);
+  };
+
 };

@@ -1,7 +1,6 @@
 const { client, jid } = require('@xmpp/client');
 
 let clientInstance = null;
-let connectionInfo = null;
 // Connection tries
 let connectionCounter = 10;
 
@@ -39,7 +38,6 @@ const destructClient = (xmpp, completeDestruction) => {
   }
 
   if(completeDestruction) {
-    connectionInfo = {};
     clientInstance = null;
     connectionCounter = 10;
   }
@@ -68,12 +66,17 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
   });
 
   xmpp.on('offline', () => {
-    webContents.send('disconnected',true);
+    webContents.send('disconnected', true);
     destructClient(xmpp,true);
   });
 
-  xmpp.on('online', async (address) => {
-    if(!isLogedIn()){
+  xmpp.on('status', (status) => {
+    console.log(status);
+  });
+
+
+  xmpp.once('online', async (address) => {
+    if( isLogedIn() ) {
       connectionCounter = 10;
       dialogsHelper.messageDialog('Connection Sucess', 'Online as:' + address.toString());
     }
@@ -100,7 +103,9 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
     connectionCounter -= 1;
   });
 
-  xmpp.start().catch((e) => {
+  xmpp.start().then((s)=>{
+    console.log(s);
+  }).catch((e) => {
     console.error('Debug error', e.toString(), e.message);
     console.error(e.stack);
   });
@@ -112,34 +117,31 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
  * @param ipcMain {Object} A way to send events to the ui
  * @param dialogsHelper {Object} Helper to proviude common ways to handle dialogs
  */
-module.exports = function XmppCli() {
+module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
 
-  this.init = (mainWindow, ipcMain, dialogsHelper) => {
-    console.log("Initialized");
+  ipcMain.on('login', (event, params) => {
 
-    ipcMain.on('login', (event, params) => {
-      if (clientInstance) {
-        destructClient(clientInstance);
-      }
+    if (clientInstance) {
+      console.log("Called");
+      destructClient(clientInstance);
+    }
 
-      const jidVal = jid(params.username);
-      const serverUrl = sanitizeServerUrl(params.server);
+    const jidVal = jid(params.username);
+    const serverUrl = sanitizeServerUrl(params.server);
 
-      connectionInfo = {
-        service: serverUrl,
-        domain: jidVal.getDomain(),
-        username: jidVal.getLocal(),
-        password: params.password,
-      };
+    const connectionInfo = {
+      service: serverUrl,
+      domain: jidVal.getDomain(),
+      username: jidVal.getLocal(),
+      password: params.password,
+    };
 
       // eslint-disable-next-line new-cap
-      clientInstance = new client(connectionInfo);
-      initXmpp(clientInstance, dialogsHelper, mainWindow.webContents);
-    });
-  };
+    clientInstance = new client(connectionInfo);
+    initXmpp(clientInstance, dialogsHelper, mainWindow.webContents);
+  });
 
   this.disconnect = () => {
-    destructClient(clientInstance);
+    destructClient(clientInstance, true);
   };
-
 };

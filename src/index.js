@@ -3,8 +3,7 @@ const XmppCli = require('./xmpp.js');
 const dialogModule = require('./dialogs.js');
 
 const env = process.env.NODE_ENV || 'production';
-
-const xmpp=new XmppCli();
+let xmpp = null;
 
 // Generic on development configuration
 if (env === 'dev' || env === 'debug') {
@@ -23,25 +22,24 @@ let mainWindow;
 const createWindow = () => {
   // Create the browser window.
   mainWindow = new BrowserWindow();
+  mainWindow.maximize();
+
+  // eslint-disable-next-line new-cap
+  const dialogsHelper = new dialogModule(mainWindow);
+  xmpp = new XmppCli(mainWindow, ipcMain, dialogsHelper);
 
   // and load the index.html of the app.
   mainWindow.loadURL(`file://${__dirname}/ui/index.html`);
 
-  // On development environment window specific code
-  if (env === 'dev') {
-    mainWindow.webContents.openDevTools();
-  }
-
-  mainWindow.maximize();
-
   mainWindow.on('closed', () => {
-    xmpp.disconnect();
     mainWindow = null;
   });
 
-  // eslint-disable-next-line new-cap
-  const dialogsHelper = new dialogModule(mainWindow);
-  xmpp.init(mainWindow, ipcMain, dialogsHelper);
+
+   // On development environment window specific code
+   if (env === 'dev') {
+    mainWindow.webContents.openDevTools();
+  }
 };
 
 // This method will be called when Electron has finished
@@ -49,11 +47,16 @@ const createWindow = () => {
 // Some APIs can only be used after this event occurs.
 app.on('ready', createWindow);
 
+app.on('before-quit', () => {
+  if (xmpp) {
+    xmpp.disconnect();
+  }
+});
+
 // Quit when all windows are closed.
 app.on('window-all-closed', () => {
   // On OS X it is common for applications and their menu bar
   // to stay active until the user quits explicitly with Cmd + Q
-  xmpp.disconnect();
   if (process.platform !== 'darwin') {
     app.quit();
   }
@@ -67,8 +70,13 @@ app.on('activate', () => {
   }
 });
 
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and import them here.
 process.on('unhandledRejection', (reason, p) => {
   console.error('Possibly Unhandled Rejection at: Promise ', p, ' reason: ', reason);
+});
+
+process.on("SIGINT", function () {
+  if (xmpp) {
+    xmpp.disconnect();
+  }
+  process.exit(0);
 });

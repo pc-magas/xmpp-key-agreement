@@ -49,24 +49,25 @@ const destructClient = (xmpp, completeDestruction) => {
 * @param {Object} ipcMain The interpocess communicator
 * @param {Object} dialogsHelper The helper to create the dialogs
 */
-const initXmpp = (xmpp, ipcMain, dialogsHelper, mainWindow) => {
+const initXmpp = (xmpp, dialogsHelper, webContents) => {
+
   xmpp.on('error', (err) => {
     console.error('Error occured', err.message, Object.getPrototypeOf(err));
 
     if (errorRegex.DNS_NOT_FOUND.test(err.message)) {
       dialogsHelper.errorDialog('Connection Error', `The provided server ${connectionInfo.service} does not exist.`);
-      mainWindow.webContents.send('disconnected', false, 'server');
+      webContents.send('disconnected', false, 'server');
       destructClient(xmpp);
     } else if (errorRegex.AUTH_FAILED.test(err.message)) {
       dialogsHelper.errorDialog('Authentication Error', 'The provided username and password are not valid');
-      mainWindow.webContents.send('disconnected', false, 'credentials');
+      webContents.send('disconnected', false, 'credentials');
       destructClient(xmpp);
     }
   });
 
   xmpp.on('offline', () => {
-    mainWindow.webContents.send('disconnected');
-    console.log('🛈', 'offline');
+    webContents.send('disconnected');
+    destructClient(xmpp,true);
   });
 
   xmpp.on('online', async (address) => {
@@ -87,7 +88,7 @@ const initXmpp = (xmpp, ipcMain, dialogsHelper, mainWindow) => {
   xmpp.reconnect.on('reconnecting', () => {
     if (connectionCounter === 0) {
       dialogsHelper.errorDialog('Connection Error', `Failed to connect into ${connectionInfo.service}.`);
-      destructClient();
+      destructClient(xmpp);
     }
     connectionCounter -= 1;
   });
@@ -109,20 +110,15 @@ module.exports.xmppCli = (mainWindow, ipcMain, dialogsHelper) => {
     const serverUrl = sanitizeServerUrl(params.server);
 
     if (!clientInstance) {
-      try {
-        connectionInfo = {
-            service: serverUrl,
-            domain: jidVal.getDomain(),
-            username: jidVal.getLocal(),
-            password: params.password,
-          };
-        clientInstance = new client(connectionInfo);
-        initXmpp(clientInstance, ipcMain, dialogsHelper, mainWindow);
-      } catch (e) {
-        console.error('Internal Error', e.message);
-        console.error(e.stack);
-        clientInstance = null;
-      }
+      connectionInfo = {
+        service: serverUrl,
+        domain: jidVal.getDomain(),
+        username: jidVal.getLocal(),
+        password: params.password,
+      };
+      // eslint-disable-next-line new-cap
+      clientInstance = new client(connectionInfo);
+      initXmpp(clientInstance, dialogsHelper, mainWindow.webContents);
     }
   });
 };

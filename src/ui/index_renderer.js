@@ -6,9 +6,8 @@ $(document).ready(() => {
     // https://stackoverflow.com/a/29000408/4706711
     const data = $(this).serializeArray().reduce((a, x) => { a[x.name] = x.value; return a; }, {});
     ipcRenderer.send('login', data);
-  });
-
-  ipcRenderer.on('disconnected', function(){
-    console.log("Disconnected");
+    ipcRenderer.once('disconnected', function(){
+      console.log("Disconnected");
+    });
   });
 });

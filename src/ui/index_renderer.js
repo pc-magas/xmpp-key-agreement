@@ -10,4 +10,8 @@ $(document).ready(() => {
       console.log("Disconnected", status, reason);
     });
   });
+
+  ipcRenderer.on('login_ok', (e, address) => {
+    console.log(address);
+  });
 });

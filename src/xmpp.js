@@ -3,6 +3,8 @@ const { client, jid } = require('@xmpp/client');
 let clientInstance = null;
 // Connection tries
 let connectionCounter = 10;
+// Indicator whether the login logic had been executed
+let loginProcessed=false;
 
 /**
 * Check if user is loged in
@@ -32,7 +34,6 @@ const errorRegex = {
 };
 
 const destructClient = (xmpp, completeDestruction) => {
-
   if(xmpp) {
     xmpp.stop();
   }
@@ -40,6 +41,7 @@ const destructClient = (xmpp, completeDestruction) => {
   if(completeDestruction) {
     clientInstance = null;
     connectionCounter = 10;
+    loginProcessed = false;
   }
 };
 
@@ -75,15 +77,17 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
   });
 
 
-  xmpp.once('online', async (address) => {
-    if( isLogedIn() ) {
+  xmpp.on('online', (address) => {
+    if (isLogedIn() && !loginProcessed) {
+      loginProcessed = true;
       connectionCounter = 10;
       dialogsHelper.messageDialog('Connection Sucess', 'Online as:' + address.toString());
+      webContents.send('login_ok', address.toString());
     }
   });
 
   xmpp.on('stanza', (stanza) => {
-    if (!stanza.is('message')) return
+    // if (!stanza.is('message')) return
     // const message = stanza.clone();
     // message.attrs.to = stanza.attrs.from
     // xmpp.send(message);
@@ -103,6 +107,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
     connectionCounter -= 1;
   });
 
+  // We use then and catch for better error handling and for the process to run smoothly
   xmpp.start().then((s)=>{
     console.log(s);
   }).catch((e) => {

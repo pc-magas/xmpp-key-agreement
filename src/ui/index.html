@@ -24,11 +24,6 @@
       *[data-page="page"][data-page-status="loading"]{
         display:none;
       }
-
-      #spinner {
-        width:100%;
-        height: 100%;
-      }
     </style>
     <script src="../../node_modules/@fortawesome/fontawesome-free/js/all.min.js"></script>
     <script src="./index_renderer.js" crossorigin="anonymous"></script>
@@ -71,12 +66,13 @@
     </section>
 
     <section id="friendsPage" style="height:100%" data-page="page">
-      <aside>
-          Friends
-      </aside>
-      <main>
-          Action
-      </main>
+        <aside class="float-left w-25" style="background-color:peachpuff; height:100%">
+            Friends
+        </aside>
+        <main class="float-right w-75" style="height:100%">
+            Action
+        </main>
+      </div>
     </section>
 
   </body>

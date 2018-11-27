@@ -81,7 +81,6 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
     if (isLogedIn() && !loginProcessed) {
       loginProcessed = true;
       connectionCounter = 10;
-      dialogsHelper.messageDialog('Connection Sucess', 'Online as:' + address.toString());
       webContents.send('login_ok', address.toString());
     }
   });
@@ -99,16 +98,19 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
   });
 
   xmpp.reconnect.on('reconnecting', () => {
+
     if (connectionCounter === 0) {
+    
       dialogsHelper.errorDialog('Connection Error', `Failed to connect into ${connectionInfo.service}.`);
       webContents.send('disconnected', false, 'server');
       destructClient(xmpp);
+
     }
     connectionCounter -= 1;
   });
 
   // We use then and catch for better error handling and for the process to run smoothly
-  xmpp.start().then((s)=>{
+  xmpp.start().then( (s) => {
     console.log(s);
   }).catch((e) => {
     console.error('Debug error', e.toString(), e.message);
@@ -127,7 +129,6 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
   ipcMain.on('login', (event, params) => {
 
     if (clientInstance) {
-      console.log("Called");
       destructClient(clientInstance);
     }
 

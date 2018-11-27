@@ -17,6 +17,7 @@ $(document).ready(() => {
     $("#friendsPage").trigger('page-change');
   });
 
+  
   $("#loginPage").on('page-init', (e,callback) => {
     setTimeout(()=>{
       callback(null);

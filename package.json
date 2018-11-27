@@ -16,6 +16,7 @@
   "author": "pcmagas",
   "license": "GPL-v3",
   "dependencies": {
+    "@fortawesome/fontawesome-free": "^5.5.0",
     "@xmpp/client": "^0.5.2",
     "@xmpp/resolve": "^0.5.1",
     "@xmpp/tls": "^0.5.1",

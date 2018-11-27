@@ -1,3 +1,5 @@
+window.$ = window.jQuery = require('../../node_modules/jquery/dist/jquery.min.js');
+
 $(document).ready(() => {
   const ipcRenderer = require('electron').ipcRenderer;
 
@@ -14,4 +16,45 @@ $(document).ready(() => {
   ipcRenderer.on('login_ok', (e, address) => {
     console.log(address);
   });
+
+  $("#loginPage").on('page-init', (e,callback) => {
+    setTimeout(()=>{
+      callback(null);
+    },1000);
+  });
+
+
+  $("*[data-page=\"container\"] *[data-page=\"page\"]").on('page-change',function(e,preCallback,postCallback){
+    var target=e.target;
+ 
+    if(preCallback){
+     preCallback(target);
+    }
+
+    $("*[data-page=\"container\"] *[data-page=\"page\"]").not(target).attr("data-page-status","destroyed");
+    $("*[data-page=\"container\"] *[data-page=\"page\"]").not(target).trigger("page-destroy");
+
+    $("*[data-page=\"spinner\"").show();
+    $(target).attr("data-page-status", "loading");
+
+    $(target).trigger('page-init',[function(err){
+        if(!err){
+         console.log("Shown");
+
+        $(target).removeAttr("data-page-status");
+         $("*[data-page=\"spinner\"").hide();
+         if(postCallback){
+            postCallback(null,target);
+         }
+
+        } else {
+            console.error("Error Occured during page load:",err);
+            if(postCallback){
+             postCallback(error,target);
+           }
+        }
+    }]);
+  });
+
+  $("*[data-page-options=\"default\"]").trigger('page-change');
 });

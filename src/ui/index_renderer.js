@@ -14,7 +14,7 @@ $(document).ready(() => {
   });
 
   ipcRenderer.on('login_ok', (e, address) => {
-    console.log(address);
+    $("#friendsPage").trigger('page-change');
   });
 
   $("#loginPage").on('page-init', (e,callback) => {
@@ -23,6 +23,9 @@ $(document).ready(() => {
     },1000);
   });
 
+  $("#friendsPage").on('page-init', (e,callback) => {
+    callback(null);
+  });
 
   $("*[data-page=\"container\"] *[data-page=\"page\"]").on('page-change',function(e,preCallback,postCallback){
     var target=e.target;

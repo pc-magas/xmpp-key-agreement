@@ -21,15 +21,15 @@ $(document).ready(() => {
   $("#loginPage").on('page-init', (e,callback) => {
     setTimeout(()=>{
       callback(null);
-    },1000);
+    }, 1000);
   });
 
   $("#friendsPage").on('page-init', (e,callback) => {
     callback(null);
   });
 
-  $("*[data-page=\"container\"] *[data-page=\"page\"]").on('page-change',function(e,preCallback,postCallback){
-    var target=e.target;
+  $("*[data-page=\"container\"] *[data-page=\"page\"]").on('page-change', (e, preCallback, postCallback) => {
+    const target = e.target;
  
     if(preCallback){
      preCallback(target);

@@ -41,8 +41,8 @@ $(document).ready(() => {
     $("*[data-page=\"spinner\"").show();
     $(target).attr("data-page-status", "loading");
 
-    $(target).trigger('page-init',[function(err){
-        if(!err){
+    $(target).trigger('page-init',[ (err) => {
+        if(!err) {
          console.log("Shown");
 
         $(target).removeAttr("data-page-status");

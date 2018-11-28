@@ -24,6 +24,23 @@
       *[data-page="page"][data-page-status="loading"]{
         display:none;
       }
+
+      *[data-page="page"]{
+        height:100%;
+      }
+
+      #userInfo {
+        height:5%;
+      }
+      
+      aside {
+        background-color:white;
+        height:95%;
+      }
+
+      main {
+        height:95%;
+      }
     </style>
     <script src="../../node_modules/@fortawesome/fontawesome-free/js/all.min.js"></script>
     <script src="./index_renderer.js" crossorigin="anonymous"></script>
@@ -38,7 +55,7 @@
         </div>
     </div>
 
-    <section id="loginPage" style="height:100%" data-page="page" data-page-options="default">
+    <section id="loginPage"  data-page="page" data-page-options="default">
 
       <div class="container-fluid d-flex justify-content-center align-items-center m-auto">
 
@@ -65,12 +82,16 @@
 
     </section>
 
-    <section id="friendsPage" style="height:100%" data-page="page">
-        <aside class="float-left w-25" style="background-color:white; height:100%">
+    <section id="friendsPage" data-page="page">
+        <header id="userInfo" class="navbar sticky-top navbar-dark bg-dark text-light float-none">
+          <h1 id="logedinXmppUserName" class="navbar-brand"></h1>
+          <button id="logout" class="btn btn-danger float-right"><i class="fas fa-power-off"></i></button>
+        </header>
+        <aside class="float-left w-25">
             Friends
         </aside>
-        <main class="float-right w-75" style="height:100%">
-            Action
+        <main class="float-right w-75">
+           
         </main>
       </div>
     </section>

@@ -147,6 +147,10 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
     initXmpp(clientInstance, dialogsHelper, mainWindow.webContents);
   });
 
+  ipcMain.on('logout', (event) => {
+    this.disconnect();
+  });
+
   this.disconnect = () => {
     destructClient(clientInstance, true);
   };

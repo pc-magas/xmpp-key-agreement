@@ -11,6 +11,9 @@ $(document).ready(() => {
     const data = $(this).serializeArray().reduce((a, x) => { a[x.name] = x.value; return a; }, {});
     ipcRenderer.send('login', data);
     ipcRenderer.once('disconnected', (em, status, reason) =>  {
+      if(status){
+        $('*[data-page-options="default"]').trigger('page-change');
+      }
       console.log('Disconnected', status, reason);
     });
   });

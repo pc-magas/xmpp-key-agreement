@@ -1,15 +1,16 @@
 window.$ = window.jQuery = require('../../node_modules/jquery/dist/jquery.min.js');
 const pager=require('./no_url_pager');
-
+const ipcRenderer = require('electron').ipcRenderer;
 
 $(document).ready(() => {
-  const ipcRenderer = require('electron').ipcRenderer;
 
   $('#loginForm').on('submit', function (e) {
+
     e.preventDefault();
     // https://stackoverflow.com/a/29000408/4706711
     const data = $(this).serializeArray().reduce((a, x) => { a[x.name] = x.value; return a; }, {});
     ipcRenderer.send('login', data);
+
     ipcRenderer.once('disconnected', (em, status, reason) =>  {
       if(status){
         $('*[data-page-options="default"]').trigger('page-change');
@@ -42,5 +43,12 @@ $(document).ready(() => {
 
   pager();
 
-  $('*[data-page-options="default"]').trigger('page-change');
+  //Sync ZONE
+  const address = ipcRenderer.sendSync('isLogedIn');
+  if(address) {
+    $("#logedinXmppUserName").text(address);
+    $("#friendsPage").trigger('page-change');
+  } else {
+    $('*[data-page-options="default"]').trigger('page-change');
+  }
 });

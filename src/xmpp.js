@@ -3,8 +3,12 @@ const { client, jid } = require('@xmpp/client');
 let clientInstance = null;
 // Connection tries
 let connectionCounter = 10;
+
 // Indicator whether the login logic had been executed
 let loginProcessed=false;
+
+// The logedin address
+let loginAddress="";
 
 /**
 * Check if user is loged in
@@ -42,6 +46,7 @@ const destructClient = (xmpp, completeDestruction) => {
     clientInstance = null;
     connectionCounter = 10;
     loginProcessed = false;
+    loginAddress = "";
   }
 };
 
@@ -76,12 +81,12 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
     console.log(status);
   });
 
-
   xmpp.on('online', (address) => {
     if (isLogedIn() && !loginProcessed) {
       loginProcessed = true;
       connectionCounter = 10;
-      webContents.send('login_ok', address.toString());
+      loginAddress = address.toString();
+      webContents.send('login_ok', loginAddress);
     }
   });
 
@@ -145,6 +150,15 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
       // eslint-disable-next-line new-cap
     clientInstance = new client(connectionInfo);
     initXmpp(clientInstance, dialogsHelper, mainWindow.webContents);
+  });
+
+  ipcMain.on('isLogedIn', (event) => {
+    console.log(clientInstance);
+    if( isLogedIn() ) {
+      event.returnValue=loginAddress;
+    } else {
+      event.returnValue=false;
+    }
   });
 
   ipcMain.on('logout', (event) => {

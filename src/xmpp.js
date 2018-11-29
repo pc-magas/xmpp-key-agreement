@@ -34,12 +34,20 @@ const sendMessage = (message, errorCallback) => {
 const pongReply = (stanza) => {
   if (stanza.is('ping')) {
     console.log('Pong');
-    const message = xml('pong', { to: stanza.from });
+    const message = xml('pong', { to: stanza.attrs.from });
     clientInstance.send(message).catch((error) => {
       console.error('Send Pond error', error);
     });
   }
 };
+
+const presenceReply = (stanza) => {
+  if (stanza.is('presence')) {
+    console.log(stanza);
+    const message = xml('presence', { to: stanza.attrs.from });
+    sendMessage(message);
+  }
+}
 
 /**
 * Check if user is loged in
@@ -125,13 +133,9 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
       loginAddress = address.toString();
       webContents.send('login_ok', loginAddress);
 
-      // xmpp.send(xml('presence')).catch((err) => {
-      //   console.error('Debug Send', err);
-      //   destructClient(xmpp, true);
-      // });
-      sendMessage(xml('presence'),(err)=>{
+      sendMessage(xml('presence'), (err) => {
         destructClient(xmpp, true);
-      })
+      });
     }
   });
 
@@ -140,6 +144,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
     console.log(stanza.is('iq'));
     // console.log('⮈ Debug:', stanza);
     // pongReply(stanza);
+    presenceReply(stanza);
   });
 
   xmpp.on('reconnecting', () => {

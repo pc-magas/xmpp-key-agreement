@@ -1,14 +1,45 @@
-const { client, jid } = require('@xmpp/client');
+const { client, jid, xml } = require('@xmpp/client');
 
 let clientInstance = null;
 // Connection tries
 let connectionCounter = 10;
 
 // Indicator whether the login logic had been executed
-let loginProcessed=false;
+let loginProcessed = false;
 
 // The logedin address
-let loginAddress="";
+let loginAddress = '';
+
+
+/**
+ * Unitilty for sending a message
+ * @param {xml} message
+ * @param {Function} errorCallback
+ */
+const sendMessage = (message, errorCallback) => {
+  if(clientInstance){
+    clientInstance.send(message).catch((err) => {
+      console.error('Send Error', err);
+      if (errorCallback) {
+        errorCallback(err);
+      }
+    });  
+  }
+};
+
+/**
+ * Replys to ping action stranza
+ * @param {*} strantza
+ */
+const pongReply = (stanza) => {
+  if (stanza.is('ping')) {
+    console.log('Pong');
+    const message = xml('pong', { to: stanza.from });
+    clientInstance.send(message).catch((error) => {
+      console.error('Send Pond error', error);
+    });
+  }
+};
 
 /**
 * Check if user is loged in
@@ -18,14 +49,15 @@ const isLogedIn = function () {
 };
 
 /**
+ * Generate the connect connection string
  * @param {String} url The connection url
  */
 const sanitizeServerUrl = function (url) {
+  let newUrl = '';
   if (!/^xmpp(s)?:\/\//.test(url)) {
-    url = 'xmpp://' + url;
+    newUrl = `xmpp://${url}`;
   }
-
-  return url;
+  return newUrl;
 };
 
 /**
@@ -37,16 +69,22 @@ const errorRegex = {
   AUTH_FAILED: /^not-authorized/,
 };
 
+/**
+ * Shuts down the client and resetes the parameters.
+ * @param {*} xmpp
+ * @param {Boolean} completeDestruction
+ */
 const destructClient = (xmpp, completeDestruction) => {
-  if(xmpp) {
+  if (xmpp) {
+    sendMessage(xml('presence', { type: 'unavailable' }));
     xmpp.stop();
   }
 
-  if(completeDestruction) {
+  if (completeDestruction) {
     clientInstance = null;
     connectionCounter = 10;
     loginProcessed = false;
-    loginAddress = "";
+    loginAddress = '';
   }
 };
 
@@ -57,7 +95,6 @@ const destructClient = (xmpp, completeDestruction) => {
 * @param {Object} dialogsHelper The helper to create the dialogs
 */
 const initXmpp = (xmpp, dialogsHelper, webContents) => {
-
   xmpp.on('error', (err) => {
     console.error('Error occured', err.message, Object.getPrototypeOf(err));
 
@@ -74,7 +111,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
 
   xmpp.on('offline', () => {
     webContents.send('disconnected', true);
-    destructClient(xmpp,true);
+    destructClient(xmpp, true);
   });
 
   xmpp.on('status', (status) => {
@@ -87,15 +124,22 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
       connectionCounter = 10;
       loginAddress = address.toString();
       webContents.send('login_ok', loginAddress);
+
+      // xmpp.send(xml('presence')).catch((err) => {
+      //   console.error('Debug Send', err);
+      //   destructClient(xmpp, true);
+      // });
+      sendMessage(xml('presence'),(err)=>{
+        destructClient(xmpp, true);
+      })
     }
   });
 
   xmpp.on('stanza', (stanza) => {
-    // if (!stanza.is('message')) return
-    // const message = stanza.clone();
-    // message.attrs.to = stanza.attrs.from
-    // xmpp.send(message);
     console.log('⮈', stanza.toString());
+    console.log(stanza.is('iq'));
+    // console.log('⮈ Debug:', stanza);
+    // pongReply(stanza);
   });
 
   xmpp.on('reconnecting', () => {
@@ -103,19 +147,16 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
   });
 
   xmpp.reconnect.on('reconnecting', () => {
-
     if (connectionCounter === 0) {
-    
       dialogsHelper.errorDialog('Connection Error', `Failed to connect into ${connectionInfo.service}.`);
       webContents.send('disconnected', false, 'server');
       destructClient(xmpp);
-
     }
     connectionCounter -= 1;
   });
 
   // We use then and catch for better error handling and for the process to run smoothly
-  xmpp.start().then( (s) => {
+  xmpp.start().then((s) => {
     console.log(s);
   }).catch((e) => {
     console.error('Debug error', e.toString(), e.message);
@@ -130,9 +171,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
  * @param dialogsHelper {Object} Helper to proviude common ways to handle dialogs
  */
 module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
-
   ipcMain.on('login', (event, params) => {
-
     if (clientInstance) {
       destructClient(clientInstance);
     }
@@ -154,14 +193,15 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
 
   ipcMain.on('isLogedIn', (event) => {
     console.log(clientInstance);
-    if( isLogedIn() ) {
-      event.returnValue=loginAddress;
+    if (isLogedIn()) {
+      event.returnValue = loginAddress;
     } else {
-      event.returnValue=false;
+      event.returnValue = false;
     }
   });
 
   ipcMain.on('logout', (event) => {
+    console.log('logout');
     this.disconnect();
   });
 

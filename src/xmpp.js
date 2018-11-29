@@ -27,23 +27,8 @@ const sendMessage = (message, errorCallback) => {
   }
 };
 
-/**
- * Replys to ping action stranza
- * @param {*} strantza
- */
-const pongReply = (stanza) => {
-  if (stanza.is('ping')) {
-    console.log('Pong');
-    const message = xml('pong', { to: stanza.attrs.from });
-    clientInstance.send(message).catch((error) => {
-      console.error('Send Pond error', error);
-    });
-  }
-};
-
 const presenceReply = (stanza) => {
   if (stanza.is('presence')) {
-    console.log(stanza);
     const message = xml('presence', { to: stanza.attrs.from });
     sendMessage(message);
   }
@@ -141,9 +126,6 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
 
   xmpp.on('stanza', (stanza) => {
     console.log('⮈', stanza.toString());
-    console.log(stanza.is('iq'));
-    // console.log('⮈ Debug:', stanza);
-    // pongReply(stanza);
     presenceReply(stanza);
   });
 

@@ -8,7 +8,7 @@ let connectionCounter = 10;
 let loginProcessed = false;
 
 // The logedin address
-let loginAddress = '';
+let loginAddress = null;
 
 
 /**
@@ -28,8 +28,12 @@ const sendMessage = (message, errorCallback) => {
 };
 
 const presenceReply = (stanza) => {
-  if (stanza.is('presence')) {
+  
+  const from=jid(stanza.attrs.from);
+
+  if (stanza.is('presence') && !loginAddress.bare().equals(from.bare())) {
     const message = xml('presence', { to: stanza.attrs.from });
+    console.log("Sent To", stanza.attrs.from);
     sendMessage(message);
   }
 }
@@ -113,19 +117,21 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
 
   xmpp.on('online', (address) => {
     if (isLogedIn() && !loginProcessed) {
+
       loginProcessed = true;
       connectionCounter = 10;
-      loginAddress = address.toString();
-      webContents.send('login_ok', loginAddress);
+      loginAddress = address;
+      webContents.send('login_ok', loginAddress.toString());
 
       sendMessage(xml('presence'), (err) => {
-        destructClient(xmpp, true);
+        console.log('error');
       });
     }
   });
 
   xmpp.on('stanza', (stanza) => {
     console.log('⮈', stanza.toString());
+    if(stanza.is('iq')) return;
     presenceReply(stanza);
   });
 
@@ -181,7 +187,7 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
   ipcMain.on('isLogedIn', (event) => {
     console.log(clientInstance);
     if (isLogedIn()) {
-      event.returnValue = loginAddress;
+      event.returnValue = loginAddress.toString();
     } else {
       event.returnValue = false;
     }

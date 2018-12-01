@@ -10,6 +10,16 @@ let loginProcessed = false;
 // The logedin address
 let loginAddress = null;
 
+//Handles Presence Status
+let rosterLoaded=false;
+
+// Temporary saving user status in order to retrieve info about it
+let presenceStatus = {
+  'pending':[],
+  'rosterTemp':{}, //Temporary saving values till full roster Info Sucessfully Built
+  'rosterFinal':{}
+};
+
 /**
  * Unitilty for sending a message
  * @param {xml} message
@@ -32,17 +42,16 @@ const sendMessage = (message, errorCallback) => {
  * @returns Boolean in order to retermin whether to proceed or not
  */
 const presenceReply = (stanza) => {
-
   if (!stanza.is('presence')) return false;
 
   try {
     const from = jid(stanza.attrs.from);
     if (loginAddress.bare().equals(from.bare())) return false;
-    
+
     const message = xml('presence', { to: stanza.attrs.from });
     sendMessage(message);
-  } catch(e) {
-    console.error("Presence Reply",e.message);
+  } catch (e) {
+    console.error('Presence Reply', e.message);
   }
 
   return true;
@@ -57,42 +66,58 @@ const isLogedIn = () => clientInstance !== null && clientInstance.status === 'on
  * Request to fetch your friends
  */
 const rosterRequest = () => {
-
-  try{
+  try {
     const message = xml('iq', {
       type: 'get',
       from: loginAddress.bare().toString(),
     }, xml('query', { xmlns: 'jabber:iq:roster' }));
     sendMessage(message);
-  } catch(e){
-    console.error("Roster Error", e.message);
+  } catch (e) {
+    console.error('Roster Error', e.message);
   }
 };
 
 /**
  * Fetching roster
- * @param {xml} stanza 
- * @param {*} webContents 
+ * @param {xml} stanza
+ * @param {*} webContents
  */
 const handleRoster = (stanza, webContents) => {
   const groups = {};
+
   if (!stanza.is('iq')) return;
-  if (typeof stanza.attrs.type === 'undefined' && stanza.attrs.type !== 'result') return;
-  if (typeof stanza.attrs !== 'undefined' || typeof stanza.attrs.type !== 'undefined') return;
-  
+  if (typeof stanza.attrs === 'undefined' || typeof stanza.attrs.type === 'undefined') return;
+  if (stanza.attrs.type !== 'result') return;
+
   try {
-    console.log('Is IQ result');
     const query = stanza.getChild('query');
-  
+    console.log('Query', query.toString());
     if (query.attrs.xmlns === 'jabber:iq:roster') {
-      console.log('Is result');
-      const participants = query.getChildren();
-      console.log("Participants: ", participants);
-    }  
-  } catch(e) {
-    console.error("Roster Error", e.toString());
+      const participants = query.getChildren('item');
+      if (participants) {
+        participants.forEach((element) => {
+
+          const user={
+            'jid':element.attrs.jid,
+            'name': element.attrs.name
+          };
+
+          if(element.getChild('group')){
+            groups[element.getChild('group').text()] = user;
+          } else {
+            groups['Unsorted Friends'] = user;
+          }
+
+          presenceStatus.rosterFinal = groups;
+          webContents.send('roster', presenceStatus.rosterFinal);
+          
+          rosterLoaded=true;
+        });
+      }
+    }
+  } catch (e) {
+    console.error('Roster Error', e.toString());
   }
-  
 };
 
 /**
@@ -132,6 +157,12 @@ const destructClient = (xmpp, completeDestruction) => {
     connectionCounter = 10;
     loginProcessed = false;
     loginAddress = '';
+    rosterLoaded = false;
+    presenceStatus = {
+      pending:[],
+      rosterTemp:{},
+      rosterFinal:{}
+    };
   }
 };
 
@@ -184,12 +215,12 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
     const messageString = stanza.toString();
     console.log('⮈', messageString);
     try {
-      if(new RegExp('<iq.*>\s*<bind xmlns="urn:ietf:params:xml:ns:xmpp-bind">.*<\/bind><\/iq>').test(messageString)) return;
+      if (new RegExp('<iq\s*.*>\s*<bind xmlns="urn:ietf:params:xml:ns:xmpp-bind">.*<\/bind><\/iq>').test(messageString)) return;
       if (presenceReply(stanza) !== false) return;
       // eslint-disable-next-line no-useless-return
       if (handleRoster(stanza, webContents) !== false) return;
-    } catch(e) {
-      console.error("Stanza Processing", e.toString());
+    } catch (e) {
+      console.error('Stanza Processing', e.toString());
     }
   });
 

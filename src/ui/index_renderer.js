@@ -5,8 +5,8 @@ const ipcRenderer = require('electron').ipcRenderer;
 $(document).ready(() => {
 
   $('#loginForm').on('submit', function (e) {
-
     e.preventDefault();
+
     // https://stackoverflow.com/a/29000408/4706711
     const data = $(this).serializeArray().reduce((a, x) => { a[x.name] = x.value; return a; }, {});
     ipcRenderer.send('login', data);
@@ -16,6 +16,10 @@ $(document).ready(() => {
         $('*[data-page-options="default"]').trigger('page-change');
       }
       console.log('Disconnected', status, reason);
+    });
+
+    ipcRenderer.once('roster', (event, data) => {
+      console.log("Roster Data", data);
     });
   });
 

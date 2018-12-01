@@ -10,39 +10,83 @@ let loginProcessed = false;
 // The logedin address
 let loginAddress = null;
 
-
 /**
  * Unitilty for sending a message
  * @param {xml} message
  * @param {Function} errorCallback
  */
 const sendMessage = (message, errorCallback) => {
-  if(clientInstance){
+  if (clientInstance) {
     clientInstance.send(message).catch((err) => {
-      console.error('Send Error', err);
-      if (errorCallback) {
+      console.error('Send Error', err.toString());
+      if (errorCallback && typeof errorCallback === 'function') {
         errorCallback(err);
       }
-    });  
+    });
   }
 };
 
+/**
+ * Handle when user sends a presence message
+ * @param {*} stanza
+ * @returns Boolean in order to retermin whether to proceed or not
+ */
 const presenceReply = (stanza) => {
-  
-  const from=jid(stanza.attrs.from);
+  if (!stanza.is('presence')) return false;
+  if (loginAddress.bare().equals(from.bare())) return false;
 
-  if (stanza.is('presence') && !loginAddress.bare().equals(from.bare())) {
-    const message = xml('presence', { to: stanza.attrs.from });
-    console.log("Sent To", stanza.attrs.from);
-    sendMessage(message);
-  }
-}
+  const from = jid(stanza.attrs.from);
+  const message = xml('presence', { to: stanza.attrs.from });
+  sendMessage(message);
+
+  return true;
+};
 
 /**
 * Check if user is loged in
 */
-const isLogedIn = function () {
-  return clientInstance !== null && clientInstance.status === 'online';
+const isLogedIn = () => clientInstance !== null && clientInstance.status === 'online';
+
+/**
+ * Request to fetch your friends
+ */
+const rosterRequest = () => {
+
+  try{
+    const message = xml('iq', {
+      type: 'get',
+      from: loginAddress.bare().toString(),
+    }, xml('query', { xmlns: 'jabber:iq:roster' }));
+    sendMessage(message);
+  } catch(e){
+    console.error("Roster Error", e.message);
+  }
+};
+
+/**
+ * Fetching roster
+ * @param {xml} stanza 
+ * @param {*} webContents 
+ */
+const handleRoster = (stanza, webContents) => {
+  const groups = {};
+  if (!stanza.is('iq')) return;
+  if (typeof stanza.attrs.type === 'undefined' && stanza.attrs.type !== 'result') return;
+  if (typeof stanza.attrs !== 'undefined' || typeof stanza.attrs.type !== 'undefined') return;
+  
+  try {
+    console.log('Is IQ result');
+    const query = stanza.getChild('query');
+  
+    if (query.attrs.xmlns === 'jabber:iq:roster') {
+      console.log('Is result');
+      const participants = query.getChildren();
+      console.log(participants);
+    }  
+  } catch(e) {
+    console.error(e.toString());
+  }
+  
 };
 
 /**
@@ -93,7 +137,7 @@ const destructClient = (xmpp, completeDestruction) => {
 */
 const initXmpp = (xmpp, dialogsHelper, webContents) => {
   xmpp.on('error', (err) => {
-    console.error('Error occured', err.message, Object.getPrototypeOf(err));
+    console.error('Error occured', err.toString());
 
     if (errorRegex.DNS_NOT_FOUND.test(err.message)) {
       dialogsHelper.errorDialog('Connection Error', `The provided server ${connectionInfo.service} does not exist.`);
@@ -117,26 +161,30 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
 
   xmpp.on('online', (address) => {
     if (isLogedIn() && !loginProcessed) {
-
       loginProcessed = true;
       connectionCounter = 10;
       loginAddress = address;
       webContents.send('login_ok', loginAddress.toString());
+      console.log('Console');
+      // sendMessage(xml('presence'), (err) => {
+      //   console.log('error');
+      // });
 
-      sendMessage(xml('presence'), (err) => {
-        console.log('error');
-      });
+      rosterRequest();
     }
   });
 
   xmpp.on('stanza', (stanza) => {
-    console.log('⮈', stanza.toString());
-    if(stanza.is('iq')) return;
-    presenceReply(stanza);
-  });
-
-  xmpp.on('reconnecting', () => {
-    console.log('reconnecting');
+    const messageString = stanza.toString();
+    console.log('⮈', messageString);
+    try {
+      if(new RegExp('<iq.*>\s*<bind xmlns="urn:ietf:params:xml:ns:xmpp-bind">.*<\/bind><\/iq>').test(messageString)) return;
+      if (presenceReply(stanza) !== false) return;
+      // eslint-disable-next-line no-useless-return
+      if (handleRoster(stanza, webContents) !== false) return;
+    } catch(e) {
+      console.error("Stanza Processing",e.toString());
+    }
   });
 
   xmpp.reconnect.on('reconnecting', () => {

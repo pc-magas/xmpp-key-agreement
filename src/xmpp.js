@@ -32,12 +32,18 @@ const sendMessage = (message, errorCallback) => {
  * @returns Boolean in order to retermin whether to proceed or not
  */
 const presenceReply = (stanza) => {
-  if (!stanza.is('presence')) return false;
-  if (loginAddress.bare().equals(from.bare())) return false;
 
-  const from = jid(stanza.attrs.from);
-  const message = xml('presence', { to: stanza.attrs.from });
-  sendMessage(message);
+  if (!stanza.is('presence')) return false;
+
+  try {
+    const from = jid(stanza.attrs.from);
+    if (loginAddress.bare().equals(from.bare())) return false;
+    
+    const message = xml('presence', { to: stanza.attrs.from });
+    sendMessage(message);
+  } catch(e) {
+    console.error("Presence Reply",e.message);
+  }
 
   return true;
 };
@@ -81,10 +87,10 @@ const handleRoster = (stanza, webContents) => {
     if (query.attrs.xmlns === 'jabber:iq:roster') {
       console.log('Is result');
       const participants = query.getChildren();
-      console.log(participants);
+      console.log("Participants: ", participants);
     }  
   } catch(e) {
-    console.error(e.toString());
+    console.error("Roster Error", e.toString());
   }
   
 };
@@ -166,9 +172,9 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
       loginAddress = address;
       webContents.send('login_ok', loginAddress.toString());
       console.log('Console');
-      // sendMessage(xml('presence'), (err) => {
-      //   console.log('error');
-      // });
+      sendMessage(xml('presence'), (err) => {
+        console.log('error');
+      });
 
       rosterRequest();
     }
@@ -183,7 +189,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
       // eslint-disable-next-line no-useless-return
       if (handleRoster(stanza, webContents) !== false) return;
     } catch(e) {
-      console.error("Stanza Processing",e.toString());
+      console.error("Stanza Processing", e.toString());
     }
   });
 

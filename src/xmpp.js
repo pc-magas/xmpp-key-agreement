@@ -13,12 +13,6 @@ let loginAddress = null;
 //Handles Presence Status
 let rosterLoaded=false;
 
-// Temporary saving user status in order to retrieve info about it
-let presenceStatus = {
-  'pending':[],
-  'rosterTemp':{}, //Temporary saving values till full roster Info Sucessfully Built
-  'rosterFinal':{}
-};
 
 /**
  * Unitilty for sending a message
@@ -91,13 +85,18 @@ const handleRoster = (stanza, webContents) => {
 
   try {
     const query = stanza.getChild('query');
-    console.log('Query', query.toString());
+
+    if(!query){
+      console.log("Iq not roster");
+      return false; //let other methogs handle other types of iq
+    } 
+
     if (query.attrs.xmlns === 'jabber:iq:roster') {
       const participants = query.getChildren('item');
       if (participants) {
         participants.forEach((element) => {
 
-          const user={
+          const user = {
             'jid':element.attrs.jid,
             'name': element.attrs.name
           };
@@ -107,13 +106,16 @@ const handleRoster = (stanza, webContents) => {
           } else {
             groups['Unsorted Friends'] = user;
           }
+        });
 
-          presenceStatus.rosterFinal = groups;
-          webContents.send('roster', presenceStatus.rosterFinal);
-          
-          rosterLoaded=true;
+        webContents.send('roster', groups);
+
+        sendMessage(xml('presence'), (err) => {
+          console.log('error');
         });
       }
+    } else {
+      return false;
     }
   } catch (e) {
     console.error('Roster Error', e.toString());
@@ -201,11 +203,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
       loginProcessed = true;
       connectionCounter = 10;
       loginAddress = address;
-      webContents.send('login_ok', loginAddress.toString());
-      console.log('Console');
-      sendMessage(xml('presence'), (err) => {
-        console.log('error');
-      });
+      webContents.send('login_ok', loginAddress.toString());     
 
       rosterRequest();
     }
@@ -216,7 +214,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
     console.log('⮈', messageString);
     try {
       if (new RegExp('<iq\s*.*>\s*<bind xmlns="urn:ietf:params:xml:ns:xmpp-bind">.*<\/bind><\/iq>').test(messageString)) return;
-      if (presenceReply(stanza) !== false) return;
+      if (presenceReply(stanza, webContents) !== false) return;
       // eslint-disable-next-line no-useless-return
       if (handleRoster(stanza, webContents) !== false) return;
     } catch (e) {

@@ -10,9 +10,13 @@ let loginProcessed = false;
 // The logedin address
 let loginAddress = null;
 
-//Handles Presence Status
-let rosterLoaded=false;
-
+const arrayfy = (toBearray,value) => {
+  if(toBearray && toBearray.constructor && toBearray.constructor.name === 'Array') {
+    return toBearray.concat(value);
+  } else {
+    return [value];
+  }
+};
 
 /**
  * Unitilty for sending a message
@@ -102,9 +106,9 @@ const handleRoster = (stanza, webContents) => {
           };
 
           if(element.getChild('group')){
-            groups[element.getChild('group').text()] = user;
+            groups[element.getChild('group').text()] = arrayfy(groups[element.getChild('group').text()], user);
           } else {
-            groups['Unsorted Friends'] = user;
+            groups['Unsorted Friends'] = arrayfy(groups['Unsorted Friends'], user);
           }
         });
 

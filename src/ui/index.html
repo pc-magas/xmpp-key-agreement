@@ -110,12 +110,13 @@
             <h2>{{@key}}</h2>
             <ul>
               {{#each this}}
-                <li class="participant" data-jid="{{jid}}" data-status="ofline">
+                {{#debug this}}{{/debug}}
+                <li class="participant" data-jid="{{this.jid}}" data-status="ofline">
                   <div class="status_indicator float-left"></div>
                   <div class="float-right">
-                    <h3>{{jid}}</h3>
-                    {{name}}
-                    <button class="chatbutton" data-jid="{{jid}}"></button>
+                    <h3>{{this.jid}}</h3>
+                    {{this.name}}
+                    <button class="chatbutton" data-jid="{{this.jid}}"></button>
                   </div>
                 </li>
               {{/each}}

@@ -3,6 +3,18 @@ const pager=require('./no_url_pager');
 const ipcRenderer = require('electron').ipcRenderer;
 const handlebars = require('handlebars');
 
+handlebars.registerHelper("debug", (optionalValue) => {
+  console.log("Current Context");
+  console.log("====================");
+  console.log(this);
+
+  if (optionalValue) {
+    console.log("Value");
+    console.log("====================");
+    console.log(optionalValue);
+  }
+});
+
 /**
  * Load the template for the roster
  */

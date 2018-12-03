@@ -70,7 +70,7 @@ $(document).ready(() => {
       console.log("Roster Data", data);
       const renderValues = { roster: data };
       const generatedHtml = rosterTemplateRenderer(renderValues);
-      console.log(generatedHtml);
+      $("#roster").html(generatedHtml);
     });
 
     callback(null);

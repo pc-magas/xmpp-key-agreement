@@ -6,46 +6,8 @@
 
     <link rel="stylesheet" href="../../node_modules/bootstrap/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../../node_modules/roboto-fontface/css/roboto/roboto-fontface.css">
-    <style>
-      html, body, .container-fluid {
-          height: 100%;
-          font-family: 'Roboto', sans-serif;
-      }
+    <link rel="stylesheet" href="./ui.css">
 
-      #form_wrapper{
-          border:1px solid;
-          border-radius: 10px;
-      }
-
-      *[data-page="page"][data-page-status="destroyed"]{
-        display:none;
-      }
-
-      *[data-page="page"][data-page-status="loading"]{
-        display:none;
-      }
-
-      *[data-page="page"]{
-        height:100%;
-      }
-
-      #userInfo {
-        height:5%;
-      }
-      
-      aside {
-        background-color:white;
-        height:95%;
-      }
-
-      main {
-        height:95%;
-      }
-
-      .status_indicator {
-        border-radius: 50%;
-      }
-    </style>
     <script src="../../node_modules/@fortawesome/fontawesome-free/js/all.min.js"></script>
     <!-- <script src="../../node_modules/handlebars/dist/handlebars.min.js"></script> -->
     <script src="./index_renderer.js" crossorigin="anonymous"></script>
@@ -93,8 +55,9 @@
           <button id="logout" class="btn btn-danger float-right"><i class="fas fa-power-off"></i></button>
         </header>
         <aside class="float-left w-25">
-            <div id="roster">
-
+            <div>
+              <h1>Friends</h1>
+              <div id="roster" class="mr-1"></div>
             </div>
         </aside>
         <main class="float-right w-75">
@@ -104,20 +67,19 @@
     </section>
 
     <script id="roster_template" type="text/x-handlebars-template" style="display:none">
-        <ul>
+        <ul class="list-unstyled">
         {{#each roster}}
-          <li>
+          <li class="w-100 pr-2">
             <h2>{{@key}}</h2>
-            <ul>
+            <ul class="list-unstyled">
               {{#each this}}
-                {{#debug this}}{{/debug}}
-                <li class="participant" data-jid="{{this.jid}}" data-status="ofline">
-                  <div class="status_indicator float-left"></div>
-                  <div class="float-right">
-                    <h3>{{this.jid}}</h3>
+                <li class="participant w-100 pr-2"  data-jid="{{this.jid}}" data-status="offline">
+                    <h3 class="mb-0">{{this.jid}} <span class="offline-badge badge badge-dark">Offline</span>
+                      <span class="chat-badge badge badge-success">Online</span>
+                      <span class="dnd-badge badge badge-danger">Do not Disturb</span>
+                      <span class="xd-badge badge badge-warning">Do not Disturb</span>
+                    </h3>
                     {{this.name}}
-                    <button class="chatbutton" data-jid="{{this.jid}}"></button>
-                  </div>
                 </li>
               {{/each}}
             </ul>

@@ -1,4 +1,7 @@
 window.$ = window.jQuery = require('../../node_modules/jquery/dist/jquery.min.js');
+require('popper.js');
+require('bootstrap');
+
 const pager=require('./no_url_pager');
 const ipcRenderer = require('electron').ipcRenderer;
 const handlebars = require('handlebars');
@@ -13,6 +16,10 @@ handlebars.registerHelper("debug", (optionalValue) => {
     console.log("====================");
     console.log(optionalValue);
   }
+});
+
+handlebars.registerHelper('removeSpaces', (value)=>{
+  return value.replace(" ","").replace("#","").replace("\"","");
 });
 
 /**
@@ -67,7 +74,6 @@ $(document).ready(() => {
     console.log(rosterTemplateRenderer);
 
     ipcRenderer.once('roster', (event, data) => {
-      console.log("Roster Data", data);
       const renderValues = { roster: data };
       const generatedHtml = rosterTemplateRenderer(renderValues);
       $("#roster").html(generatedHtml);

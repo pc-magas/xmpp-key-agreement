@@ -10,7 +10,7 @@ let loginProcessed = false;
 // The logedin address
 let loginAddress = null;
 
-const arrayfy = (toBearray,value) => {
+const arrayfy = (toBearray, value) => {
   if(toBearray && toBearray.constructor && toBearray.constructor.name === 'Array') {
     return toBearray.concat(value);
   } else {

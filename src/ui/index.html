@@ -41,9 +41,13 @@
       main {
         height:95%;
       }
+
+      .status_indicator {
+        border-radius: 50%;
+      }
     </style>
     <script src="../../node_modules/@fortawesome/fontawesome-free/js/all.min.js"></script>
-    <script src="../../node_modules/handlebars/dist/handlebars.min.js"></script>
+    <!-- <script src="../../node_modules/handlebars/dist/handlebars.min.js"></script> -->
     <script src="./index_renderer.js" crossorigin="anonymous"></script>
   </head>
   <body class="bg-secondary" data-page="container">
@@ -89,7 +93,9 @@
           <button id="logout" class="btn btn-danger float-right"><i class="fas fa-power-off"></i></button>
         </header>
         <aside class="float-left w-25">
-            Friends
+            <div id="roster">
+
+            </div>
         </aside>
         <main class="float-right w-75">
            
@@ -97,8 +103,26 @@
       </div>
     </section>
 
-    <script id="participants" type="text/x-handlebars-template">
-      
+    <script id="roster_template" type="text/x-handlebars-template" style="display:none">
+        <ul>
+        {{#each roster}}
+          <li>
+            <h2>{{@key}}</h2>
+            <ul>
+              {{#each this}}
+                <li class="participant" data-jid="{{jid}}" data-status="ofline">
+                  <div class="status_indicator float-left"></div>
+                  <div class="float-right">
+                    <h3>{{jid}}</h3>
+                    {{name}}
+                    <button class="chatbutton" data-jid="{{jid}}"></button>
+                  </div>
+                </li>
+              {{/each}}
+            </ul>
+          </li>
+        {{/each}}
+        </ul>
     </script>
 
   </body>

@@ -1,8 +1,19 @@
 window.$ = window.jQuery = require('../../node_modules/jquery/dist/jquery.min.js');
 const pager=require('./no_url_pager');
 const ipcRenderer = require('electron').ipcRenderer;
+const handlebars = require('handlebars');
+
+/**
+ * Load the template for the roster
+ */
+const loadRosterTemplate = () => {
+  const source = $("#roster_template").html();
+  return handlebars.compile(source);
+}
 
 $(document).ready(() => {
+
+  let rosterTemplateRenderer = null;
 
   $('#loginForm').on('submit', function (e) {
     e.preventDefault();
@@ -16,10 +27,6 @@ $(document).ready(() => {
         $('*[data-page-options="default"]').trigger('page-change');
       }
       console.log('Disconnected', status, reason);
-    });
-
-    ipcRenderer.once('roster', (event, data) => {
-      console.log("Roster Data", data);
     });
   });
 
@@ -42,6 +49,18 @@ $(document).ready(() => {
   });
 
   $('#friendsPage').on('page-init', (e, callback) => {
+    
+    //Bootstrap Roster Listener
+    rosterTemplateRenderer = loadRosterTemplate();
+    console.log(rosterTemplateRenderer);
+
+    ipcRenderer.once('roster', (event, data) => {
+      console.log("Roster Data", data);
+      const renderValues = { roster: data };
+      const generatedHtml = rosterTemplateRenderer(renderValues);
+      console.log(generatedHtml);
+    });
+
     callback(null);
   });
 

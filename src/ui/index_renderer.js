@@ -112,10 +112,27 @@ $(document).ready(() => {
       const generatedHtml = friendRequestTemplate(renderValues);
       $("#friendRequests").append(generatedHtml);
       $("#friendRequestsWrapper").show();
-    });
+
+      $("button[data-accept-friend]").off('click').on('click', function(e) {
+        console.log("Accepted Friend");
+        const participant = $(this).attr('data-accept-friend');
+        ipcRenderer.send('acceptFriend', participant);
+        $(this).focusout();
+      });
     
+      $("button[data-reject-friend]").off('click').on('click', function(e) {
+        console.log("Rejected Friend");
+        const participant = $(this).attr('data-reject-friend');
+        ipcRenderer.send('rejectFriend', participant);
+        $(this).focusout();
+      });
+
+    });
+
     callback(null);
   });
+
+  
 
   pager();
 

@@ -66,14 +66,13 @@ const presenceReply = (stanza, webContents) => {
       }
     } else {
       //Status change
-      const status=stanza.getChild('show');
+      const status = stanza.getChild('show');
       if(status) {
         webContents.send('friensStatus', from, status);
       } else {
         webContents.send('friensStatus', from, 'chat');
       }
     }
-
   } catch (e) {
     console.error('Presence Reply', e.message);
   }
@@ -303,6 +302,14 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
   ipcMain.on('logout', (event) => {
     console.log('logout');
     this.disconnect();
+  });
+
+  ipcMain.on('acceptFriend', (event, friend) => {
+    console.log("Friend Accepted", friend);
+  });
+
+  ipcMain.on('rejectFriend', (event, friend) => {
+    console.log("Friend rejected", friend);
   });
 
   this.disconnect = () => {

@@ -98,16 +98,22 @@ $(document).ready(() => {
       const renderValues = { roster: data };
       const generatedHtml = rosterTemplateRenderer(renderValues);
       $("#roster").html(generatedHtml);
+
+      // I place it here in order to make sure that roster has been rendered first
+      ipcRenderer.on('friensStatus', (event, jid, status) => {
+        console.log(`.participant[data-jid="${jid}"`, status);
+        $(`.participant[data-jid="${jid}"`).attr('data-status', status);
+      });
+
     });
 
     ipcRenderer.on('friendRequest', (event, jid) => {
-      console.log(jid);
       const renderValues = { jid:jid };
       const generatedHtml = friendRequestTemplate(renderValues);
       $("#friendRequests").append(generatedHtml);
       $("#friendRequestsWrapper").show();
     });
-
+    
     callback(null);
   });
 

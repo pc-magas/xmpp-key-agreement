@@ -48,8 +48,8 @@ const presenceReply = (stanza, webContents) => {
   if (!stanza.is('presence')) return false;
 
   try {
-    const from = jid(stanza.attrs.from);
-    if (loginAddress.bare().equals(from.bare())) return false;
+    const from = jid(stanza.attrs.from).bare().toString();
+    if (loginAddress.bare().equals(from)) return false;
     
     if(typeof stanza.attrs !== 'undefined' 
        && typeof stanza.attrs.type !== 'undefined' 
@@ -58,6 +58,12 @@ const presenceReply = (stanza, webContents) => {
       webContents.send('friendRequest', stanza.attrs.from);
     } else {
       //Status change
+      const status=stanza.getChild('show');
+      if(status) {
+        webContents.send('friensStatus', from, status);
+      } else {
+        webContents.send('friensStatus', from, 'chat');
+      }
     }
 
   } catch (e) {

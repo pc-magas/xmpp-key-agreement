@@ -53,9 +53,17 @@ const presenceReply = (stanza, webContents) => {
     
     if(typeof stanza.attrs !== 'undefined' 
        && typeof stanza.attrs.type !== 'undefined' 
-       && stanza.attrs.type === "subscribe"
     ){
-      webContents.send('friendRequest', stanza.attrs.from);
+      switch(stanza.attrs.type){
+        case "subscribe":
+            webContents.send('friendRequest', stanza.attrs.from);
+            break;
+        case "unavailable":
+          webContents.send('friensStatus', from, "offline");
+          break;
+        default:
+          webContents.send('friensStatus', from, stanza.attrs.type);
+      }
     } else {
       //Status change
       const status=stanza.getChild('show');

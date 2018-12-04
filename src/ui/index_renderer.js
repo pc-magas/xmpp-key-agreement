@@ -102,7 +102,7 @@ $(document).ready(() => {
 
     ipcRenderer.on('friendRequest', (event, jid) => {
       console.log(jid);
-      const renderValues={jid:jid};
+      const renderValues = { jid:jid };
       const generatedHtml = friendRequestTemplate(renderValues);
       $("#friendRequests").append(generatedHtml);
       $("#friendRequestsWrapper").show();

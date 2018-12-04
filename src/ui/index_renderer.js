@@ -23,16 +23,32 @@ handlebars.registerHelper('removeSpaces', (value)=>{
 });
 
 /**
+ * Load a Handlebars template
+ * @param {String} id 
+ */
+const loadTemplate= (id) => {
+  const source = $(id).html();
+  return handlebars.compile(source);
+}
+
+/**
  * Load the template for the roster
  */
 const loadRosterTemplate = () => {
-  const source = $("#roster_template").html();
-  return handlebars.compile(source);
+  return loadTemplate("#roster_template");
+}
+
+/**
+ * Load the template for the friendRequest
+ */
+const loadFriendRequestTemplate = () => {
+  return loadTemplate("#friendRequest");
 }
 
 $(document).ready(() => {
 
   let rosterTemplateRenderer = null;
+  let friendRequestTemplate = null;
 
   $('#loginForm').on('submit', function (e) {
     e.preventDefault();
@@ -69,14 +85,27 @@ $(document).ready(() => {
 
   $('#friendsPage').on('page-init', (e, callback) => {
     
-    //Bootstrap Roster Listener
-    rosterTemplateRenderer = loadRosterTemplate();
-    console.log(rosterTemplateRenderer);
+    //Bootstrap Roster Listeners
+    if(!rosterTemplateRenderer){
+      rosterTemplateRenderer = loadRosterTemplate();
+    }
+
+    if(!friendRequestTemplate){
+      friendRequestTemplate = loadFriendRequestTemplate();
+    }
 
     ipcRenderer.once('roster', (event, data) => {
       const renderValues = { roster: data };
       const generatedHtml = rosterTemplateRenderer(renderValues);
       $("#roster").html(generatedHtml);
+    });
+
+    ipcRenderer.on('friendRequest', (event, jid) => {
+      console.log(jid);
+      const renderValues={jid:jid};
+      const generatedHtml = friendRequestTemplate(renderValues);
+      $("#friendRequests").append(generatedHtml);
+      $("#friendRequestsWrapper").show();
     });
 
     callback(null);

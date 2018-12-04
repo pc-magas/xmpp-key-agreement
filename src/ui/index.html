@@ -54,7 +54,13 @@
           <button id="logout" class="btn btn-danger float-right"><i class="fas fa-power-off"></i></button>
         </header>
         <aside class="float-left w-25">
-            <div>
+            <div id="friendRequestsWrapper" style="display:none">
+              <h1>Pending Friend Requests</h1>
+              <ul id="friendRequests" class="list-group">
+
+              </ul>
+            </div>
+            <div id="roster">
               <h1>Friends</h1>
               <div id="roster" class="mr-1"></div>
             </div>
@@ -87,6 +93,15 @@
           </div>
         {{/each}}
       </div>
+    </script>
+
+    <script id="friendRequest", type="text/x-handlebars-template" style="display:none">
+      <li class="list-item" data-friend-request-jid="{{jid}}"><span class="float-left">{{jid}}</span>
+        <div class="btn-group float-right mb-1" role="group" aria-label="Friend Request from {{jid}}">
+          <button class="btn btn-success" data-accept-friend="{{jid}}"><i class="fas fa-check"></i></button>
+          <button class="btn btn-danger" data-reject-friend="{{jid}}"><i class="fas fa-times"></i></button>
+        </div>
+      </li>
     </script>
 
   </body>

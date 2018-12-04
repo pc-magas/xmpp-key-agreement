@@ -10,6 +10,11 @@ let loginProcessed = false;
 // The logedin address
 let loginAddress = null;
 
+/**
+ * 
+ * @param {*} toBearray 
+ * @param {*} value 
+ */
 const arrayfy = (toBearray, value) => {
   if(toBearray && toBearray.constructor && toBearray.constructor.name === 'Array') {
     return toBearray.concat(value);
@@ -39,15 +44,22 @@ const sendMessage = (message, errorCallback) => {
  * @param {*} stanza
  * @returns Boolean in order to retermin whether to proceed or not
  */
-const presenceReply = (stanza) => {
+const presenceReply = (stanza, webContents) => {
   if (!stanza.is('presence')) return false;
 
   try {
     const from = jid(stanza.attrs.from);
     if (loginAddress.bare().equals(from.bare())) return false;
+    
+    if(typeof stanza.attrs !== 'undefined' 
+       && typeof stanza.attrs.type !== 'undefined' 
+       && stanza.attrs.type === "subscribe"
+    ){
+      webContents.send('friendRequest', stanza.attrs.from);
+    } else {
+      //Status change
+    }
 
-    const message = xml('presence', { to: stanza.attrs.from });
-    sendMessage(message);
   } catch (e) {
     console.error('Presence Reply', e.message);
   }
@@ -163,12 +175,6 @@ const destructClient = (xmpp, completeDestruction) => {
     connectionCounter = 10;
     loginProcessed = false;
     loginAddress = '';
-    rosterLoaded = false;
-    presenceStatus = {
-      pending:[],
-      rosterTemp:{},
-      rosterFinal:{}
-    };
   }
 };
 

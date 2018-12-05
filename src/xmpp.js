@@ -10,6 +10,8 @@ let loginProcessed = false;
 // The logedin address
 let loginAddress = null;
 
+const roster = {};
+
 /**
  * 
  * @param {*} toBearray 
@@ -106,14 +108,13 @@ const rosterRequest = () => {
  * @param {*} webContents
  */
 const handleRoster = (stanza, webContents) => {
-  const groups = {};
-
   if (!stanza.is('iq')) return;
   if (typeof stanza.attrs === 'undefined' || typeof stanza.attrs.type === 'undefined') return;
   if (stanza.attrs.type !== 'result') return;
 
   try {
     const query = stanza.getChild('query');
+    console.log('Fetching Participants', query.toString());
 
     if(!query){
       console.log("Iq not roster");
@@ -124,20 +125,18 @@ const handleRoster = (stanza, webContents) => {
       const participants = query.getChildren('item');
       if (participants) {
         participants.forEach((element) => {
-
           const user = {
             'jid':element.attrs.jid,
             'name': element.attrs.name
           };
-
-          if(element.getChild('group')){
-            groups[element.getChild('group').text()] = arrayfy(groups[element.getChild('group').text()], user);
+          if(element.getChild('group')) {
+            //@todo Use shorter function for fetching xml test value
+            roster[element.getChild('group').text()] = arrayfy(roster[element.getChild('group').text()], user);
           } else {
-            groups['Unsorted Friends'] = arrayfy(groups['Unsorted Friends'], user);
+            roster['Unsorted Friends'] = arrayfy(roster['Unsorted Friends'], user);
           }
-        });
-
-        webContents.send('roster', groups);
+        });        
+        webContents.send('roster', roster);
 
         sendMessage(xml('presence'), (err) => {
           console.log('error');
@@ -149,7 +148,7 @@ const handleRoster = (stanza, webContents) => {
   } catch (e) {
     console.error('Roster Error', e.toString());
   }
-};
+}; 
 
 /**
  * Generate the connect connection string

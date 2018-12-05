@@ -135,7 +135,8 @@ const handleRoster = (stanza, webContents) => {
           } else {
             roster['Unsorted Friends'] = arrayfy(roster['Unsorted Friends'], user);
           }
-        });        
+        });
+         
         webContents.send('roster', roster);
 
         sendMessage(xml('presence'), (err) => {

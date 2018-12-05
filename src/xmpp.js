@@ -61,14 +61,12 @@ const presenceReply = (stanza, webContents) => {
             webContents.send('friendRequest', stanza.attrs.from);
             break;
         case "unavailable":
-          webContents.send('friensStatus', from, "offline");
+          webContents.send('friensStatus', from, 'offline');
           break;
-        default:
-          webContents.send('friensStatus', from, stanza.attrs.type);
       }
     } else {
       //Status change
-      const status = stanza.getChild('show');
+      const status = stanza.getChildText('show');
       if(status) {
         webContents.send('friensStatus', from, status);
       } else {
@@ -136,7 +134,7 @@ const handleRoster = (stanza, webContents) => {
             roster['Unsorted Friends'] = arrayfy(roster['Unsorted Friends'], user);
           }
         });
-         
+
         webContents.send('roster', roster);
 
         sendMessage(xml('presence'), (err) => {

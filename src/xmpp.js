@@ -124,12 +124,14 @@ const handleRoster = (stanza, webContents) => {
       if (participants) {
         participants.forEach((element) => {
           const user = {
-            'jid':element.attrs.jid,
+            'jid': element.attrs.jid,
             'name': element.attrs.name
           };
-          if(element.getChild('group')) {
+          const group = element.getChildText('group');
+          if(group) {
             //@todo Use shorter function for fetching xml test value
-            roster[element.getChild('group').text()] = arrayfy(roster[element.getChild('group').text()], user);
+            roster[group] = arrayfy(roster[group], user);
+            sendMessage(xml('presence', { to: user, type: 'subscribed' }));
           } else {
             roster['Unsorted Friends'] = arrayfy(roster['Unsorted Friends'], user);
           }

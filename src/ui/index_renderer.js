@@ -51,14 +51,12 @@ const loadFriendRequestTemplate = () => loadTemplate("#friendRequest");
  * @param {Object} data
  */
 const rosterLoader = (event, data) => {
-  console.log("Roster Called", data);
   const renderValues = { roster: data };
   const generatedHtml = rosterTemplateRenderer(renderValues);
   $('#roster').html(generatedHtml);
 
   // I place it here in order to make sure that roster has been rendered first
   ipcRenderer.on('friensStatus', (e, jid, status) => {
-    console.log("Status", jid, status);
     $(`.participant[data-jid="${jid}"`).attr('data-status', status);
   });
 };

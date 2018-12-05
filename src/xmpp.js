@@ -306,10 +306,12 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
 
   ipcMain.on('acceptFriend', (event, friend) => {
     console.log("Friend Accepted", friend);
+    sendMessage(xml('presence', { to: friend, type: 'subscribed' }));
   });
 
   ipcMain.on('rejectFriend', (event, friend) => {
     console.log("Friend rejected", friend);
+    sendMessage(xml('presence', { to: friend, type: 'unsubscribed' }));
   });
 
   this.disconnect = () => {

@@ -46,13 +46,14 @@ function RosterItem(jid) {
    * @param {String} status The status of the participant
    */
   self.setStatus = (status) => {
+    // eslint-disable-next-line no-self-assign
     status = status;
   };
 
-    /**
-     * Append an addictional Resource
-     * @param {String} resource The resource of the participant
-     */
+  /**
+   * Append an addictional Resource
+   * @param {String} resource The resource of the participant
+   */
   self.appendResource = (resource) => {
     resources.concat(resource);
   };
@@ -60,11 +61,21 @@ function RosterItem(jid) {
   /**
    * @returns {String} With the particioants jid
    */
-  self.getJid = () => {
-      return jidString;
-  }
+  self.getJid = () => jidString;
 
-  self.
+  /**
+   * Returns true if a participant has jid
+   * @param jid {String || jid || RosterItem} The id of the other participant
+   * @returns {Boolean}
+   */
+  self.equals = (jid) => {
+    if (jid instanceof RosterItem) {
+      return jid.getJid() === jidString;
+    } else if (jid instanceof jid) {
+      return jid.bare().equals(jidString);
+    }
+    return jid === jidString;
+  };
 }
 
 /**

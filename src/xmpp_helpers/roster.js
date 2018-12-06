@@ -19,7 +19,8 @@ const arrayfy = (toBearray, value) => {
  * Item that will be iside the roster
  * @param {String} jid The participant Id
  */
-function RosterItem(jid) {
+function RosterItem (jid) {
+
   const jidObj = jid(jid);
   const jidString = jidObj.bare().toString();
   const resources = [];
@@ -32,6 +33,7 @@ function RosterItem(jid) {
   }
 
   /**
+   * Gets whether participant is online or not.
    * @returns {String}
    */
   self.getStatus = () => {
@@ -57,6 +59,8 @@ function RosterItem(jid) {
   self.appendResource = (resource) => {
     resources.concat(resource);
   };
+
+  self.getResources = () => resources;
 
   /**
    * @returns {String} With the particioants jid
@@ -99,11 +103,15 @@ function Roster() {
    * Search a Friend in the roster and perform an action to the callback.
    *
    * @param {string} friend The jid of the friend
-   * @param {Function} callback Callback method that processes the friend
+   * @param {Function} callback Callback method that is called when the friend is found. If not found thet is not called at all.
    */
   self.findFriendInRoster = (friend, callback) => {
-    _.mapObject(roster, (val, key, obj) => {
-      const index = _.indexOf(val);
+    _.findKey(roster, (val, key) => {
+      const index = _.findIndex(val, item => item.equals(friend) );
+      if (index > 0) {
+        callback(roster[key][index], index, key);
+        return key;
+      }
     });
   };
 
@@ -113,10 +121,14 @@ function Roster() {
    * @param {Function} callback (Optional) Function called when friend has been removed.
    */
   self.removeFriend = (friend, callback) => {
-    self.findFriendInRoster(friend, (element, group, i) => {
-
+    self.findFriendInRoster(friend, (friend, index, group) => {
+        const participant = roster[group][index];
+        roster[group] = _.rest(roster[group], index);
+        if(callback && typeof callback === 'function') {
+            callback(roster, participant);
+        }
     });
-  };
+  };  
 
   /**
    * Empties the roster removin all friends

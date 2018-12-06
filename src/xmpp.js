@@ -10,19 +10,18 @@ let loginProcessed = false;
 // The logedin address
 let loginAddress = null;
 
+// The list of the friends
 const roster = {};
 
 /**
- * 
- * @param {*} toBearray 
- * @param {*} value 
+ * @param {String} friend
+ * @param {String} resource
  */
 const arrayfy = (toBearray, value) => {
-  if(toBearray && toBearray.constructor && toBearray.constructor.name === 'Array') {
+  if (toBearray && toBearray.constructor && toBearray.constructor.name === 'Array') {
     return toBearray.concat(value);
-  } else {
-    return [value];
   }
+  return [value];
 };
 
 /**
@@ -50,24 +49,27 @@ const presenceReply = (stanza, webContents) => {
   if (!stanza.is('presence')) return false;
 
   try {
-    const from = jid(stanza.attrs.from).bare().toString();
+    const tmpFrom = jid(stanza.attrs.from);
+    // const fromResource = tmpFrom.getResource();
+    const from = tmpFrom.bare().toString();
+
     if (loginAddress.bare().equals(from)) return false;
-    
-    if(typeof stanza.attrs !== 'undefined' 
-       && typeof stanza.attrs.type !== 'undefined' 
-    ){
-      switch(stanza.attrs.type){
-        case "subscribe":
-            webContents.send('friendRequest', stanza.attrs.from);
-            break;
-        case "unavailable":
+
+    if (typeof stanza.attrs !== 'undefined'
+       && typeof stanza.attrs.type !== 'undefined'
+    ) {
+      switch (stanza.attrs.type) {
+        case 'subscribe':
+          webContents.send('friendRequest', stanza.attrs.from);
+          break;
+        case 'unavailable':
           webContents.send('friensStatus', from, 'offline');
           break;
       }
     } else {
-      //Status change
+      // Status change
       const status = stanza.getChildText('show');
-      if(status) {
+      if (status) {
         webContents.send('friensStatus', from, status);
       } else {
         webContents.send('friensStatus', from, 'chat');
@@ -100,6 +102,13 @@ const rosterRequest = () => {
   }
 };
 
+const sendStatusOnline = () => {
+  const message = xml('presence',
+    xml('show', {}, 'chat'),
+  );
+  sendMessage(message, err => console.log('error'));
+};
+
 /**
  * Fetching roster
  * @param {xml} stanza
@@ -114,34 +123,36 @@ const handleRoster = (stanza, webContents) => {
     const query = stanza.getChild('query');
     console.log('Fetching Participants', query.toString());
 
-    if(!query){
-      console.log("Iq not roster");
-      return false; //let other methogs handle other types of iq
-    } 
+    if (!query) {
+      console.log('Iq not roster');
+      return false; // let other methogs handle other types of iq
+    }
 
     if (query.attrs.xmlns === 'jabber:iq:roster') {
       const participants = query.getChildren('item');
       if (participants) {
         participants.forEach((element) => {
           const user = {
-            'jid': element.attrs.jid,
-            'name': element.attrs.name
+            jid: element.attrs.jid,
+            name: element.attrs.name,
+            resources: [], //Keeping the resources of the existing user
           };
           const group = element.getChildText('group');
-          if(group) {
-            //@todo Use shorter function for fetching xml test value
+          if (group) {
+            // @todo Use shorter function for fetching xml test value
             roster[group] = arrayfy(roster[group], user);
-            sendMessage(xml('presence', { to: user, type: 'subscribed' }));
+            /**
+             // eslint-disable-next-line max-len
+             * Sometimes when changing clients we may have the user as unsubscribed thus we set it as we are subscribed.
+             */
+            sendMessage(xml('presence', { to: user.jid, type: 'subscribed' }));
           } else {
             roster['Unsorted Friends'] = arrayfy(roster['Unsorted Friends'], user);
           }
         });
 
         webContents.send('roster', roster);
-
-        sendMessage(xml('presence'), (err) => {
-          console.log('error');
-        });
+        sendStatusOnline();
       }
     } else {
       return false;
@@ -149,7 +160,7 @@ const handleRoster = (stanza, webContents) => {
   } catch (e) {
     console.error('Roster Error', e.toString());
   }
-}; 
+};
 
 /**
  * Generate the connect connection string
@@ -226,7 +237,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
       loginProcessed = true;
       connectionCounter = 10;
       loginAddress = address;
-      webContents.send('login_ok', loginAddress.toString());     
+      webContents.send('login_ok', loginAddress.toString());
 
       rosterRequest();
     }
@@ -305,12 +316,12 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
   });
 
   ipcMain.on('acceptFriend', (event, friend) => {
-    console.log("Friend Accepted", friend);
+    console.log('Friend Accepted', friend);
     sendMessage(xml('presence', { to: friend, type: 'subscribed' }));
   });
 
   ipcMain.on('rejectFriend', (event, friend) => {
-    console.log("Friend rejected", friend);
+    console.log('Friend rejected', friend);
     sendMessage(xml('presence', { to: friend, type: 'unsubscribed' }));
   });
 

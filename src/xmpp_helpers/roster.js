@@ -19,9 +19,10 @@ const arrayfy = (toBearray, value) => {
  * Item that will be iside the roster
  * @param {String} jid The participant Id
  */
-function RosterItem (jid) {
+function RosterItem (jid,name) {
 
   const jidObj = jid(jid);
+  const name = name;
   const jidString = jidObj.bare().toString();
   const resources = [];
   const status = 'offline';
@@ -87,6 +88,7 @@ function RosterItem (jid) {
  */
 
 function Roster() {
+
   let roster = {};
   const self = this;
 
@@ -94,7 +96,8 @@ function Roster() {
    * @param {String} friend The roster friend.
    * @param {String} group The group that your friend is.
    */
-  self.addFriend = (friend, group) => {
+  self.addFriend = (group,jid,name) => {
+    const user= new RosterItem(jid,name);
     if (!group) group = 'Unsorted Friends';
     roster[group] = arrayfy(roster[group], user);
   };

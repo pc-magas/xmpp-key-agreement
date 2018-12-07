@@ -18,11 +18,11 @@ handlebars.registerHelper('debug', (optionalValue) => {
   }
 });
 
-handlebars.registerHelper('removeSpaces', (value) => value.replace(" ","").replace("#","").replace("\"",""));
+handlebars.registerHelper('removeSpaces', value => value.replace(' ', '').replace('#', '').replace('"', ''));
 
 /**
- * Variables defined here because is used by template callbacks defined oustside document.ready  
- */ 
+ * Variables defined here because is used by template callbacks defined oustside document.ready
+ */
 let rosterTemplateRenderer = null;
 let friendRequestTemplate = null;
 
@@ -38,12 +38,12 @@ const loadTemplate = (id) => {
 /**
  * Load the template for the roster
  */
-const loadRosterTemplate = () => loadTemplate("#roster_template");
+const loadRosterTemplate = () => loadTemplate('#roster_template');
 
 /**
  * Load the template for the friendRequest
  */
-const loadFriendRequestTemplate = () => loadTemplate("#friendRequest");
+const loadFriendRequestTemplate = () => loadTemplate('#friendRequest');
 
 /**
  * Load the roster
@@ -61,10 +61,17 @@ const rosterLoader = (event, data) => {
   });
 };
 
+const emptyFriendRequests = (jid) => {
+  $(`*[data-friend-request-jid="${jid}"]`).remove();
+  if ($('#friendRequests').children().length === 0) {
+    $("#friendRequestsWrapper").hide()
+  }
+};
+
 /**
  * Functionality when a friend request happened
- * @param {Event} event 
- * @param {String} jid 
+ * @param {Event} event
+ * @param {String} jid
  */
 const friendRequestLoader = (event, jid) => {
   const renderValues = { jid };
@@ -73,19 +80,17 @@ const friendRequestLoader = (event, jid) => {
   $('#friendRequestsWrapper').show();
 
   $('button[data-accept-friend]').off('click').on('click', function (e) {
-    console.log('Accepted Friend');
     const participant = $(this).attr('data-accept-friend');
     ipcRenderer.send('acceptFriend', participant);
     $(this).focusout();
-    $("*[data-friend-request-jid]").remove();
+    emptyFriendRequests(participant);
   });
 
   $('button[data-reject-friend]').off('click').on('click', function (e) {
-    console.log('Rejected Friend');
     const participant = $(this).attr('data-reject-friend');
     ipcRenderer.send('rejectFriend', participant);
     $(this).focusout();
-    $("*[data-friend-request-jid]").remove();
+    emptyFriendRequests(participant);
   });
 };
 
@@ -98,8 +103,7 @@ const deInitFriendsPage = () => {
   $('#roster').empty();
 };
 
-$(document).ready( () => {
-
+$(document).ready(() => {
   $('#loginForm').on('submit', function (e) {
     e.preventDefault();
 
@@ -128,7 +132,6 @@ $(document).ready( () => {
 
   // Page definitions
   $('#loginPage').on('page-init', (e, callback) => {
-    
     deInitFriendsPage();
 
     setTimeout(() => {

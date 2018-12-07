@@ -1,4 +1,4 @@
-const _ = require('underscore.js');
+const _ = require('underscore');
 const { jid } = require('@xmpp/client');
 
 /* eslint-disable no-param-reassign */
@@ -19,18 +19,18 @@ const arrayfy = (toBearray, value) => {
  * Item that will be iside the roster
  * @param {String} jid The participant Id
  */
-function RosterItem (jid,name) {
-
-  const jidObj = jid(jid);
-  const name = name;
+function RosterItem(jidValue, userName) {
+  const jidObj = jid(jidValue);
+  const name = userName;
   const jidString = jidObj.bare().toString();
   const resources = [];
   const status = 'offline';
 
   const self = this;
 
-  if (jidObj.resource()) {
-    resources.concat(jidObj.resource());
+  console.log(jidObj);
+  if (jidObj.getResource()) {
+    resources.concat(jidObj.getResource());
   }
 
   /**
@@ -81,6 +81,12 @@ function RosterItem (jid,name) {
     }
     return jid === jidString;
   };
+
+  /**
+   * Generating the Object needed for rendering the template
+   * @return {Object}
+   */
+  self.serialiseForRendering = () => ({ name, jid: jidString });
 }
 
 /**
@@ -88,7 +94,6 @@ function RosterItem (jid,name) {
  */
 
 function Roster() {
-
   let roster = {};
   const self = this;
 
@@ -96,8 +101,8 @@ function Roster() {
    * @param {String} friend The roster friend.
    * @param {String} group The group that your friend is.
    */
-  self.addFriend = (group,jid,name) => {
-    const user= new RosterItem(jid,name);
+  self.addFriend = (group, jid, name) => {
+    const user = new RosterItem(jid, name);
     if (!group) group = 'Unsorted Friends';
     roster[group] = arrayfy(roster[group], user);
   };
@@ -110,7 +115,7 @@ function Roster() {
    */
   self.findFriendInRoster = (friend, callback) => {
     _.findKey(roster, (val, key) => {
-      const index = _.findIndex(val, item => item.equals(friend) );
+      const index = _.findIndex(val, item => item.equals(friend));
       if (index > 0) {
         callback(roster[key][index], index, key);
         return key;
@@ -125,13 +130,13 @@ function Roster() {
    */
   self.removeFriend = (friend, callback) => {
     self.findFriendInRoster(friend, (friend, index, group) => {
-        const participant = roster[group][index];
-        roster[group] = _.rest(roster[group], index);
-        if(callback && typeof callback === 'function') {
-            callback(roster, participant);
-        }
+      const participant = roster[group][index];
+      roster[group] = _.rest(roster[group], index);
+      if (callback && typeof callback === 'function') {
+        callback(roster, participant);
+      }
     });
-  };  
+  };
 
   /**
    * Empties the roster removin all friends
@@ -140,7 +145,14 @@ function Roster() {
    */
   self.reset = () => { roster = {}; };
 
-  self.getRoster = () => roster;
+  self.getRoster = () => {
+    const returnedRoster = {};
+    _.forEach(roster, (value, key) => {
+      console.log(value);
+      returnedRoster[key] = _.map(value, val => val.serialiseForRendering());
+    });
+    return returnedRoster;
+  };
 }
 
 module.exports.Roster = Roster;

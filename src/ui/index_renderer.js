@@ -135,7 +135,6 @@ $(document).ready(() => {
     deInitFriendsPage();
 
     setTimeout(() => {
-      // On Cosecutive logins and logouts Remove unwanted html
       callback(null);
     }, 1000);
   });

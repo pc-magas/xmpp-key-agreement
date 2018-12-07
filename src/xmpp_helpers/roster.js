@@ -139,7 +139,7 @@ function Roster() {
   };
 
   /**
-   * Empties the roster removin all friends
+   * Empties the roster removing all friends
    * NOTICE: That method does not offers a callback to notify
    * when all friend has been removed.
    */

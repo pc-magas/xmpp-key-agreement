@@ -133,7 +133,6 @@ $(document).ready(() => {
   // Page definitions
   $('#loginPage').on('page-init', (e, callback) => {
     deInitFriendsPage();
-
     setTimeout(() => {
       callback(null);
     }, 1000);

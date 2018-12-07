@@ -111,8 +111,7 @@ const handleRoster = (stanza, webContents) => {
 
   try {
     const query = stanza.getChild('query');
-    console.log('Fetching Participants', query.toString());
-
+    
     if (!query) {
       console.log('Iq not roster');
       return false; // let other methogs handle other types of iq

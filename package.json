@@ -6,7 +6,7 @@
   "main": "src/index.js",
   "scripts": {
     "start": "NODE_ENV=dev ELECTRON_ENABLE_LOGGING=1 electron --inspect=5858 src/index.js",
-    "test": "ava",
+    "test": "ava --files !./volumes/",
     "xmpp_test": "node ./dummy_src/dummy_xmpp.js",
     "prod": "NODE_ENV=prod electron src/index.js"
   },

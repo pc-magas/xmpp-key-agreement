@@ -77,6 +77,7 @@ const friendRequestLoader = (event, jid) => {
     const participant = $(this).attr('data-accept-friend');
     ipcRenderer.send('acceptFriend', participant);
     $(this).focusout();
+    $("*[data-friend-request-jid]").remove();
   });
 
   $('button[data-reject-friend]').off('click').on('click', function (e) {
@@ -84,6 +85,7 @@ const friendRequestLoader = (event, jid) => {
     const participant = $(this).attr('data-reject-friend');
     ipcRenderer.send('rejectFriend', participant);
     $(this).focusout();
+    $("*[data-friend-request-jid]").remove();
   });
 };
 
@@ -144,7 +146,6 @@ $(document).ready( () => {
     if (!friendRequestTemplate) {
       friendRequestTemplate = loadFriendRequestTemplate();
     }
-    console.log(rosterLoader, friendRequestLoader);
     ipcRenderer.on('roster', rosterLoader);
     ipcRenderer.on('friendRequest', friendRequestLoader);
 

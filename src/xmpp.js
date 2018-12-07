@@ -1,5 +1,5 @@
 const { client, jid, xml } = require('@xmpp/client');
-const {Roster} = require('./xmpp_helpers/roster');
+const { Roster } = require('./xmpp_helpers/roster');
 
 let clientInstance = null;
 // Connection tries
@@ -107,7 +107,7 @@ const sendStatusOnline = () => {
 const handleRoster = (stanza, webContents) => {
   if (!stanza.is('iq')) return;
   if (typeof stanza.attrs === 'undefined' || typeof stanza.attrs.type === 'undefined') return;
-  if (stanza.attrs.type !== 'result') return;
+  if (stanza.attrs.type !== 'result' && stanza.attrs.type !== 'set') return;
 
   try {
     const query = stanza.getChild('query');
@@ -119,14 +119,31 @@ const handleRoster = (stanza, webContents) => {
     }
 
     if (query.attrs.xmlns === 'jabber:iq:roster') {
+
       const participants = query.getChildren('item');
       if (participants) {
         participants.forEach((element) => {
           const group = element.getChildText('group');
-          roster.addFriend(group, element.attrs.jid, element.attrs.name);
+          switch (element.attrs.subscription) {
+            case 'both':
+              roster.addFriend(group, element.attrs.jid, element.attrs.name);
+              break;
+            case 'from':
+              roster.addFriend(group, element.attrs.jid, element.attrs.name);
+              break;
+            case 'to':
+              roster.addFriend(group, element.attrs.jid, element.attrs.name);
+              sendMessage(xml('presence', { to: element.attrs.jid, type: 'subscribed' }));
+              break;
+            case 'none':
+              // Remove the friend from roster?
+              break;
+            default:
+              // Do nothing just to make eslint to shut the f* up.
+          }
           // Sometimes the subscription info may be lost thus we inform the user that we actually subscribed his.
-          sendMessage(xml('presence', { to: element.attrs.jid, type: 'subscribed' }));
         });
+      
         webContents.send('roster', roster.getRoster());
         sendStatusOnline();
       }

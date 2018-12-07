@@ -148,7 +148,6 @@ function Roster() {
   self.getRoster = () => {
     const returnedRoster = {};
     _.forEach(roster, (value, key) => {
-      console.log(value);
       returnedRoster[key] = _.map(value, val => val.serialiseForRendering());
     });
     return returnedRoster;

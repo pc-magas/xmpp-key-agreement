@@ -1,4 +1,5 @@
 const { client, jid, xml } = require('@xmpp/client');
+const {Roster} = require('./xmpp_helpers/roster');
 
 let clientInstance = null;
 // Connection tries
@@ -11,18 +12,7 @@ let loginProcessed = false;
 let loginAddress = null;
 
 // The list of the friends
-const roster = {};
-
-/**
- * @param {String} friend
- * @param {String} resource
- */
-const arrayfy = (toBearray, value) => {
-  if (toBearray && toBearray.constructor && toBearray.constructor.name === 'Array') {
-    return toBearray.concat(value);
-  }
-  return [value];
-};
+const roster = new Roster();
 
 /**
  * Unitilty for sending a message
@@ -132,26 +122,12 @@ const handleRoster = (stanza, webContents) => {
       const participants = query.getChildren('item');
       if (participants) {
         participants.forEach((element) => {
-          const user = {
-            jid: element.attrs.jid,
-            name: element.attrs.name,
-            resources: [], //Keeping the resources of the existing user
-          };
           const group = element.getChildText('group');
-          if (group) {
-            // @todo Use shorter function for fetching xml test value
-            roster[group] = arrayfy(roster[group], user);
-            /**
-             // eslint-disable-next-line max-len
-             * Sometimes when changing clients we may have the user as unsubscribed thus we set it as we are subscribed.
-             */
-            sendMessage(xml('presence', { to: user.jid, type: 'subscribed' }));
-          } else {
-            roster['Unsorted Friends'] = arrayfy(roster['Unsorted Friends'], user);
-          }
+          roster.addFriend(group, element.attrs.jid, element.attrs.name);
+          // Sometimes the subscription info may be lost thus we inform the user that we actually subscribed his.
+          sendMessage(xml('presence', { to: element.attrs.jid, type: 'subscribed' }));
         });
-
-        webContents.send('roster', roster);
+        webContents.send('roster', roster.getRoster());
         sendStatusOnline();
       }
     } else {
@@ -199,6 +175,7 @@ const destructClient = (xmpp, completeDestruction) => {
     connectionCounter = 10;
     loginProcessed = false;
     loginAddress = '';
+    roster.reset();
   }
 };
 

@@ -100,6 +100,7 @@ const rosterRequest = () => {
 
 const sendStatusOnline = () => {
   const message = xml('presence',
+    {to:loginAddress.getDomain()},
     xml('show', {}, 'chat'),
   );
   sendMessage(message, err => console.log('error'));
@@ -148,9 +149,10 @@ const handleRoster = (stanza, webContents) => {
         });
       
         webContents.send('roster', roster.getRoster());
-        sendStatusOnline();
       }
+      sendStatusOnline();
     } else {
+      sendStatusOnline();
       return false;
     }
   } catch (e) {

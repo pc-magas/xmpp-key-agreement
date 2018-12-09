@@ -64,7 +64,7 @@ const rosterLoader = (event, data) => {
 const emptyFriendRequests = (jid) => {
   $(`*[data-friend-request-jid="${jid}"]`).remove();
   if ($('#friendRequests').children().length === 0) {
-    $("#friendRequestsWrapper").hide()
+    $("#friendRequestsWrapper").hide();
   }
 };
 
@@ -104,6 +104,7 @@ const deInitFriendsPage = () => {
 };
 
 $(document).ready(() => {
+
   $('#loginForm').on('submit', function (e) {
     e.preventDefault();
 
@@ -118,6 +119,7 @@ $(document).ready(() => {
       console.log('Disconnected', status, reason);
     });
   });
+
 
   // Code that is executed when login is sucessfull
   ipcRenderer.on('login_ok', (e, address) => {

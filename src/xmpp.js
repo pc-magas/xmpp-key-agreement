@@ -3,7 +3,7 @@ const { Roster } = require('./xmpp_helpers/roster');
 
 let clientInstance = null;
 // Connection tries
-let connectionCounter = 10;
+let connectionCounter = 5;
 
 // Indicator whether the login logic had been executed
 let loginProcessed = false;
@@ -50,10 +50,16 @@ const presenceReply = (stanza, webContents) => {
     ) {
       switch (stanza.attrs.type) {
         case 'subscribe':
-          webContents.send('friendRequest', stanza.attrs.from);
+          webContents.send('friendRequest', from);
           break;
         case 'unavailable':
           webContents.send('friensStatus', from, 'offline');
+          break;
+        case 'unsubscribe': // A user breaks the friendship status
+          roster.removeFriend(from, (newRosterStatus) => {
+            console.log(newRosterStatus);
+            webContents.send('roster', newRosterStatus);
+          });
           break;
       }
     } else {
@@ -128,8 +134,6 @@ const handleRoster = (stanza, webContents) => {
               roster.addFriend(group, element.attrs.jid, element.attrs.name);
               break;
             case 'from':
-              roster.addFriend(group, element.attrs.jid, element.attrs.name);
-              break;
             case 'to':
               roster.addFriend(group, element.attrs.jid, element.attrs.name);
               sendMessage(xml('presence', { to: element.attrs.jid, type: 'subscribed' }));
@@ -188,7 +192,7 @@ const destructClient = (xmpp, completeDestruction) => {
 
   if (completeDestruction) {
     clientInstance = null;
-    connectionCounter = 10;
+    connectionCounter = 5;
     loginProcessed = false;
     loginAddress = '';
     roster.reset();
@@ -231,7 +235,6 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
       connectionCounter = 10;
       loginAddress = address;
       webContents.send('login_ok', loginAddress.toString());
-
       rosterRequest();
     }
   });
@@ -252,7 +255,6 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
   xmpp.reconnect.on('reconnecting', () => {
     if (connectionCounter === 0) {
       dialogsHelper.errorDialog('Connection Error', `Failed to connect into ${connectionInfo.service}.`);
-      webContents.send('disconnected', false, 'server');
       destructClient(xmpp);
     }
     connectionCounter -= 1;

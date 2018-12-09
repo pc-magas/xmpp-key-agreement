@@ -130,7 +130,10 @@ function Roster() {
   self.removeFriend = (friend, callback) => {
     self.findFriendInRoster(friend, (friend, index, group) => {
       const participant = roster[group][index];
-      roster[group] = _.rest(roster[group], index);
+      roster[group] = _.reject(roster[group], el => el.equals(participant));
+      if(roster[group].length === 0) {
+        delete roster[group];
+      }
       if (callback && typeof callback === 'function') {
         callback(self.getRoster(), participant);
       }

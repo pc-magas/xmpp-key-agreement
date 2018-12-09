@@ -28,7 +28,6 @@ function RosterItem(jidValue, userName) {
 
   const self = this;
 
-  console.log(jidObj);
   if (jidObj.getResource()) {
     resources.concat(jidObj.getResource());
   }
@@ -73,13 +72,13 @@ function RosterItem(jidValue, userName) {
    * @param jid {String || jid || RosterItem} The id of the other participant
    * @returns {Boolean}
    */
-  self.equals = (jid) => {
-    if (jid instanceof RosterItem) {
-      return jid.getJid() === jidString;
-    } else if (jid instanceof jid) {
-      return jid.bare().equals(jidString);
+  self.equals = (jidValue) => {
+    if (jidValue instanceof RosterItem) {
+      return jidValue.getJid() === jidString;
+    } else if (jidValue instanceof jid) {
+      return jidValue.bare().equals(jidString);
     }
-    return jid === jidString;
+    return jidValue === jidString;
   };
 
   /**
@@ -116,7 +115,7 @@ function Roster() {
   self.findFriendInRoster = (friend, callback) => {
     _.findKey(roster, (val, key) => {
       const index = _.findIndex(val, item => item.equals(friend));
-      if (index > 0) {
+      if (index >= 0) {
         callback(roster[key][index], index, key);
         return key;
       }
@@ -133,7 +132,7 @@ function Roster() {
       const participant = roster[group][index];
       roster[group] = _.rest(roster[group], index);
       if (callback && typeof callback === 'function') {
-        callback(roster, participant);
+        callback(self.getRoster(), participant);
       }
     });
   };

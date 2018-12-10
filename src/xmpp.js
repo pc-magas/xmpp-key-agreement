@@ -100,7 +100,7 @@ const rosterRequest = () => {
 
 const sendStatusOnline = () => {
   const message = xml('presence',
-    {to:loginAddress.getDomain()},
+    { to: loginAddress.getDomain() },
     xml('show', {}, 'chat'),
   );
   sendMessage(message, err => console.log('error'));
@@ -118,14 +118,13 @@ const handleRoster = (stanza, webContents) => {
 
   try {
     const query = stanza.getChild('query');
-    
+
     if (!query) {
       console.log('Iq not roster');
       return false; // let other methogs handle other types of iq
     }
 
     if (query.attrs.xmlns === 'jabber:iq:roster') {
-
       const participants = query.getChildren('item');
       if (participants) {
         participants.forEach((element) => {
@@ -147,7 +146,7 @@ const handleRoster = (stanza, webContents) => {
           }
           // Sometimes the subscription info may be lost thus we inform the user that we actually subscribed his.
         });
-      
+
         webContents.send('roster', roster.getRoster());
       }
       sendStatusOnline();
@@ -205,24 +204,28 @@ const destructClient = (xmpp, completeDestruction) => {
 * Bootstrap xmpp client
 * @param {Object} xmpp The xmpp client
 * @param {Object} ipcMain The interpocess communicator
-* @param {Object} dialogsHelper The helper to create the dialogs
+* @param {DialogsHelper} dialogsHelper The helper to create the dialogs
 */
 const initXmpp = (xmpp, dialogsHelper, webContents) => {
   xmpp.on('error', (err) => {
-    console.error('Error occured', err.toString());
+
+    console.error('Error occured', err);
 
     if (errorRegex.DNS_NOT_FOUND.test(err.message)) {
-      dialogsHelper.errorDialog('Connection Error', `The provided server ${connectionInfo.service} does not exist.`);
+      dialogsHelper.errorDialog('Connection Error', `The provided server ${loginAddress.getDomain()} does not exist.`);
       webContents.send('disconnected', false, 'server');
       destructClient(xmpp);
     } else if (errorRegex.AUTH_FAILED.test(err.message)) {
       dialogsHelper.errorDialog('Authentication Error', 'The provided username and password are not valid');
       webContents.send('disconnected', false, 'credentials');
       destructClient(xmpp);
+    } else if(err.code === 'ECONNREFUSED' && connectionCounter===0){
+      dialogsHelper.errorDialog('Connection Error', `Failed to connect into ${err.address}.`);
     }
   });
 
   xmpp.on('offline', () => {
+    console.log('Disconnected');
     webContents.send('disconnected', true);
     destructClient(xmpp, true);
   });
@@ -256,9 +259,10 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
 
   xmpp.reconnect.on('reconnecting', () => {
     if (connectionCounter === 0) {
-      dialogsHelper.errorDialog('Connection Error', `Failed to connect into ${connectionInfo.service}.`);
       destructClient(xmpp);
+      return;
     }
+    console.log(dialogsHelper);
     connectionCounter -= 1;
   });
 

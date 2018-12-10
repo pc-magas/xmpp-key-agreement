@@ -269,12 +269,14 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
     connectionCounter -= 1;
   });
 
-  xmpp.on('input', input => {
-    console.debug('⮈', input)
-  })
-  xmpp.on('output', output => {
-    console.debug('⮊', output)
-  })
+  if (process.env.NODE_ENV && process.env.NODE_ENV==='dev') {
+    xmpp.on('input', input => {
+      console.debug('⮈', input)
+    });
+    xmpp.on('output', output => {
+      console.debug('⮊', output)
+    });
+  }
 
   // We use then and catch for better error handling and for the process to run smoothly
   xmpp.start().then((s) => {

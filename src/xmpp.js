@@ -260,9 +260,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
   xmpp.reconnect.on('reconnecting', () => {
     if (connectionCounter === 0) {
       destructClient(xmpp);
-      return;
     }
-    console.log(dialogsHelper);
     connectionCounter -= 1;
   });
 

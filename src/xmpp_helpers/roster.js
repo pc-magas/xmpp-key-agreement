@@ -108,18 +108,21 @@ function Roster() {
 
   /**
    * Search a Friend in the roster and perform an action to the callback.
-   *
    * @param {string} friend The jid of the friend
    * @param {Function} callback Callback method that is called when the friend is found. If not found thet is not called at all.
+   * @param {Function} callbackNotFound Callback that is called when item not found.
    */
-  self.findFriendInRoster = (friend, callback) => {
-    _.findKey(roster, (val, key) => {
+  self.findFriendInRoster = (friend, callback, callbackNotFound) => {
+    const key = _.findKey(roster, (val, key) => {
       const index = _.findIndex(val, item => item.equals(friend));
       if (index >= 0) {
-        callback(roster[key][index], index, key);
+        if(callback) callback(roster[key][index], index, key);
         return key;
       }
     });
+    if(!key && callbackNotFound) {
+      callbackNotFound();
+    }
   };
 
   /**

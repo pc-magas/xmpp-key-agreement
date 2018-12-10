@@ -219,7 +219,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
       dialogsHelper.errorDialog('Authentication Error', 'The provided username and password are not valid');
       webContents.send('disconnected', false, 'credentials');
       destructClient(xmpp);
-    } else if(err.code === 'ECONNREFUSED' && connectionCounter===0){
+    } else if (err.code === 'ECONNREFUSED' && connectionCounter === 0) {
       dialogsHelper.errorDialog('Connection Error', `Failed to connect into ${err.address}.`);
     }
   });

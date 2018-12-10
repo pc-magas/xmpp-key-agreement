@@ -98,6 +98,10 @@ const rosterRequest = () => {
   }
 };
 
+/**
+ * Send that the current user is online
+ * @param {String} toAddr (Optional) The address to send from
+ */
 const sendStatusOnline = () => {
   const message = xml('presence',
     { to: loginAddress.getDomain() },
@@ -134,7 +138,11 @@ const handleRoster = (stanza, webContents) => {
               roster.addFriend(group, element.attrs.jid, element.attrs.name);
               break;
             case 'from':
+              roster.addFriend(group, element.attrs.jid, element.attrs.name);
+              sendMessage(xml('presence', { to: element.attrs.jid, type: 'subscribe' }));
+              break;
             case 'to':
+              console.log('Subscription to', element.attrs.jid);
               roster.addFriend(group, element.attrs.jid, element.attrs.name);
               sendMessage(xml('presence', { to: element.attrs.jid, type: 'subscribed' }));
               break;
@@ -144,9 +152,7 @@ const handleRoster = (stanza, webContents) => {
             default:
               // Do nothing just to make eslint to shut the f* up.
           }
-          // Sometimes the subscription info may be lost thus we inform the user that we actually subscribed his.
         });
-
         webContents.send('roster', roster.getRoster());
       }
       sendStatusOnline();
@@ -158,6 +164,8 @@ const handleRoster = (stanza, webContents) => {
     console.error('Roster Error', e.toString());
   }
 };
+
+
 
 /**
  * Generate the connect connection string
@@ -208,9 +216,6 @@ const destructClient = (xmpp, completeDestruction) => {
 */
 const initXmpp = (xmpp, dialogsHelper, webContents) => {
   xmpp.on('error', (err) => {
-
-    console.error('Error occured', err);
-
     if (errorRegex.DNS_NOT_FOUND.test(err.message)) {
       dialogsHelper.errorDialog('Connection Error', `The provided server ${loginAddress.getDomain()} does not exist.`);
       webContents.send('disconnected', false, 'server');
@@ -263,6 +268,13 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
     }
     connectionCounter -= 1;
   });
+
+  xmpp.on('input', input => {
+    console.debug('⮈', input)
+  })
+  xmpp.on('output', output => {
+    console.debug('⮊', output)
+  })
 
   // We use then and catch for better error handling and for the process to run smoothly
   xmpp.start().then((s) => {

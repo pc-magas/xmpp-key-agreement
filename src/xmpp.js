@@ -309,8 +309,7 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
     }
   });
 
-  ipcMain.on('logout', (event) => {
-    console.log('logout');
+  ipcMain.on('logout', () => {
     this.disconnect();
   });
 

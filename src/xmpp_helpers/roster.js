@@ -97,20 +97,23 @@ function Roster() {
   const self = this;
 
   /**
+   * Adds a friend to the roster
    * @param {String} friend The roster friend.
    * @param {String} group The group that your friend is.
    */
   self.addFriend = (group, jid, name) => {
-    const user = new RosterItem(jid, name);
-    if (!group) group = 'Unsorted Friends';
-    roster[group] = arrayfy(roster[group], user);
+    self.findFriendInRoster(jid,null,()=>{
+      const user = new RosterItem(jid, name);
+      if (!group) group = 'Unsorted Friends';
+      roster[group] = arrayfy(roster[group], user);
+    });
   };
 
   /**
    * Search a Friend in the roster and perform an action to the callback.
    * @param {string} friend The jid of the friend
    * @param {Function} callback Callback method that is called when the friend is found. If not found thet is not called at all.
-   * @param {Function} callbackNotFound Callback that is called when item not found.
+   * @param {Function} callbackNotFound Callback that is called when item not found.s 
    */
   self.findFriendInRoster = (friend, callback, callbackNotFound) => {
     const key = _.findKey(roster, (val, key) => {

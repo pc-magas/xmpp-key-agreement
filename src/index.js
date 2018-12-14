@@ -22,6 +22,7 @@ let mainWindow;
 const createWindow = () => {
   // Create the browser window.
   mainWindow = new BrowserWindow();
+  mainWindow.setMenu(null);
   mainWindow.maximize();
 
   // eslint-disable-next-line new-cap

@@ -79,21 +79,23 @@
                   </div>
               </div>
               </div>
-              <div class="row" style="height:20%">
-                <div class="col-12" style="height:5%">
+              <div  style="height:20%">
+                <div class="row">
                   <h2>Agreement Process</h2>
                 </div>
-                <div id="roomCreated" class="col bg-secondary" data-success="bg-success" data-fail="bg-danger" style="height:95%">
-                    Room Created
-                </div>
-                <div id="invitations" class="col bg-secondary" data-success="bg-success" data-fail="bg-danger" style="height:95%">
-                    Invitations Sent
-                </div>
-                <div id="keyAgreement" class="col bg-secondary" data-success="bg-success" data-fail="bg-danger" style="height:95%">
-                    Agreing Keys
-                </div>
-                <div id="keyAgreed" class="col bg-secondary" data-success="bg-success" data-fail="bg-danger" style="height:95%">
-                      Key Agreed
+                <div class="row d-flex align-items-stretch justify-content-around" style="height:70%">
+                  <div id="roomCreated" class="status-item bg-light" data-success="bg-success text-light" data-fail="bg-danger text-light">
+                      Room Created
+                  </div>
+                  <div id="invitations" class="status-item bg-light" data-success="bg-success text-light" data-fail="bg-danger text-light">
+                      Invitations Sent
+                  </div>
+                  <div id="keyAgreement" class="status-item bg-light" data-success="bg-success text-light" data-fail="bg-danger text-light">
+                      Agreing Keys
+                  </div>
+                  <div id="keyAgreed" class="status-item bg-light" data-success="bg-success text-light" data-fail="bg-danger text-light">
+                        Key Agreed
+                  </div>
                 </div>
             </div>
           </div>
@@ -101,6 +103,7 @@
       </div>
     </section>
 
+    <!-- templates section -->
     <script id="roster_template" type="text/x-handlebars-template" style="display:none">
       <div id="accordion">
         {{#each roster}}

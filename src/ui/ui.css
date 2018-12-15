@@ -32,8 +32,8 @@ aside {
 
 main {
   height:95%;
-  margin-right:1px;
-  width: calc( 75% - 1px );
+  margin-left:5px;
+  width: calc( 75% - 5px );
 }
 
 .status_indicator {
@@ -96,10 +96,15 @@ main {
     display:none
   }
   
-  .participant[data-status="xd"] .dnd-badge {
-    display:none
-  }
+.participant[data-status="xd"] .dnd-badge {
+  display:none
+}
   
-  .participant[data-status="xd"] .chat-badge {
-    display:none
-  }
+.participant[data-status="xd"] .chat-badge {
+  display:none
+}
+
+.status-item{
+  width: 20%;
+  height: 10%;
+}

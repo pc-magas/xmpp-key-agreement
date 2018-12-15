@@ -106,5 +106,6 @@ main {
 
 .status-item{
   width: 20%;
-  height: 10%;
+  text-align: center;
+  line-height: 100%;
 }

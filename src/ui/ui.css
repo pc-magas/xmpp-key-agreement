@@ -27,10 +27,13 @@ html, body, .container-fluid {
 aside {
   background-color:white;
   height:95%;
+  width:25%;
 }
 
 main {
   height:95%;
+  margin-right:1px;
+  width: calc( 75% - 1px );
 }
 
 .status_indicator {

@@ -1,5 +1,6 @@
 const { client, jid, xml } = require('@xmpp/client');
 const { Roster } = require('./xmpp_helpers/roster');
+const GroupChat = require('./xmpp_helpers/group_chat');
 
 let clientInstance = null;
 // Connection tries
@@ -13,6 +14,8 @@ let loginAddress = null;
 
 // The list of the friends
 const roster = new Roster();
+
+let groupChatInstance = null;
 
 /**
  * Unitilty for sending a message
@@ -37,6 +40,8 @@ const sendMessage = (message, errorCallback) => {
  */
 const presenceReply = (stanza, webContents) => {
   if (!stanza.is('presence')) return false;
+  // Skipping the handling of the multichat here
+  if (stanza.getChildText('x')) return false;
 
   try {
     const tmpFrom = jid(stanza.attrs.from);
@@ -166,7 +171,6 @@ const handleRoster = (stanza, webContents) => {
 };
 
 
-
 /**
  * Generate the connect connection string
  * @param {String} url The connection url
@@ -257,6 +261,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
       if (presenceReply(stanza, webContents) !== false) return;
       // eslint-disable-next-line no-useless-return
       if (handleRoster(stanza, webContents) !== false) return;
+      if (groupChatInstance && groupChatInstance.roomCreationOrErrorHandlingMessage(stanza, webContents)) return;
     } catch (e) {
       console.error('Stanza Processing', e.toString());
     }
@@ -269,12 +274,12 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
     connectionCounter -= 1;
   });
 
-  if (process.env.NODE_ENV && process.env.NODE_ENV==='dev') {
-    xmpp.on('input', input => {
-      console.debug('⮈', input)
+  if (process.env.NODE_ENV && process.env.NODE_ENV === 'dev') {
+    xmpp.on('input', (input) => {
+      console.debug('⮈', input);
     });
-    xmpp.on('output', output => {
-      console.debug('⮊', output)
+    xmpp.on('output', (output) => {
+      console.debug('⮊', output);
     });
   }
 
@@ -309,7 +314,9 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
       password: params.password,
     };
 
-      // eslint-disable-next-line new-cap
+    groupChatInstance = new GroupChat(sendMessage, serverUrl);
+
+    // eslint-disable-next-line new-cap
     clientInstance = new client(connectionInfo);
     initXmpp(clientInstance, dialogsHelper, mainWindow.webContents);
   });

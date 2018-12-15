@@ -53,7 +53,7 @@
           <h1 id="logedinXmppUserName" class="navbar-brand"></h1>
           <button id="logout" class="btn btn-danger float-right"><i class="fas fa-power-off"></i></button>
         </header>
-        <aside class="float-left w-25">
+        <aside class="float-left">
             <div id="friendRequestsWrapper" style="display:none">
               <h1>Pending Friend Requests</h1>
               <ul id="friendRequests" class="list-group">
@@ -66,8 +66,37 @@
               </div>
             </div>
         </aside>
-        <main class="float-right w-75">
-           
+        <main class="float-right">
+          <div class="container-fluid">
+            <div class="row" style="height:80%">
+              <div class="col-12" style="height:5%"><h2>Participants For Key Agreement</h2></div>
+              <div class="col-10 bg-light" style="height:95%">
+                <div id="participants"></div>
+              </div>
+              <div class="col-2">
+                  <div class="btn-group-vertical">
+                      <button id="key_agree" type="button" class="btn btn-primary">Run Group Key Agreement</button>
+                  </div>
+              </div>
+              </div>
+              <div class="row" style="height:20%">
+                <div class="col-12" style="height:5%">
+                  <h2>Agreement Process</h2>
+                </div>
+                <div id="roomCreated" class="col bg-secondary" data-success="bg-success" data-fail="bg-danger" style="height:95%">
+                    Room Created
+                </div>
+                <div id="invitations" class="col bg-secondary" data-success="bg-success" data-fail="bg-danger" style="height:95%">
+                    Invitations Sent
+                </div>
+                <div id="keyAgreement" class="col bg-secondary" data-success="bg-success" data-fail="bg-danger" style="height:95%">
+                    Agreing Keys
+                </div>
+                <div id="keyAgreed" class="col bg-secondary" data-success="bg-success" data-fail="bg-danger" style="height:95%">
+                      Key Agreed
+                </div>
+            </div>
+          </div>
         </main>
       </div>
     </section>
@@ -96,7 +125,7 @@
       </div>
     </script>
 
-    <script id="friendRequest", type="text/x-handlebars-template" style="display:none">
+    <script id="friendRequest" type="text/x-handlebars-template" style="display:none">
       <li class="list-item" data-friend-request-jid="{{jid}}"><span class="float-left">{{jid}}</span>
         <div class="btn-group float-right mb-1" role="group" aria-label="Friend Request from {{jid}}">
           <button class="btn btn-success" data-accept-friend="{{jid}}"><i class="fas fa-check"></i></button>
@@ -104,6 +133,5 @@
         </div>
       </li>
     </script>
-
   </body>
 </html>

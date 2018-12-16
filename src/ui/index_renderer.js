@@ -5,18 +5,13 @@ require('bootstrap');
 const pager = require('./no_url_pager');
 const ipcRenderer = require('electron').ipcRenderer;
 const handlebars = require('handlebars');
+const isDev = require('electron-is-dev');
 
-handlebars.registerHelper('debug', (optionalValue) => {
-  console.log('Current Context');
-  console.log('====================');
-  console.log(this);
-
-  if (optionalValue) {
-    console.log('Value');
-    console.log('====================');
-    console.log(optionalValue);
-  }
-});
+//Bootstrap utilities when on development mode
+if(isDev){
+  const {handelbars_dev_utils}=require('./dev_utils');
+  handelbars_dev_utils(handlebars);
+}
 
 handlebars.registerHelper('removeSpaces', value => value.replace(' ', '').replace('#', '').replace('"', ''));
 

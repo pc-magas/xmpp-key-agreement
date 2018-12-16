@@ -136,7 +136,7 @@
     </script>
 
     <script id="keyAgreementFriend" type="text/x-handlebars-template" style="display:none">
-      <li class="participant" data-jid="{{jid}}" data-status="{{status}}">{{jid}} <span class="offline-badge badge badge-dark">Offline</span>
+      <li class="participant" onclick="removeElement(this)" data-jid="{{jid}}" data-status="{{status}}">{{jid}} <span class="offline-badge badge badge-dark">Offline</span>
         <span class="chat-badge badge badge-success">Online</span>
         <span class="dnd-badge badge badge-danger">Do not Disturb</span>
         <span class="xd-badge badge badge-warning">Away</span></li> </li>

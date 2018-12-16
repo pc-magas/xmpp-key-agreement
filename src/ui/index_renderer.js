@@ -16,7 +16,7 @@ const isDev = require('electron-is-dev');
 const handlebars = require('handlebars');
 const _ = require('underscore');
 
-// Bootstrap utilities when on development mode
+// Templating
 if (isDev) {
   const { handelbars_dev_utils } = require('./dev_utils');
   handelbars_dev_utils(handlebars);
@@ -39,8 +39,6 @@ const loadTemplate = (id) => {
   const source = $(id).html();
   return handlebars.compile(source);
 };
-
-// Template loaders
 
 /**
  * Load the template for the roster
@@ -87,6 +85,9 @@ const emptyFriendRequests = (jid) => {
   }
 };
 
+/**
+ * Enables the key agreement button
+ */
 const areParticipantsOnlineForKeyAgreement = () => {
   const elements = $("#key_agreement_participants").children();
   const ok = elements.length !== 0 && _.reduce(elements, ( memo, elem ) => {
@@ -126,6 +127,8 @@ const friendRequestLoader = (event, jid) => {
   });
 };
 
+// UI 
+
 /**
  * Code provided when we need to empty the friends page
  */
@@ -136,6 +139,11 @@ const deInitFriendsPage = () => {
   $('#roster').empty();
   $('#key_agree').hide();
 };
+
+// Callback function that removes an element.
+const removeElement = (elem) => {
+  $(elem).remove();
+}
 
 $(document).ready(() => {
 

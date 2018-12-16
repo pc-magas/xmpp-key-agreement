@@ -1,15 +1,18 @@
-window.$ = window.jQuery = require('../../node_modules/jquery/dist/jquery.min.js');
+if (typeof module === 'object') {window.module = module; module = undefined;}
+window.$ = window.jQuery = require('jquery');
 require('popper.js');
 require('bootstrap');
-
+require('jstree');
 const pager = require('./no_url_pager');
+if (window.module) module = window.module;
+
 const ipcRenderer = require('electron').ipcRenderer;
 const handlebars = require('handlebars');
 const isDev = require('electron-is-dev');
 
-//Bootstrap utilities when on development mode
-if(isDev){
-  const {handelbars_dev_utils}=require('./dev_utils');
+// Bootstrap utilities when on development mode
+if (isDev) {
+  const { handelbars_dev_utils } = require('./dev_utils');
   handelbars_dev_utils(handlebars);
 }
 
@@ -49,7 +52,7 @@ const rosterLoader = (event, data) => {
   const renderValues = { roster: data };
   const generatedHtml = rosterTemplateRenderer(renderValues);
   $('#roster').html(generatedHtml);
-
+  $('#roster').jstree();
   // I place it here in order to make sure that roster has been rendered first
   ipcRenderer.on('friensStatus', (e, jid, status) => {
     $(`.participant[data-jid="${jid}"`).attr('data-status', status);
@@ -59,7 +62,7 @@ const rosterLoader = (event, data) => {
 const emptyFriendRequests = (jid) => {
   $(`*[data-friend-request-jid="${jid}"]`).remove();
   if ($('#friendRequests').children().length === 0) {
-    $("#friendRequestsWrapper").hide();
+    $('#friendRequestsWrapper').hide();
   }
 };
 
@@ -99,7 +102,6 @@ const deInitFriendsPage = () => {
 };
 
 $(document).ready(() => {
-
   $('#loginForm').on('submit', function (e) {
     e.preventDefault();
 

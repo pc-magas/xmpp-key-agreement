@@ -1,9 +1,10 @@
-if (typeof module === 'object') {window.module = module; module = undefined;}
+if (typeof module === 'object') { window.module = module; module = undefined; }
 window.$ = window.jQuery = require('jquery');
 require('popper.js');
 require('bootstrap');
 require('jstree');
 const pager = require('./no_url_pager');
+
 if (window.module) module = window.module;
 
 const ipcRenderer = require('electron').ipcRenderer;
@@ -23,6 +24,7 @@ handlebars.registerHelper('removeSpaces', value => value.replace(' ', '').replac
  */
 let rosterTemplateRenderer = null;
 let friendRequestTemplate = null;
+let keyAgreementFriendTemplate = null;
 
 /**
  * Load a Handlebars template
@@ -44,6 +46,11 @@ const loadRosterTemplate = () => loadTemplate('#roster_template');
 const loadFriendRequestTemplate = () => loadTemplate('#friendRequest');
 
 /**
+ * Template that renders a friend for a key agreement
+ */
+const loadKeyAgreementFriendTemplate = () => loadTemplate('#keyAgreementFriend');
+
+/**
  * Load the roster
  * @param {Event} event
  * @param {Object} data
@@ -51,8 +58,8 @@ const loadFriendRequestTemplate = () => loadTemplate('#friendRequest');
 const rosterLoader = (event, data) => {
   const renderValues = { roster: data };
   const generatedHtml = rosterTemplateRenderer(renderValues);
-  $('#roster').html(generatedHtml);
-  $('#roster').jstree();
+  $('#roster').jstree(true).settings.core.data = generatedHtml;
+  $('#roster').jstree(true).refresh();
   // I place it here in order to make sure that roster has been rendered first
   ipcRenderer.on('friensStatus', (e, jid, status) => {
     $(`.participant[data-jid="${jid}"`).attr('data-status', status);
@@ -117,7 +124,6 @@ $(document).ready(() => {
     });
   });
 
-
   // Code that is executed when login is sucessfull
   ipcRenderer.on('login_ok', (e, address) => {
     $('#logedinXmppUserName').text(address);
@@ -128,6 +134,7 @@ $(document).ready(() => {
     e.preventDefault();
     ipcRenderer.send('logout');
   });
+
 
   // Page definitions
   $('#loginPage').on('page-init', (e, callback) => {
@@ -146,6 +153,20 @@ $(document).ready(() => {
     if (!friendRequestTemplate) {
       friendRequestTemplate = loadFriendRequestTemplate();
     }
+
+    if (!keyAgreementFriendTemplate) {
+      keyAgreementFriendTemplate = loadKeyAgreementFriendTemplate();
+    }
+
+    $('#roster').jstree({ themes: { icons: false }, plugins: ['themes', 'html_data'] });
+
+    $('#roster').on('select_node.jstree', (e, data) => {
+      if (data.node.children && data.node.children.length === 0) {
+        const html = keyAgreementFriendTemplate({ jid: data.node.data.jid, status: data.node.data.status });
+        $('#key_agreement_participants').append(html);
+      }
+    });
+
     ipcRenderer.on('roster', rosterLoader);
     ipcRenderer.on('friendRequest', friendRequestLoader);
 

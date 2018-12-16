@@ -72,7 +72,8 @@
             <div class="row" style="height:80%">
               <div class="col-12" style="height:5%"><h2 class="text-center">Participants For Key Agreement</h2></div>
               <div class="col-10 bg-light" style="height:95%">
-                <div id="participants"></div>
+                <ul id="key_agreement_participants" class="list-unstyled">
+                </ul>
               </div>
               <div class="col-2">
                   <div class="btn-group-vertical">
@@ -132,6 +133,13 @@
           <button class="btn btn-danger" data-reject-friend="{{jid}}"><i class="fas fa-times"></i></button>
         </div>
       </li>
+    </script>
+
+    <script id="keyAgreementFriend" type="text/x-handlebars-template" style="display:none">
+      <li class="participant" data-jid="{{jid}}" data-status="{{status}}">{{jid}} <span class="offline-badge badge badge-dark">Offline</span>
+        <span class="chat-badge badge badge-success">Online</span>
+        <span class="dnd-badge badge badge-danger">Do not Disturb</span>
+        <span class="xd-badge badge badge-warning">Away</span></li> </li>
     </script>
   </body>
 </html>

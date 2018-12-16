@@ -344,6 +344,11 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
     sendMessage(xml('presence', { to: friend, type: 'unsubscribed' }));
   });
 
+  ipcMain.on('key_agreement', (event, jids) => {
+    //@todo Intialize a room and do the key agreement
+    console.log(jids); 
+  });
+
   this.disconnect = () => {
     destructClient(clientInstance, true);
   };

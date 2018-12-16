@@ -1,3 +1,4 @@
+// Jquery Based utils
 if (typeof module === 'object') { window.module = module; module = undefined; }
 window.$ = window.jQuery = require('jquery');
 require('popper.js');
@@ -7,9 +8,13 @@ const pager = require('./no_url_pager');
 
 if (window.module) module = window.module;
 
+// electon libs and depedencies
 const ipcRenderer = require('electron').ipcRenderer;
-const handlebars = require('handlebars');
 const isDev = require('electron-is-dev');
+
+// Other depedencies
+const handlebars = require('handlebars');
+const _ = require('underscore');
 
 // Bootstrap utilities when on development mode
 if (isDev) {
@@ -182,6 +187,16 @@ $(document).ready(() => {
 
     ipcRenderer.on('roster', rosterLoader);
     ipcRenderer.on('friendRequest', friendRequestLoader);
+
+    // Trigger Key Agreement
+    $('#key_agree').off('click').on('click', (e) => {
+      e.preventDefault();
+      const jids = _.map($('#key_agreement_participants').children(), (element, key) => {
+        return $(element).attr('data-jid');
+      });
+      
+      ipcRenderer.send('key_agreement', jids);
+    });
 
     callback(null);
   });

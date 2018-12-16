@@ -40,6 +40,8 @@ const loadTemplate = (id) => {
   return handlebars.compile(source);
 };
 
+// Template loaders
+
 /**
  * Load the template for the roster
  */
@@ -55,6 +57,8 @@ const loadFriendRequestTemplate = () => loadTemplate('#friendRequest');
  */
 const loadKeyAgreementFriendTemplate = () => loadTemplate('#keyAgreementFriend');
 
+// misc functions
+
 /**
  * Load the roster
  * @param {Event} event
@@ -68,15 +72,33 @@ const rosterLoader = (event, data) => {
   // I place it here in order to make sure that roster has been rendered first
   ipcRenderer.on('friensStatus', (e, jid, status) => {
     $(`.participant[data-jid="${jid}"`).attr('data-status', status);
+    areParticipantsOnlineForKeyAgreement();
   });
 };
 
+/**
+ * Removes a friend from request list. 
+ * @param {String} jid The xmpp id of the friend. 
+ */
 const emptyFriendRequests = (jid) => {
   $(`*[data-friend-request-jid="${jid}"]`).remove();
   if ($('#friendRequests').children().length === 0) {
     $('#friendRequestsWrapper').hide();
   }
 };
+
+const areParticipantsOnlineForKeyAgreement = () => {
+  const elements = $("#key_agreement_participants").children();
+  const ok = elements.length !== 0 && _.reduce(elements, ( memo, elem ) => {
+    return memo && $(elem).attr('data-status') !== 'offline';
+  }, true);
+
+  if(ok) {
+    $("#key_agree").show();
+  } else {
+    $("#key_agree").hide();
+  }
+}
 
 /**
  * Functionality when a friend request happened
@@ -110,10 +132,13 @@ const friendRequestLoader = (event, jid) => {
 const deInitFriendsPage = () => {
   $('#friendRequestsWrapper').hide();
   $('#friendRequests').empty();
+  // $('#roster').jstree('destroy').empty();
   $('#roster').empty();
+  $('#key_agree').hide();
 };
 
 $(document).ready(() => {
+
   $('#loginForm').on('submit', function (e) {
     e.preventDefault();
 
@@ -150,6 +175,7 @@ $(document).ready(() => {
   });
 
   $('#friendsPage').on('page-init', (e, callback) => {
+
     // Bootstrap Roster Listeners
     if (!rosterTemplateRenderer) {
       rosterTemplateRenderer = loadRosterTemplate();
@@ -177,9 +203,11 @@ $(document).ready(() => {
     });
 
     $('#roster').on('select_node.jstree', (e, data) => {
-      if (data.node.children && data.node.children.length === 0) {
+      // Click element is a pure child
+      if (data.node.children && data.node.children.length === 0) { 
         const html = keyAgreementFriendTemplate({ jid: data.node.data.jid, status: data.node.data.status });
         $('#key_agreement_participants').append(html);
+        areParticipantsOnlineForKeyAgreement();
       } else {
         return data.instance.toggle_node(data.node);
       }

@@ -111,10 +111,10 @@
     <script id="roster_template" type="text/x-handlebars-template" style="display:none">
       <ul>
         {{#each roster}}
-          <li>{{@key}}
+          <li data-jstree="{set_type=group}">{{@key}}
             <ul>
               {{#each this}}
-                <li class="participant" data-jid="{{this.jid}}" data-status="offline">{{this.jid}} ({{this.name}}) <span class="offline-badge badge badge-dark">Offline</span>
+                <li class="participant" data-jid="{{this.jid}}" data-jstree="{set_type=participant}" data-status="offline">{{this.jid}} ({{this.name}}) <span class="offline-badge badge badge-dark">Offline</span>
                   <span class="chat-badge badge badge-success">Online</span>
                   <span class="dnd-badge badge badge-danger">Do not Disturb</span>
                   <span class="xd-badge badge badge-warning">Away</span></li>

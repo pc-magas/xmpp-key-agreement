@@ -158,12 +158,25 @@ $(document).ready(() => {
       keyAgreementFriendTemplate = loadKeyAgreementFriendTemplate();
     }
 
-    $('#roster').jstree({ themes: { icons: false }, plugins: ['themes', 'html_data'] });
+    $('#roster').jstree({
+      types: {
+        group: {
+          icon: 'fas fa-users',
+        },
+        participant: {
+          icon: 'fas fa-user',
+          max_children: 0,
+        },
+      },
+      plugins: ['html_data', 'types'],
+    });
 
     $('#roster').on('select_node.jstree', (e, data) => {
       if (data.node.children && data.node.children.length === 0) {
         const html = keyAgreementFriendTemplate({ jid: data.node.data.jid, status: data.node.data.status });
         $('#key_agreement_participants').append(html);
+      } else {
+        return data.instance.toggle_node(data.node);
       }
     });
 

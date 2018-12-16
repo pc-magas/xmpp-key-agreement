@@ -204,10 +204,12 @@ $(document).ready(() => {
 
     $('#roster').on('select_node.jstree', (e, data) => {
       // Click element is a pure child
-      if (data.node.children && data.node.children.length === 0) { 
-        const html = keyAgreementFriendTemplate({ jid: data.node.data.jid, status: data.node.data.status });
-        $('#key_agreement_participants').append(html);
-        areParticipantsOnlineForKeyAgreement();
+      if (data.node.children && data.node.children.length === 0) {
+        if($('#key_agreement_participants').find(`li[data-jid='${data.node.data.jid}']`).length === 0){
+          const html = keyAgreementFriendTemplate({ jid: data.node.data.jid, status: data.node.data.status });
+          $('#key_agreement_participants').append(html);
+          areParticipantsOnlineForKeyAgreement();
+        }
       } else {
         return data.instance.toggle_node(data.node);
       }
@@ -222,7 +224,6 @@ $(document).ready(() => {
       const jids = _.map($('#key_agreement_participants').children(), (element, key) => {
         return $(element).attr('data-jid');
       });
-      
       ipcRenderer.send('key_agreement', jids);
     });
 

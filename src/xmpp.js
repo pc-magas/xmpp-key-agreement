@@ -112,7 +112,9 @@ const sendStatusOnline = () => {
     { to: loginAddress.getDomain() },
     xml('show', {}, 'chat'),
   );
-  sendMessage(message, err => console.log('error'));
+  setTimeout(()=>{
+    sendMessage(message, err => console.log('error'));
+  },1500)
 };
 
 /**
@@ -158,11 +160,9 @@ const handleRoster = (stanza, webContents) => {
               // Do nothing just to make eslint to shut the f* up.
           }
         });
-        webContents.send('roster', roster.getRoster());
       }
-      sendStatusOnline();
+      webContents.send('roster', roster.getRoster());
     } else {
-      sendStatusOnline();
       return false;
     }
   } catch (e) {
@@ -347,6 +347,10 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
   ipcMain.on('key_agreement', (event, jids) => {
     //@todo Intialize a room and do the key agreement
     console.log(jids); 
+  });
+
+  ipcMain.on('triggerOnline', () => {
+    sendStatusOnline();
   });
 
   this.disconnect = () => {

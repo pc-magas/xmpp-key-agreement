@@ -63,15 +63,19 @@ const loadKeyAgreementFriendTemplate = () => loadTemplate('#keyAgreementFriend')
  * @param {Object} data
  */
 const rosterLoader = (event, data) => {
+  
   const renderValues = { roster: data };
   const generatedHtml = rosterTemplateRenderer(renderValues);
   $('#roster').jstree(true).settings.core.data = generatedHtml;
   $('#roster').jstree(true).refresh();
+
   // I place it here in order to make sure that roster has been rendered first
   ipcRenderer.on('friensStatus', (e, jid, status) => {
     $(`.participant[data-jid="${jid}"`).attr('data-status', status);
     areParticipantsOnlineForKeyAgreement();
   });
+
+  ipcRenderer.send('triggerOnline');
 };
 
 /**

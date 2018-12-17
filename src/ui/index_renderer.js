@@ -107,11 +107,15 @@ const rosterLoader = (event, data) => {
   const generatedHtml = rosterTemplateRenderer(renderValues);
   $('#roster').html(generatedHtml);
 
-  // I place it here in order to make sure that roster has been rendered first
-  ipcRenderer.on('friensStatus', (e, jid, status) => {
-    $(`.participant[data-jid="${jid}"`).attr('data-status', status);
-    areParticipantsOnlineForKeyAgreement();
+  _.forEach(data, (participants) => {
+    console.log(participants);
+    _.forEach(participants, (participant) => {
+      console.log(participant);
+      $('#key_agreement_participants').find(`.participant[data-jid="${participant.jid}"]`).attr('data-status', participant.status);
+    });
   });
+
+  areParticipantsOnlineForKeyAgreement();
 
   ipcRenderer.send('triggerOnline');
 };
@@ -156,7 +160,6 @@ const friendRequestLoader = (event, jid) => {
 
 
 $(document).ready(() => {
-
   $('#loginForm').on('submit', function (e) {
     e.preventDefault();
 

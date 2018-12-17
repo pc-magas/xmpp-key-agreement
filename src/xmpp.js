@@ -58,11 +58,13 @@ const presenceReply = (stanza, webContents) => {
           webContents.send('friendRequest', from);
           break;
         case 'unavailable':
-          webContents.send('friensStatus', from, 'offline');
+          // webContents.send('friensStatus', from, 'offline');
+          roster.updatePresenceStatus(from, 'offline', (roster) => {
+            webContents.send('roster', roster);
+          });
           break;
         case 'unsubscribe': // A user breaks the friendship status
           roster.removeFriend(from, (newRosterStatus) => {
-            console.log(newRosterStatus);
             webContents.send('roster', newRosterStatus);
           });
           break;
@@ -75,7 +77,6 @@ const presenceReply = (stanza, webContents) => {
       }
       roster.updatePresenceStatus(from, status, (roster) => {
         webContents.send('roster', roster);
-        webContents.send('friensStatus', from, status);
       });
     }
   } catch (e) {

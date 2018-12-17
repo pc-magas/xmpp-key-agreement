@@ -93,10 +93,7 @@ function Roster() {
   self.updatePresenceStatus = (jid, status, callback) => {
     self.findFriendInRoster(jid, (friend, index, group) => {
       friend.setStatus(status);
-      console.log(status, friend.getStatus());
-
       if (callback && typeof callback === 'function') {
-        console.log('Roster', self.getRoster());
         callback(self.getRoster());
       }
     });

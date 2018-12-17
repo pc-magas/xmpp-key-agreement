@@ -96,13 +96,22 @@ function Roster() {
   let roster = {};
   const self = this;
 
+  self.updatePresenceStatus = (jid, status, callback) => {
+    self.findFriendInRoster(jid, null, (friend) => {
+      friend.setStatus(status);
+      if(callback && typeof callback === 'function') {
+        callback(self.getRoster());
+      }
+    });
+  };
+
   /**
    * Adds a friend to the roster
    * @param {String} friend The roster friend.
    * @param {String} group The group that your friend is.
    */
   self.addFriend = (group, jid, name) => {
-    self.findFriendInRoster(jid,null,()=>{
+    self.findFriendInRoster(jid, null, () => {
       const user = new RosterItem(jid, name);
       if (!group) group = 'Unsorted Friends';
       roster[group] = arrayfy(roster[group], user);
@@ -145,6 +154,8 @@ function Roster() {
       }
     });
   };
+
+
 
   /**
    * Empties the roster removing all friends

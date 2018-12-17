@@ -74,7 +74,6 @@ const presenceReply = (stanza, webContents) => {
         status = 'chat';
       }
       roster.updatePresenceStatus(from, status, (roster) => {
-        console.log(roster);
         webContents.send('roster', roster);
         webContents.send('friensStatus', from, status);
       });
@@ -82,7 +81,6 @@ const presenceReply = (stanza, webContents) => {
   } catch (e) {
     console.error('Presence Reply', e.message);
   }
-
   return true;
 };
 
@@ -174,6 +172,29 @@ const handleRoster = (stanza, webContents) => {
   }
 };
 
+const pingReply = (stanza) => {
+  if (!stanza.is('iq')) return;
+  if (typeof stanza.attrs === 'undefined' || typeof stanza.attrs.type === 'undefined') return;
+  if (stanza.attrs.type !== 'result' && stanza.attrs.type !== 'get') return;
+
+  try {
+    
+    const query = stanza.getChild('ping');
+    
+    if (!query || (typeof query.attrs !== 'undefined' && typeof query.attrs.xmlns !== 'undefined' && query.attrs.xmlns !== 'urn:xmpp:ping') ){
+      console.log('Iq not ping');
+      return false; // let other methogs handle other types of iq
+    }
+    const message = stanza.clone();
+    const from = message.attrs.to;
+    message.attrs.to = message.attrs.from;
+    message.attrs.from = from;
+    message.attrs.type = 'set';
+    sendMessage(message);
+  } catch(e) {
+
+  }
+}
 
 /**
  * Generate the connect connection string

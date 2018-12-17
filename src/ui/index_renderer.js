@@ -3,7 +3,6 @@ if (typeof module === 'object') { window.module = module; module = undefined; }
 window.$ = window.jQuery = require('jquery');
 require('popper.js');
 require('bootstrap');
-require('jstree');
 const pager = require('./no_url_pager');
 
 if (window.module) module = window.module;
@@ -55,7 +54,48 @@ const loadFriendRequestTemplate = () => loadTemplate('#friendRequest');
  */
 const loadKeyAgreementFriendTemplate = () => loadTemplate('#keyAgreementFriend');
 
+// UI
+
+/**
+ * Code provided when we need to empty the friends page
+ */
+const deInitFriendsPage = () => {
+  $('#friendRequestsWrapper').hide();
+  $('#friendRequests').empty();
+  $('#roster').empty();
+  $('#key_agree').hide();
+};
+
+// Callback function that removes an element.
+const removeElement = (elem) => {
+  $(elem).remove();
+};
+
+const addFoKeyAgreement = (elem) => {
+  const jid = $(elem).attr('data-jid');
+  const status = $(elem).attr('data-status');
+  if ($('#key_agreement_participants').find(`li[data-jid='${jid}']`).length === 0) {
+    const html = keyAgreementFriendTemplate({ jid, status });
+    $('#key_agreement_participants').append(html);
+    areParticipantsOnlineForKeyAgreement();
+  }
+};
+
 // misc functions
+
+/**
+ * Enables the key agreement button
+ */
+const areParticipantsOnlineForKeyAgreement = () => {
+  const elements = $('#key_agreement_participants').children();
+  const ok = elements.length !== 0 && _.reduce(elements, (memo, elem) => memo && $(elem).attr('data-status') !== 'offline', true);
+
+  if (ok) {
+    $('#key_agree').show();
+  } else {
+    $('#key_agree').hide();
+  }
+};
 
 /**
  * Load the roster
@@ -63,11 +103,10 @@ const loadKeyAgreementFriendTemplate = () => loadTemplate('#keyAgreementFriend')
  * @param {Object} data
  */
 const rosterLoader = (event, data) => {
-  
+  console.log('Roster', data);
   const renderValues = { roster: data };
   const generatedHtml = rosterTemplateRenderer(renderValues);
-  $('#roster').jstree(true).settings.core.data = generatedHtml;
-  $('#roster').jstree(true).refresh();
+  $('#roster').html(generatedHtml);
 
   // I place it here in order to make sure that roster has been rendered first
   ipcRenderer.on('friensStatus', (e, jid, status) => {
@@ -79,8 +118,8 @@ const rosterLoader = (event, data) => {
 };
 
 /**
- * Removes a friend from request list. 
- * @param {String} jid The xmpp id of the friend. 
+ * Removes a friend from request list.
+ * @param {String} jid The xmpp id of the friend.
  */
 const emptyFriendRequests = (jid) => {
   $(`*[data-friend-request-jid="${jid}"]`).remove();
@@ -89,21 +128,6 @@ const emptyFriendRequests = (jid) => {
   }
 };
 
-/**
- * Enables the key agreement button
- */
-const areParticipantsOnlineForKeyAgreement = () => {
-  const elements = $("#key_agreement_participants").children();
-  const ok = elements.length !== 0 && _.reduce(elements, ( memo, elem ) => {
-    return memo && $(elem).attr('data-status') !== 'offline';
-  }, true);
-
-  if(ok) {
-    $("#key_agree").show();
-  } else {
-    $("#key_agree").hide();
-  }
-}
 
 /**
  * Functionality when a friend request happened
@@ -131,26 +155,8 @@ const friendRequestLoader = (event, jid) => {
   });
 };
 
-// UI 
-
-/**
- * Code provided when we need to empty the friends page
- */
-const deInitFriendsPage = () => {
-  $('#friendRequestsWrapper').hide();
-  $('#friendRequests').empty();
-  // $('#roster').jstree('destroy').empty();
-  $('#roster').empty();
-  $('#key_agree').hide();
-};
-
-// Callback function that removes an element.
-const removeElement = (elem) => {
-  $(elem).remove();
-}
 
 $(document).ready(() => {
-
   $('#loginForm').on('submit', function (e) {
     e.preventDefault();
 
@@ -187,7 +193,6 @@ $(document).ready(() => {
   });
 
   $('#friendsPage').on('page-init', (e, callback) => {
-
     // Bootstrap Roster Listeners
     if (!rosterTemplateRenderer) {
       rosterTemplateRenderer = loadRosterTemplate();
@@ -201,41 +206,13 @@ $(document).ready(() => {
       keyAgreementFriendTemplate = loadKeyAgreementFriendTemplate();
     }
 
-    $('#roster').jstree({
-      types: {
-        group: {
-          icon: 'fas fa-users',
-        },
-        participant: {
-          icon: 'fas fa-user',
-          max_children: 0,
-        },
-      },
-      plugins: ['html_data', 'types'],
-    });
-
-    $('#roster').on('select_node.jstree', (e, data) => {
-      // Click element is a pure child
-      if (data.node.children && data.node.children.length === 0) {
-        if($('#key_agreement_participants').find(`li[data-jid='${data.node.data.jid}']`).length === 0){
-          const html = keyAgreementFriendTemplate({ jid: data.node.data.jid, status: data.node.data.status });
-          $('#key_agreement_participants').append(html);
-          areParticipantsOnlineForKeyAgreement();
-        }
-      } else {
-        return data.instance.toggle_node(data.node);
-      }
-    });
-
     ipcRenderer.on('roster', rosterLoader);
     ipcRenderer.on('friendRequest', friendRequestLoader);
 
     // Trigger Key Agreement
     $('#key_agree').off('click').on('click', (e) => {
       e.preventDefault();
-      const jids = _.map($('#key_agreement_participants').children(), (element, key) => {
-        return $(element).attr('data-jid');
-      });
+      const jids = _.map($('#key_agreement_participants').children(), (element, key) => $(element).attr('data-jid'));
       ipcRenderer.send('key_agreement', jids);
     });
 

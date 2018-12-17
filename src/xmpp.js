@@ -69,12 +69,15 @@ const presenceReply = (stanza, webContents) => {
       }
     } else {
       // Status change
-      const status = stanza.getChildText('show');
-      if (status) {
-        webContents.send('friensStatus', from, status);
-      } else {
-        webContents.send('friensStatus', from, 'chat');
+      let status = stanza.getChildText('show');
+      if (!status) {
+        status = 'chat';
       }
+      roster.updatePresenceStatus(from, status, (roster) => {
+        console.log(roster);
+        webContents.send('roster', roster);
+        webContents.send('friensStatus', from, status);
+      });
     }
   } catch (e) {
     console.error('Presence Reply', e.message);
@@ -112,9 +115,9 @@ const sendStatusOnline = () => {
     { to: loginAddress.getDomain() },
     xml('show', {}, 'chat'),
   );
-  setTimeout(()=>{
+  setTimeout(() => {
     sendMessage(message, err => console.log('error'));
-  },1500)
+  }, 1500);
 };
 
 /**
@@ -163,6 +166,7 @@ const handleRoster = (stanza, webContents) => {
       }
       webContents.send('roster', roster.getRoster());
     } else {
+      // webContents.send('roster', roster.getRoster());
       return false;
     }
   } catch (e) {
@@ -345,8 +349,8 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
   });
 
   ipcMain.on('key_agreement', (event, jids) => {
-    //@todo Intialize a room and do the key agreement
-    console.log(jids); 
+    // @todo Intialize a room and do the key agreement
+    console.log(jids);
   });
 
   ipcMain.on('triggerOnline', () => {

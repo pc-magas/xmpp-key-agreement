@@ -6,7 +6,6 @@
 
     <link rel="stylesheet" href="../../node_modules/bootstrap/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../../node_modules/roboto-fontface/css/roboto/roboto-fontface.css">
-    <link rel="stylesheet" href="../../node_modules/jstree/dist/themes/default/style.min.css">
     <link rel="stylesheet" href="./ui.css">
 
     <script src="../../node_modules/@fortawesome/fontawesome-free/js/all.min.js"></script>
@@ -109,12 +108,12 @@
 
     <!-- templates section -->
     <script id="roster_template" type="text/x-handlebars-template" style="display:none">
-      <ul>
+      <ul class="list-unstyled ml-1">
         {{#each roster}}
-          <li data-jstree="{set_type=group}">{{@key}}
-            <ul>
+          <li>{{@key}}
+            <ul class="list-unstyled ml-2">
               {{#each this}}
-                <li class="participant" data-jid="{{this.jid}}" data-jstree="{set_type=participant}" data-status="offline">{{this.jid}} ({{this.name}}) <span class="offline-badge badge badge-dark">Offline</span>
+                <li class="participant" onclick="addFoKeyAgreement(this)" data-jid="{{this.jid}}" data-status="{{status}}">{{this.jid}} {{#if name}}({{this.name}}){{/if}} <span class="offline-badge badge badge-dark">Offline</span>
                   <span class="chat-badge badge badge-success">Online</span>
                   <span class="dnd-badge badge badge-danger">Do not Disturb</span>
                   <span class="xd-badge badge badge-warning">Away</span></li>

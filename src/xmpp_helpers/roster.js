@@ -23,8 +23,7 @@ function RosterItem(jidValue, userName) {
   const jidObj = jid(jidValue);
   const name = userName;
   const jidString = jidObj.bare().toString();
-  const resources = [];
-  const status = 'offline';
+  let status = 'offline';
 
   const self = this;
 
@@ -36,20 +35,15 @@ function RosterItem(jidValue, userName) {
    * Gets whether participant is online or not.
    * @returns {String}
    */
-  self.getStatus = () => {
-    if (_.isEmpty(resources)) {
-      return 'offline';
-    }
-    return status;
-  };
+  self.getStatus = () => status;
 
   /**
    * Set availability status
-   * @param {String} status The status of the participant
+   * @param {String} newStatus The status of the participant
    */
-  self.setStatus = (status) => {
+  self.setStatus = (newStatus) => {
     // eslint-disable-next-line no-self-assign
-    status = status;
+    status = newStatus;
   };
 
   /**
@@ -85,7 +79,7 @@ function RosterItem(jidValue, userName) {
    * Generating the Object needed for rendering the template
    * @return {Object}
    */
-  self.serialiseForRendering = () => ({ name, jid: jidString });
+  self.serialiseForRendering = () => ({ name, jid: jidString, status: self.getStatus() });
 }
 
 /**
@@ -97,9 +91,12 @@ function Roster() {
   const self = this;
 
   self.updatePresenceStatus = (jid, status, callback) => {
-    self.findFriendInRoster(jid, null, (friend) => {
+    self.findFriendInRoster(jid, (friend, index, group) => {
       friend.setStatus(status);
-      if(callback && typeof callback === 'function') {
+      console.log(status, friend.getStatus());
+
+      if (callback && typeof callback === 'function') {
+        console.log('Roster', self.getRoster());
         callback(self.getRoster());
       }
     });
@@ -122,17 +119,17 @@ function Roster() {
    * Search a Friend in the roster and perform an action to the callback.
    * @param {string} friend The jid of the friend
    * @param {Function} callback Callback method that is called when the friend is found. If not found thet is not called at all.
-   * @param {Function} callbackNotFound Callback that is called when item not found.s 
+   * @param {Function} callbackNotFound Callback that is called when item not found.s
    */
   self.findFriendInRoster = (friend, callback, callbackNotFound) => {
     const key = _.findKey(roster, (val, key) => {
       const index = _.findIndex(val, item => item.equals(friend));
       if (index >= 0) {
-        if(callback) callback(roster[key][index], index, key);
+        if (callback) callback(roster[key][index], index, key);
         return key;
       }
     });
-    if(!key && callbackNotFound) {
+    if (!key && callbackNotFound) {
       callbackNotFound();
     }
   };
@@ -146,7 +143,7 @@ function Roster() {
     self.findFriendInRoster(friend, (friend, index, group) => {
       const participant = roster[group][index];
       roster[group] = _.reject(roster[group], el => el.equals(participant));
-      if(roster[group].length === 0) {
+      if (roster[group].length === 0) {
         delete roster[group];
       }
       if (callback && typeof callback === 'function') {
@@ -154,7 +151,6 @@ function Roster() {
       }
     });
   };
-
 
 
   /**

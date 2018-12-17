@@ -103,7 +103,6 @@ const areParticipantsOnlineForKeyAgreement = () => {
  * @param {Object} data
  */
 const rosterLoader = (event, data) => {
-  console.log('Roster', data);
   const renderValues = { roster: data };
   const generatedHtml = rosterTemplateRenderer(renderValues);
   $('#roster').html(generatedHtml);
@@ -157,6 +156,7 @@ const friendRequestLoader = (event, jid) => {
 
 
 $(document).ready(() => {
+
   $('#loginForm').on('submit', function (e) {
     e.preventDefault();
 

@@ -178,23 +178,18 @@ const pingReply = (stanza) => {
   if (stanza.attrs.type !== 'result' && stanza.attrs.type !== 'get') return;
 
   try {
-    
     const query = stanza.getChild('ping');
-    
-    if (!query || (typeof query.attrs !== 'undefined' && typeof query.attrs.xmlns !== 'undefined' && query.attrs.xmlns !== 'urn:xmpp:ping') ){
+
+    if (!query || (typeof query.attrs !== 'undefined' && typeof query.attrs.xmlns !== 'undefined' && query.attrs.xmlns !== 'urn:xmpp:ping')) {
       console.log('Iq not ping');
       return false; // let other methogs handle other types of iq
     }
-    const message = stanza.clone();
-    const from = message.attrs.to;
-    message.attrs.to = message.attrs.from;
-    message.attrs.from = from;
-    message.attrs.type = 'set';
+    const message = xml('iq', { to: stanza.attrs.from, type: 'result' });
     sendMessage(message);
-  } catch(e) {
-
+  } catch (e) {
+    console.error('Pong', e);
   }
-}
+};
 
 /**
  * Generate the connect connection string
@@ -286,6 +281,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
       if (presenceReply(stanza, webContents) !== false) return;
       // eslint-disable-next-line no-useless-return
       if (handleRoster(stanza, webContents) !== false) return;
+      if (pingReply(stanza) !== false) return;
       if (groupChatInstance && groupChatInstance.roomCreationOrErrorHandlingMessage(stanza, webContents)) return;
     } catch (e) {
       console.error('Stanza Processing', e.toString());

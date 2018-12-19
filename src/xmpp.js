@@ -342,9 +342,7 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
   });
 
   ipcMain.on('key_agreement', (event, jids) => {
-    // @todo Intialize a room and do the key agreement
-    console.log(jids);
-    groupChatInstance.createRoomSendMessage(loginAddress);
+    groupChatInstance.createRoomSendMessage(loginAddress, jids);
   });
 
   ipcMain.on('triggerOnline', () => {

@@ -1,6 +1,7 @@
+const {jid} = require('@xmpp/client');
 
 module.exports = {  
-  handleNormalPresence: (stanza, loginAddress, webContents) => {
+  handleNormalPresence: (stanza, loginAddress, roster, webContents) => {
     try {
       const tmpFrom = jid(stanza.attrs.from);
             // const fromResource = tmpFrom.getResource();

@@ -1,4 +1,25 @@
-const { xml } = require('@xmpp/client');
+const { xml, jid } = require('@xmpp/client');
+const _ = require('underscore');
+
+function ChatRoomStatus() {
+  /**
+   * @var {Object}
+   */
+  const chatrooms={};
+
+  /**
+   * Associate chatroom with jids
+   * @param {String} chatroom
+   * @param {Array} friends
+   */
+  this.associateChatroomwithFriends = (chatroom, friends) => {
+    if(chatrooms[chatroom]){
+      chatrooms[chatroom]=_.iniq(_.concat(chatrooms[chatroom],friends));
+    } else {
+      chatrooms[chatroom]=friends;
+    }
+  };
+};
 
 /**
  * Class that handles the chatroom messages.
@@ -9,8 +30,9 @@ function ChatRoom(sendMessageFunction, serverUrl) {
 
   const groupXmlns = 'http://jabber.org/protocol/muc';
 
+  const newUrl = serverUrl.replace(/^xmpp(s)?:\/\//,'').replace(/:\d*$/,'');
   // Common convention on most servers. I sticked to that because of demo.
-  const chatroomService = `conference.${serverUrl}`;
+  const chatroomService = `conference.${newUrl}`;
 
   if (!sendMessageFunction || typeof sendMessageFunction !== 'function') {
     const error = new Error('Missing Parameters');
@@ -19,11 +41,11 @@ function ChatRoom(sendMessageFunction, serverUrl) {
 
   /**
    * Send the message to create a new Room
-   * @param {String} from The user to send the message
+   * @param {jid.JID} chatRoomOwner The user to send the message
    */
   self.createRoomSendMessage = (chatRoomOwner) => {
     const chatroomName = 'keyGen' + Date.now();
-    const message = xml('presence', { from:chatRoomOwner, to: `${chatroomName}@${chatroomService}` }, xml('x', { xmlns: groupXmlns }));
+    const message = xml('presence', { from: chatRoomOwner.toString(), to: `${chatroomName}@${chatroomService}/${chatRoomOwner.getLocal()}` }, xml('x', { xmlns: groupXmlns }));
     sendMessageFunction(message);
   };
 
@@ -32,6 +54,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
    * @param {*} webContents The event emmiter to contact eith the ui.
    */
   self.roomCreationOrErrorHandlingMessage = (stanza, webContents) => {
+    console.log("Room Creation Called");
     if (!stanza.is('presence')) return false;
     const extention = stanza.getChild('x');
     if (!extention) return false;

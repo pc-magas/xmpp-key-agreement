@@ -1,6 +1,7 @@
 const { client, jid, xml } = require('@xmpp/client');
 const { Roster } = require('./xmpp_helpers/roster');
 const GroupChat = require('./xmpp_helpers/group_chat');
+const presence_handler = require('./xmpp_helpers/presence_handler');
 
 let clientInstance = null;
 // Connection tries
@@ -39,50 +40,30 @@ const sendMessage = (message, errorCallback) => {
  * @returns Boolean in order to retermin whether to proceed or not
  */
 const presenceReply = (stanza, webContents) => {
+  console.log(stanza.is('presence'));
   if (!stanza.is('presence')) return false;
-  // Skipping the handling of the multichat here
-  if (stanza.getChildText('x')) return false;
 
-  try {
-    const tmpFrom = jid(stanza.attrs.from);
-    // const fromResource = tmpFrom.getResource();
-    const from = tmpFrom.bare().toString();
+  // Handling of the multichat here
+  const extentionInfo = stanza.getChild('x');
+  
+  if (typeof stanza.getChild('x') === 'object') {
 
-    if (loginAddress.bare().equals(from)) return false;
+    // Handle it as normal presence
+    if(typeof extentionInfo.attrs.xmlns === 'undefined') { return presence_handler.handleNormalPresence(stanza, loginAddress, roster, webContents); }
 
-    if (typeof stanza.attrs !== 'undefined'
-       && typeof stanza.attrs.type !== 'undefined'
-    ) {
-      switch (stanza.attrs.type) {
-        case 'subscribe':
-          webContents.send('friendRequest', from);
-          break;
-        case 'unavailable':
-          // webContents.send('friensStatus', from, 'offline');
-          roster.updatePresenceStatus(from, 'offline', (roster) => {
-            webContents.send('roster', roster);
-          });
-          break;
-        case 'unsubscribe': // A user breaks the friendship status
-          roster.removeFriend(from, (newRosterStatus) => {
-            webContents.send('roster', newRosterStatus);
-          });
-          break;
-      }
-    } else {
-      // Status change
-      let status = stanza.getChildText('show');
-      if (!status) {
-        status = 'chat';
-      }
-      roster.updatePresenceStatus(from, status, (roster) => {
-        webContents.send('roster', roster);
-      });
+    switch(extentionInfo.attrs.xmlns) {
+      case presence_handler.roomCreationXmlns():
+        if(groupChatInstance) {
+          return groupChatInstance.roomCreationOrErrorHandlingMessage(stanza, webContents);
+        } else {
+          return false;
+        }
+      default:
+       return presence_handler.handleNormalPresence(stanza, loginAddress, roster, webContents);
     }
-  } catch (e) {
-    console.error('Presence Reply', e.message);
+  } else {
+    return presence_handler.handleNormalPresence(stanza, loginAddress, roster, webContents);
   }
-  return true;
 };
 
 /**
@@ -125,9 +106,9 @@ const sendStatusOnline = () => {
  * @param {*} webContents
  */
 const handleRoster = (stanza, webContents) => {
-  if (!stanza.is('iq')) return;
-  if (typeof stanza.attrs === 'undefined' || typeof stanza.attrs.type === 'undefined') return;
-  if (stanza.attrs.type !== 'result' && stanza.attrs.type !== 'set') return;
+  if (!stanza.is('iq')) return false;
+  if (typeof stanza.attrs === 'undefined' || typeof stanza.attrs.type === 'undefined') return false;
+  if (stanza.attrs.type !== 'result' && stanza.attrs.type !== 'set') return false;
 
   try {
     const query = stanza.getChild('query');
@@ -276,14 +257,12 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
 
   xmpp.on('stanza', (stanza) => {
     const messageString = stanza.toString();
-    console.log('⮈', messageString);
     try {
       if (new RegExp('<iq\s*.*>\s*<bind xmlns="urn:ietf:params:xml:ns:xmpp-bind">.*<\/bind><\/iq>').test(messageString)) return;
       if (presenceReply(stanza, webContents) !== false) return;
       // eslint-disable-next-line no-useless-return
       if (handleRoster(stanza, webContents) !== false) return;
       if (pingReply(stanza) !== false) return;
-      if (groupChatInstance && groupChatInstance.roomCreationOrErrorHandlingMessage(stanza, webContents)) return;
     } catch (e) {
       console.error('Stanza Processing', e.toString());
     }
@@ -369,6 +348,7 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
   ipcMain.on('key_agreement', (event, jids) => {
     // @todo Intialize a room and do the key agreement
     console.log(jids);
+    groupChatInstance.createRoomSendMessage(loginAddress);
   });
 
   ipcMain.on('triggerOnline', () => {

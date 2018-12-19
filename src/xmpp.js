@@ -19,6 +19,9 @@ const roster = new Roster();
 // Handler gor group Instance
 let groupChatInstance = null;
 
+//Indication whether presence has been sent
+let presenceSent = false;
+
 /**
  * Unitilty for sending a message
  * @param {xml} message
@@ -87,13 +90,17 @@ const rosterRequest = () => {
  * @param {String} toAddr (Optional) The address to send from
  */
 const sendStatusOnline = () => {
-  const message = xml('presence',
-    { to: loginAddress.getDomain() },
-    xml('show', {}, 'chat'),
-  );
-  setTimeout(() => {
-    sendMessage(message, err => console.log('error'));
-  }, 1500);
+  if(!presenceSent) {
+    const message = xml('presence',
+      { to: loginAddress.getDomain() },
+      xml('show', {}, 'chat'),
+    );
+    setTimeout(() => {
+      sendMessage(message, err => console.log('error'));
+    }, 1500);
+    presenceSent = true;
+  }
+  
 };
 
 /**
@@ -206,6 +213,7 @@ const destructClient = (xmpp, completeDestruction) => {
     connectionCounter = 5;
     loginProcessed = false;
     loginAddress = '';
+    presenceSent = false;
     roster.reset();
   }
 };

@@ -62,10 +62,10 @@ function ChatRoom(sendMessageFunction, serverUrl) {
   /**
    * @param {String} chatroom 
    */
-  const inviteFriendsToChatroom = (chatroom, fullChatroomName) => {
+  const inviteFriendsToChatroom = (chatroom) => {
     const friends = ChatroomWithParticipants.getChatroomFriends(chatroom);
     _.forEach(friends, (friend) => {
-      const invitation = xml( 'message', { to: friend }, xml('x', {xmlns: 'jabber:x:conference', jid: fullChatroomName}));
+      const invitation = xml( 'message', { to: friend }, xml('x', { xmlns: 'jabber:x:conference', jid: `${chatroom}@${newUrl}` }));
       sendMessageFunction(invitation);
     });
   };
@@ -104,6 +104,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     const message = xml('iq', { to: stanza.attrs.from, from: stanza.attrs.to });
     message.append(xml('query', { xmlns: `${groupXmlns}#owner` }, xml('x', { xmlns: 'jabber:x:data', type: 'submit' })));
     sendMessageFunction(message);
+    webContents.send('roomCreation');
     inviteFriendsToChatroom(chatroomName, stanza.attrs.from);
   };
 }

@@ -54,7 +54,6 @@ function ChatRoom(sendMessageFunction, serverUrl) {
    * @param {*} webContents The event emmiter to contact eith the ui.
    */
   self.roomCreationOrErrorHandlingMessage = (stanza, webContents) => {
-    console.log("Room Creation Called");
     if (!stanza.is('presence')) return false;
     const extention = stanza.getChild('x');
     if (!extention) return false;
@@ -67,7 +66,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     }
 
     const message = xml('iq', { to: stanza.attrs.from, from: stanza.attrs.to });
-    message.append(xml('query', { xmlns: `${groupXmlns}#user` }, xml('x', { xmlns: 'jabber:x:data', type: 'submit' })));
+    message.append(xml('query', { xmlns: `${groupXmlns}#owner` }, xml('x', { xmlns: 'jabber:x:data', type: 'submit' })));
     sendMessageFunction(message);
   };
 }

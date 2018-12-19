@@ -1,6 +1,6 @@
-const {jid} = require('@xmpp/client');
+const { jid } = require('@xmpp/client');
 
-module.exports = {  
+module.exports = {
   handleNormalPresence: (stanza, loginAddress, roster, webContents) => {
     try {
       const tmpFrom = jid(stanza.attrs.from);
@@ -9,9 +9,7 @@ module.exports = {
 
       if (loginAddress.bare().equals(from)) return false;
 
-      if (typeof stanza.attrs !== 'undefined'
-               && typeof stanza.attrs.type !== 'undefined'
-            ) {
+      if (typeof stanza.attrs !== 'undefined' && typeof stanza.attrs.type !== 'undefined') {
         switch (stanza.attrs.type) {
           case 'subscribe':
             webContents.send('friendRequest', from);
@@ -42,7 +40,5 @@ module.exports = {
       console.error('Presence Reply', e.message);
     }
   },
-  roomCreationXmlns: () => {
-      return "http://jabber.org/protocol/muc#user";
-  }
+  roomCreationXmlns: () => "http://jabber.org/protocol/muc#user",
 };

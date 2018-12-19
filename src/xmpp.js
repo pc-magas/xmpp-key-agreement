@@ -16,6 +16,7 @@ let loginAddress = null;
 // The list of the friends
 const roster = new Roster();
 
+// Handler gor group Instance
 let groupChatInstance = null;
 
 /**
@@ -41,9 +42,7 @@ const sendMessage = (message, errorCallback) => {
  * @returns Boolean in order to retermin whether to proceed or not
  */
 const presenceReply = (stanza, webContents) => {
-  console.log(stanza.is('presence'));
   if (!stanza.is('presence')) return false;
-
   // Handling of the multichat here
   const extentionInfo = stanza.getChild('x');
   if (typeof stanza.getChild('x') === 'object') {

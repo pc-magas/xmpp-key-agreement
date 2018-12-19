@@ -36,7 +36,8 @@ const sendMessage = (message, errorCallback) => {
 
 /**
  * Handle when user sends a presence message
- * @param {*} stanza
+ * @param {xml} stanza The message received from xmpp server
+ * @param {*} webContents
  * @returns Boolean in order to retermin whether to proceed or not
  */
 const presenceReply = (stanza, webContents) => {
@@ -45,21 +46,17 @@ const presenceReply = (stanza, webContents) => {
 
   // Handling of the multichat here
   const extentionInfo = stanza.getChild('x');
-  
   if (typeof stanza.getChild('x') === 'object') {
-
     // Handle it as normal presence
-    if(typeof extentionInfo.attrs.xmlns === 'undefined') { return presence_handler.handleNormalPresence(stanza, loginAddress, roster, webContents); }
-
-    switch(extentionInfo.attrs.xmlns) {
+    if (typeof extentionInfo.attrs.xmlns === 'undefined') { return presence_handler.handleNormalPresence(stanza, loginAddress, roster, webContents); }
+    switch (extentionInfo.attrs.xmlns) {
       case presence_handler.roomCreationXmlns():
-        if(groupChatInstance) {
+        if (groupChatInstance) {
           return groupChatInstance.roomCreationOrErrorHandlingMessage(stanza, webContents);
-        } else {
-          return false;
         }
+        return false;
       default:
-       return presence_handler.handleNormalPresence(stanza, loginAddress, roster, webContents);
+        return presence_handler.handleNormalPresence(stanza, loginAddress, roster, webContents);
     }
   } else {
     return presence_handler.handleNormalPresence(stanza, loginAddress, roster, webContents);

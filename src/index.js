@@ -5,6 +5,9 @@ const dialogModule = require('./dialogs.js');
 const env = process.env.NODE_ENV || 'production';
 let xmpp = null;
 
+require('electron-debug')();
+
+
 // Generic on development configuration
 if (env === 'dev' || env === 'debug') {
   process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0;
@@ -22,7 +25,6 @@ let mainWindow;
 const createWindow = () => {
   // Create the browser window.
   mainWindow = new BrowserWindow();
-  mainWindow.setMenu(null);
   mainWindow.maximize();
 
   // eslint-disable-next-line new-cap
@@ -35,12 +37,6 @@ const createWindow = () => {
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
-
-
-   // On development environment window specific code
-   if (env === 'dev') {
-    mainWindow.webContents.openDevTools();
-  }
 };
 
 // This method will be called when Electron has finished
@@ -75,7 +71,7 @@ process.on('unhandledRejection', (reason, p) => {
   console.error('Possibly Unhandled Rejection at: Promise ', p, ' reason: ', reason);
 });
 
-process.on("SIGINT", function () {
+process.on('SIGINT', () => {
   if (xmpp) {
     xmpp.disconnect();
   }

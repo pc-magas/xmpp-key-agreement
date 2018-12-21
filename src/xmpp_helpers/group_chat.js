@@ -38,13 +38,14 @@ function ChatRoomStatus() {
 /**
  * Class that handles the chatroom messages.
  * @param {Function} sendMessageFunction The required function to send the message.
+ * @param {String} serverUrl The url of the server.
  */
 function ChatRoom(sendMessageFunction, serverUrl) {
   const self = this;
 
   const groupXmlns = 'http://jabber.org/protocol/muc';
 
-  const newUrl = serverUrl.replace(/^xmpp(s)?:\/\//,'').replace(/:\d*$/,'');
+  const newUrl = serverUrl.replace(/^xmpp(s)?:\/\//, '').replace(/:\d*$/, '');
   // Common convention on most servers. I sticked to that because of demo.
   const chatroomService = `conference.${newUrl}`;
 
@@ -106,6 +107,31 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     sendMessageFunction(message);
     webContents.send('roomCreation');
     inviteFriendsToChatroom(chatroomName, stanza.attrs.from);
+  };
+
+  /**
+   * Hanbdle and respond to XEP-0249 Invitations for group Chat
+   * @param {xml} stanza
+   * @param {*} webContents
+   * @param {Roster} roster
+   */
+  self.handleInvitation = (stanza, webContents, roster) => {
+    if (!stanza.is('message')) return false;
+    const extention = stanza.getChild('x');
+    if (!extention || typeof extention.attrs === 'undefined' || typeof extention.attrs.xmlns === 'undefined' || extention.attrs.xmlns !== 'jabber:x:conference' ) return false;
+
+    if(!extention.attrs.jid) {
+     return webContents.send('joinRoomError','NO_ROOM');
+    } else {
+      roster.findFriendInRoster(stanza.attrs.from, null, () => {
+        const message = xml('iq', { to:extention.attrs.jid, type:'get' }, xml('query', { xmlns: 'http://jabber.org/protocol/disco#info' }) );
+        sendMessageFunction(message);
+      });
+    }
+  };
+
+  self.iqDiscoHandling = (stanza, webContents) => {
+
   };
 }
 

@@ -5,7 +5,20 @@ const dialogModule = require('./dialogs.js');
 const env = process.env.NODE_ENV || 'production';
 let xmpp = null;
 
-require('electron-debug')();
+// See https://stackoverflow.com/a/33067955, by Stijn de Witt
+function moduleAvailable (name) {
+  try {
+      require.resolve (name);
+      return true;
+  } catch (e) {
+      // empty
+  }
+
+  return false;
+}
+
+// Query for your particular module
+if (moduleAvailable ("electron-debug")) require ("electron-debug") ();
 
 
 // Generic on development configuration

@@ -19,7 +19,7 @@ const roster = new Roster();
 // Handler gor group Instance
 let groupChatInstance = null;
 
-//Indication whether presence has been sent
+// Indication whether presence has been sent
 let presenceSent = false;
 
 /**
@@ -85,12 +85,32 @@ const rosterRequest = () => {
   }
 };
 
+const handleMessageStanza = (stanza, webContents) => {
+  if (!stanza.is('message')) return false;
+  // Handling of the multichat here
+  const extentionInfo = stanza.getChild('x');
+  if (typeof stanza.getChild('x') === 'object' && typeof extentionInfo.attrs.xmlns === 'string') {
+    switch (extentionInfo.attrs.xmlns) {
+      case 'jabber:x:conference':
+        if (groupChatInstance) {
+          return groupChatInstance.handleInvitation(stanza, webContents, roster);
+        }
+        return false;
+      default:
+       return false;
+    }
+  } else {
+    return false;
+  }
+
+};
+
 /**
  * Send that the current user is online
  * @param {String} toAddr (Optional) The address to send from
  */
 const sendStatusOnline = () => {
-  if(!presenceSent) {
+  if (!presenceSent) {
     const message = xml('presence',
       { to: loginAddress.getDomain() },
       xml('show', {}, 'chat'),
@@ -100,7 +120,6 @@ const sendStatusOnline = () => {
     }, 1500);
     presenceSent = true;
   }
-  
 };
 
 /**
@@ -158,9 +177,9 @@ const handleRoster = (stanza, webContents) => {
 };
 
 const pingReply = (stanza) => {
-  if (!stanza.is('iq')) return;
-  if (typeof stanza.attrs === 'undefined' || typeof stanza.attrs.type === 'undefined') return;
-  if (stanza.attrs.type !== 'result' && stanza.attrs.type !== 'get') return;
+  if (!stanza.is('iq')) return false;
+  if (typeof stanza.attrs === 'undefined' || typeof stanza.attrs.type === 'undefined') return false;
+  if (stanza.attrs.type !== 'result' && stanza.attrs.type !== 'get') return false;
 
   try {
     const query = stanza.getChild('ping');
@@ -267,6 +286,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
       // eslint-disable-next-line no-useless-return
       if (handleRoster(stanza, webContents) !== false) return;
       if (pingReply(stanza) !== false) return;
+      if (handleMessageStanza(stanza, webContents) !== false) return;
     } catch (e) {
       console.error('Stanza Processing', e.toString());
     }

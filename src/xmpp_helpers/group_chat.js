@@ -65,10 +65,13 @@ function ChatRoom(sendMessageFunction, serverUrl) {
    */
   const inviteFriendsToChatroom = (chatroom) => {
     const friends = ChatroomWithParticipants.getChatroomFriends(chatroom);
+    const invitation = xml('message', { to: `${chatroom}@${chatroomService}` });
+    const extention = xml('x', { xmlns: `${groupXmlns}#user` });
     _.forEach(friends, (friend) => {
-      const invitation = xml( 'message', { to: friend }, xml('x', { xmlns: 'jabber:x:conference', jid: `${chatroom}@${newUrl}` }));
-      sendMessageFunction(invitation);
+      extention.append(xml('invite', { to: friend }));
     });
+    invitation.append(extention);
+    sendMessageFunction(invitation);
   };
 
   /**
@@ -99,14 +102,14 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     // Message processing code goes Bellow here.
     if (typeof stanza.attrs.type !== 'undefined' && stanza.attrs.type === 'error') {
       ChatroomWithParticipants.deleteChatRoom(chatroomName);
-      return webContents.send('roomCreationError');
+      return webContents.send('roomCreation', false, chatroomName);
     }
 
     const message = xml('iq', { to: stanza.attrs.from, from: stanza.attrs.to });
     message.append(xml('query', { xmlns: `${groupXmlns}#owner` }, xml('x', { xmlns: 'jabber:x:data', type: 'submit' })));
     sendMessageFunction(message);
-    webContents.send('roomCreation');
-    inviteFriendsToChatroom(chatroomName, stanza.attrs.from);
+    webContents.send('roomCreation', true, chatroomName);
+    inviteFriendsToChatroom(chatroomName);
   };
 
   /**
@@ -115,23 +118,18 @@ function ChatRoom(sendMessageFunction, serverUrl) {
    * @param {*} webContents
    * @param {Roster} roster
    */
-  self.handleInvitation = (stanza, webContents, roster) => {
+  self.handleInvitation = (stanza, webContents) => {
     if (!stanza.is('message')) return false;
+    
     const extention = stanza.getChild('x');
-    if (!extention || typeof extention.attrs === 'undefined' || typeof extention.attrs.xmlns === 'undefined' || extention.attrs.xmlns !== 'jabber:x:conference' ) return false;
-
-    if(!extention.attrs.jid) {
-     return webContents.send('joinRoomError','NO_ROOM');
-    } else {
-      roster.findFriendInRoster(stanza.attrs.from, null, () => {
-        const message = xml('iq', { to:extention.attrs.jid, type:'get' }, xml('query', { xmlns: 'http://jabber.org/protocol/disco#info' }) );
-        sendMessageFunction(message);
-      });
+    if (!extention || typeof extention.attrs === 'undefined' || typeof extention.attrs.xmlns === 'undefined' || extention.attrs.xmlns !== `${groupXmlns}#user` ) return false;
+    
+    const invitation = extention.getChild('invitation');
+    if (!invitation || typeof invitation === 'undefined' ) return false;
+    
+    if (invitation.attrs.from) {
+      
     }
-  };
-
-  self.iqDiscoHandling = (stanza, webContents) => {
-
   };
 }
 

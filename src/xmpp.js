@@ -91,9 +91,9 @@ const handleMessageStanza = (stanza, webContents) => {
   const extentionInfo = stanza.getChild('x');
   if (typeof stanza.getChild('x') === 'object' && typeof extentionInfo.attrs.xmlns === 'string') {
     switch (extentionInfo.attrs.xmlns) {
-      case 'jabber:x:conference':
+      case groupChatInstance.invitationXMLNS():
         if (groupChatInstance) {
-          return groupChatInstance.handleInvitation(stanza, webContents, roster);
+          return groupChatInstance.handleInvitation(stanza, webContents, roster, loginAddress);
         }
         return false;
       default:

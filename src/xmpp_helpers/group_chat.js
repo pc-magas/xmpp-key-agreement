@@ -14,9 +14,11 @@ function ChatRoomStatus() {
    */
   this.associateChatroomwithFriends = (chatroom, friends) => {
     if (chatrooms[chatroom]) {
-      chatrooms[chatroom] = _.iniq(_.concat(chatrooms[chatroom], friends));
+      chatrooms[chatroom]['friends'] = _.uniq(chatrooms[chatroom].concat(friends));
     } else {
-      chatrooms[chatroom] = friends;
+      chatrooms[chatroom] = {
+        friends: friends
+      };
     }
   };
 
@@ -27,11 +29,19 @@ function ChatRoomStatus() {
     if(chatrooms[chatroom]) delete chatrooms[chatroom];
   };
 
+  this.setChatroomMeta = (chatroom, key, value) => {
+    chatrooms[chatroom]['meta'][key] = value;
+  };
+
+  this.getMetaValue = (chatroom, key) => {
+    return chatrooms[chatroom]['meta'][key];
+  };
+
   /**
    * @param {String} chatroom
    */
   this.getChatroomFriends = (chatroom) => {
-    return chatrooms[chatroom];
+    return chatrooms[chatroom]['friends'];
   };
 };
 
@@ -60,6 +70,10 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     return jid(chatroomjid).getLocal();
   };
 
+  self.invitationXMLNS= () => {
+   return "http://jabber.org/protocol/muc#user"
+  } 
+
   /**
    * @param {String} chatroom 
    */
@@ -77,11 +91,25 @@ function ChatRoom(sendMessageFunction, serverUrl) {
   /**
    * Send the message to create a new Room
    * @param {jid.JID} chatRoomOwner The user to send the message
+   * @param {Array} friends The friends that will join to this room
    */
   self.createRoomSendMessage = (chatRoomOwner, friends) => {
     const chatroomName = 'keygen' + Date.now();
     ChatroomWithParticipants.associateChatroomwithFriends(chatroomName, friends);
     const message = xml('presence', { from: chatRoomOwner.toString(), to: `${chatroomName}@${chatroomService}/${chatRoomOwner.getLocal()}` }, xml('x', { xmlns: groupXmlns }));
+    sendMessageFunction(message);
+  };
+
+  /**
+   * Logic for joining into a room
+   * @param {String} chatRoomFullJid The room to join.
+   * @param {String} user The user that joins to the room.
+   */
+  self.joinToARoom = (chatRoomFullJid, user) => {
+    const room = generateChatroomFromJid(chatRoomFullJid);
+    ChatroomWithParticipants.associateChatroomwithFriends(generateChatroomFromJid(chatRoomFullJid), []);
+    const nick = jid(user).getLocal();
+    const message = xml('presence', { to: `${chatRoomFullJid}/${nick}`, from: user }, xml('x', { xmlns: groupXmlns }));
     sendMessageFunction(message);
   };
 
@@ -105,7 +133,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
       return webContents.send('roomCreation', false, chatroomName);
     }
 
-    const message = xml('iq', { to: stanza.attrs.from, from: stanza.attrs.to });
+    const message = xml('iq', { to: stanza.attrs.from, from: stanza.attrs.to, type: 'set' });
     message.append(xml('query', { xmlns: `${groupXmlns}#owner` }, xml('x', { xmlns: 'jabber:x:data', type: 'submit' })));
     sendMessageFunction(message);
     webContents.send('roomCreation', true, chatroomName);
@@ -118,17 +146,19 @@ function ChatRoom(sendMessageFunction, serverUrl) {
    * @param {*} webContents
    * @param {Roster} roster
    */
-  self.handleInvitation = (stanza, webContents) => {
+  self.handleInvitation = (stanza, webContents, roster, loginAddress) => {
     if (!stanza.is('message')) return false;
     
     const extention = stanza.getChild('x');
     if (!extention || typeof extention.attrs === 'undefined' || typeof extention.attrs.xmlns === 'undefined' || extention.attrs.xmlns !== `${groupXmlns}#user` ) return false;
     
-    const invitation = extention.getChild('invitation');
+    const invitation = extention.getChild('invite');
     if (!invitation || typeof invitation === 'undefined' ) return false;
     
-    if (invitation.attrs.from) {
-      
+    if (typeof invitation.attrs.from === 'string') {
+      roster.findFriendInRoster(invitation.attrs.from, () => {
+        self.joinToARoom(stanza.attrs.from, loginAddress.toString());
+      });
     }
   };
 }

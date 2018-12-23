@@ -188,7 +188,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
   };
 
   /**
-   * Hanbdle and respond to XEP-0249 Invitations for group Chat
+   * Hanbdle and respond to XEP-0045 Invitations for group Chat
    * @param {xml} stanza
    * @param {*} webContents
    * @param {Roster} roster

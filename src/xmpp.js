@@ -54,7 +54,7 @@ const presenceReply = (stanza, webContents) => {
     switch (extentionInfo.attrs.xmlns) {
       case presence_handler.roomCreationXmlns():
         if (groupChatInstance) {
-          return groupChatInstance.roomCreationOrErrorHandlingMessage(stanza, webContents);
+          return groupChatInstance.roomCreationOrErrorHandlingMessage(stanza, webContents, loginAddress);
         }
         return false;
       default:

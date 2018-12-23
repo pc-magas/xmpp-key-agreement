@@ -14,7 +14,7 @@ function ChatRoomStatus() {
    */
   this.associateChatroomwithFriends = (chatroom, friends) => {
     if (chatrooms[chatroom]) {
-      chatrooms[chatroom]['friends'] = _.uniq(chatrooms[chatroom].concat(friends));
+      chatrooms[chatroom]['friends'] = _.uniq(chatrooms[chatroom]['friends'].concat(friends));
     } else {
       chatrooms[chatroom] = {
         friends: friends
@@ -106,24 +106,34 @@ function ChatRoom(sendMessageFunction, serverUrl) {
    * @param {String} user The user that joins to the room.
    */
   self.joinToARoom = (chatRoomFullJid, user) => {
-    const room = generateChatroomFromJid(chatRoomFullJid);
     ChatroomWithParticipants.associateChatroomwithFriends(generateChatroomFromJid(chatRoomFullJid), []);
     const nick = jid(user).getLocal();
     const message = xml('presence', { to: `${chatRoomFullJid}/${nick}`, from: user }, xml('x', { xmlns: groupXmlns }));
     sendMessageFunction(message);
   };
 
+  const handleJoin = (stanza, webContents) => {
+    console.log("joined");
+    webContents.send('joined');
+  };
+
   /**
    * @param {xml} stanza The message that Indicates Sucessfull creation or room or not.
    * @param {*} webContents The event emmiter to contact eith the ui.
    */
-  self.roomCreationOrErrorHandlingMessage = (stanza, webContents) => {
+  self.roomCreationOrErrorHandlingMessage = (stanza, webContents, logedinUser) => {
     if (!stanza.is('presence')) return false;
-
     const extention = stanza.getChild('x');
     if (!extention) return false;
     if (typeof stanza.attrs === 'undefined' || typeof extention.attrs === 'undefined' || typeof extention.attrs.xmlns === 'undefined') return false;
     if (extention.attrs.xmlns !== `${groupXmlns}#user`) return false;
+
+    const item = extention.getChild('item');
+    if(!item) return false;
+
+    if(typeof item.attrs !== 'undefined' && typeof item.attrs.jid === 'string' && !jid(item.attrs.jid).bare().equals(logedinUser)) {
+      return handleJoin(stanza, webContents);
+    }
 
     const chatroomName = generateChatroomFromJid(stanza.attrs.from);
 

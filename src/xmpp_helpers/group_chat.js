@@ -131,7 +131,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     const item = extention.getChild('item');
     if(!item) return false;
 
-    if(typeof item.attrs !== 'undefined' && typeof item.attrs.jid === 'string' && !jid(item.attrs.jid).bare().equals(logedinUser)) {
+    if(typeof item.attrs !== 'undefined' && typeof item.attrs.jid === 'string' && !jid(item.attrs.jid).bare().equals(logedinUser.bare())) {
       return handleJoin(stanza, webContents);
     }
 

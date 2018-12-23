@@ -141,7 +141,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
   };
 
   /**
-   * 
+   * LOgic when an incvited friend is asked to join into a room.
    * @param {String} chatroomName 
    * @param {String} participantJoined 
    * @param {*} webContents 

@@ -23,6 +23,33 @@ function ChatRoomStatus() {
   };
 
   /**
+   * Mark if as chatroom is generated from the logedin user
+   */
+  this.setGeneratedFromLogedinUser = (chatroom) => {
+    if (chatrooms[chatroom]) {
+      chatrooms[chatroom].generated = true;
+    } else {
+      chatrooms[chatroom] = {
+        generated: true,
+        friends: []
+      };
+    }
+  };
+
+  this.isGeneratedFromLogedinUser = (chatroom) => {
+
+    if(!chatrooms[chatroom]) {
+      return false;
+    }
+
+    if(typeof chatrooms[chatroom].generated === 'undefined') {
+      return false;
+    }
+
+    return chatrooms[chatroom].generated;
+  }
+
+  /**
    * @param {String} chatroom
    */
   this.deleteChatRoom = (chatroom) => {
@@ -70,8 +97,8 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     return jid(chatroomjid).getLocal();
   };
 
-  self.invitationXMLNS= () => {
-   return "http://jabber.org/protocol/muc#user"
+  self.invitationXMLNS = () => {
+   return "http://jabber.org/protocol/muc#user";
   } 
 
   /**
@@ -96,6 +123,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
   self.createRoomSendMessage = (chatRoomOwner, friends) => {
     const chatroomName = 'keygen' + Date.now();
     ChatroomWithParticipants.associateChatroomwithFriends(chatroomName, friends);
+    ChatroomWithParticipants.setGeneratedFromLogedinUser(chatroomName);
     const message = xml('presence', { from: chatRoomOwner.toString(), to: `${chatroomName}@${chatroomService}/${chatRoomOwner.getLocal()}` }, xml('x', { xmlns: groupXmlns }));
     sendMessageFunction(message);
   };
@@ -112,14 +140,22 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     sendMessageFunction(message);
   };
 
-  const handleJoin = (stanza, webContents) => {
+  /**
+   * 
+   * @param {String} chatroomName 
+   * @param {String} participantJoined 
+   * @param {*} webContents 
+   */
+  const handleJoin = (chatroomName, participantJoined, webContents) => {
+    ChatroomWithParticipants.associateChatroomwithFriends(chatroomName, [participantJoined]);
     console.log("joined");
-    webContents.send('joined');
+    webContents.send('joined', chatroomName, participantJoined);
   };
 
   /**
    * @param {xml} stanza The message that Indicates Sucessfull creation or room or not.
    * @param {*} webContents The event emmiter to contact eith the ui.
+   * @param {jid} logedinUser The user that has been logged in
    */
   self.roomCreationOrErrorHandlingMessage = (stanza, webContents, logedinUser) => {
     if (!stanza.is('presence')) return false;
@@ -130,12 +166,13 @@ function ChatRoom(sendMessageFunction, serverUrl) {
 
     const item = extention.getChild('item');
     if(!item) return false;
+    const chatroomName = generateChatroomFromJid(stanza.attrs.from);
 
     if(typeof item.attrs !== 'undefined' && typeof item.attrs.jid === 'string' && !jid(item.attrs.jid).bare().equals(logedinUser.bare())) {
-      return handleJoin(stanza, webContents);
+      return handleJoin(chatroomName, jid(item.attrs.jid).bare().toString(), webContents);
     }
 
-    const chatroomName = generateChatroomFromJid(stanza.attrs.from);
+    if(!ChatroomWithParticipants.isGeneratedFromLogedinUser(chatroomName)) return;
 
     // Message processing code goes Bellow here.
     if (typeof stanza.attrs.type !== 'undefined' && stanza.attrs.type === 'error') {

@@ -1,11 +1,38 @@
 const { xml, jid } = require('@xmpp/client');
 const _ = require('underscore');
 
+const INVITATION_PENDING = 'INVITATION_PENDING';
+const INVITED = 'INVITED';
+const JOINED = 'JOINED'
+
+/**
+ * Used as function for keeping the status on each chat room
+ */
 function ChatRoomStatus() {
   /**
    * @var {Object}
    */
   const chatrooms={};
+
+  /**
+   * Create a friend from a given string
+   * @param {String} friend 
+   */
+  const createAnIninvitedFriendStastus = (friend) => {
+    return { 'jid':friend, status: INVITATION_PENDING };
+  }
+
+  /**
+   * Adds Unique values to a chatroom assuming that the chatroom has already been created.
+   * @param {String} chatroom 
+   * @param {String} friend 
+   */
+  const addUniqueToChatroom = (chatroom, friend) => {
+    const index = _.findIndex(chatrooms['chatroom'], (friendToCheck) => friendToCheck.jid === friend );
+    if(index < 0) {
+      chatrooms[chatroom]['friends'].concat(createAnIninvitedFriendStastus(friend));
+    }
+  };
 
   /**
    * Associate chatroom with jids
@@ -14,10 +41,10 @@ function ChatRoomStatus() {
    */
   this.associateChatroomwithFriends = (chatroom, friends) => {
     if (chatrooms[chatroom]) {
-      chatrooms[chatroom]['friends'] = _.uniq(chatrooms[chatroom]['friends'].concat(friends));
+      _.forEach(friends, (friend) => addUniqueToChatroom(chatroom,friend));
     } else {
       chatrooms[chatroom] = {
-        friends: friends
+        friends: _.map(friends, friend => createAnIninvitedFriendStastus(friend) )
       };
     }
   };
@@ -36,6 +63,11 @@ function ChatRoomStatus() {
     }
   };
 
+
+  /**
+   * Keep status whether the currently logedin user created a chatroom
+   * @param {String} chatroom
+   */
   this.isGeneratedFromLogedinUser = (chatroom) => {
 
     if(!chatrooms[chatroom]) {
@@ -109,7 +141,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     const invitation = xml('message', { to: `${chatroom}@${chatroomService}` });
     const extention = xml('x', { xmlns: `${groupXmlns}#user` });
     _.forEach(friends, (friend) => {
-      extention.append(xml('invite', { to: friend }));
+      extention.append(xml('invite', { to: friend.jid }));
     });
     invitation.append(extention);
     sendMessageFunction(invitation);

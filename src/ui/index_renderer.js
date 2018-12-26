@@ -3,6 +3,7 @@ if (typeof module === 'object') { window.module = module; module = undefined; }
 window.$ = window.jQuery = require('jquery');
 require('popper.js');
 require('bootstrap');
+require('./classSwitch');
 const pager = require('./no_url_pager');
 
 if (window.module) module = window.module;
@@ -79,6 +80,12 @@ const addFoKeyAgreement = (elem) => {
     $('#key_agreement_participants').append(html);
     areParticipantsOnlineForKeyAgreement();
   }
+};
+
+//Chatroom
+
+const onRoomCreation = (event, created, chatroomName) => {
+
 };
 
 // misc functions
@@ -210,13 +217,14 @@ $(document).ready(() => {
     }
 
     ipcRenderer.on('roster', rosterLoader);
-    ipcRenderer.on('friendRequest', friendRequestLoader);
+    ipcRenderer.on('friendRequest', friendRequestLoader);\
 
     // Trigger Key Agreement
     $('#key_agree').off('click').on('click', (e) => {
       e.preventDefault();
       const jids = _.map($('#key_agreement_participants').children(), (element, key) => $(element).attr('data-jid'));
       ipcRenderer.send('key_agreement', jids);
+      ipcRenderer.on('roomCreation')
     });
 
     callback(null);

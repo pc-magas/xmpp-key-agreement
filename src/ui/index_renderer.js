@@ -3,7 +3,7 @@ if (typeof module === 'object') { window.module = module; module = undefined; }
 window.$ = window.jQuery = require('jquery');
 require('popper.js');
 require('bootstrap');
-require('./classSwitch');
+// require('./classSwitch');
 const pager = require('./no_url_pager');
 
 if (window.module) module = window.module;
@@ -217,7 +217,7 @@ $(document).ready(() => {
     }
 
     ipcRenderer.on('roster', rosterLoader);
-    ipcRenderer.on('friendRequest', friendRequestLoader);\
+    ipcRenderer.on('friendRequest', friendRequestLoader);
 
     // Trigger Key Agreement
     $('#key_agree').off('click').on('click', (e) => {

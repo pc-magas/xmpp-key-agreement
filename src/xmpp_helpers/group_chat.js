@@ -53,7 +53,7 @@ function ChatRoomStatus() {
    */
   this.associateChatroomwithFriends = (chatroom, friends) => {
     if (chatrooms[chatroom]) {
-      _.forEach(friends, (friend) => addUniqueToChatroom(chatroom,friend));
+      _.forEach(friends, (friend) => addUniqueToChatroom(chatroom, friend));
     } else {
       chatrooms[chatroom] = {
         friends: _.map(friends, friend => createAnIninvitedFriendStastus(friend) )

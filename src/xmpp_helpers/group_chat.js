@@ -3,7 +3,7 @@ const _ = require('underscore');
 
 const INVITATION_PENDING = 'INVITATION_PENDING';
 const INVITED = 'INVITED';
-const JOINED = 'JOINED'
+const JOINED = 'JOINED';
 
 /**
  * Used as function for keeping the status on each chat room
@@ -35,6 +35,18 @@ function ChatRoomStatus() {
   };
 
   /**
+   * @param {String} chatroom
+   * @param {String} participant
+   * @param {String} status
+   */
+  this.setParticipantStatus = (chatroom, participant, status) => {
+    const index = _.findIndex(chatrooms[chatroom].friends, friendToCheck =>  friendToCheck.jid === participant );
+    if(index >= 0){
+      chatrooms[chatroom]['friends'][index].status = status;
+    }
+  };
+
+  /**
    * Associate chatroom with jids
    * @param {String} chatroom
    * @param {Array} friends
@@ -62,7 +74,6 @@ function ChatRoomStatus() {
       };
     }
   };
-
 
   /**
    * Keep status whether the currently logedin user created a chatroom
@@ -178,10 +189,13 @@ function ChatRoom(sendMessageFunction, serverUrl) {
    * @param {String} participantJoined 
    * @param {*} webContents 
    */
-  const handleJoin = (chatroomName, participantJoined, webContents) => {
-    ChatroomWithParticipants.associateChatroomwithFriends(chatroomName, [participantJoined]);
-    console.log("joined");
-    webContents.send('joined', chatroomName, participantJoined);
+  const handleJoin = (chatroomName, participantJoined, webContents, isCreatedFromlogedinUser) => {
+    if (!isCreatedFromlogedinUser) {
+      ChatroomWithParticipants.associateChatroomwithFriends(chatroomName, [participantJoined]);
+      webContents.send('joined', chatroomName, participantJoined);
+    }
+    ChatroomWithParticipants.setParticipantStatus(chatroomName, participantJoined, JOINED);
+    console.log(ChatroomWithParticipants.getChatroomFriends(chatroomName));
   };
 
   /**
@@ -200,11 +214,13 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     if(!item) return false;
     const chatroomName = generateChatroomFromJid(stanza.attrs.from);
 
-    if(typeof item.attrs !== 'undefined' && typeof item.attrs.jid === 'string' && !jid(item.attrs.jid).bare().equals(logedinUser.bare())) {
-      return handleJoin(chatroomName, jid(item.attrs.jid).bare().toString(), webContents);
+    const isCreatedFromlogedinUser = ChatroomWithParticipants.isGeneratedFromLogedinUser(chatroomName);
+
+    if (typeof item.attrs !== 'undefined' && typeof item.attrs.jid === 'string' && !jid(item.attrs.jid).bare().equals(logedinUser.bare())) {
+      return handleJoin(chatroomName, jid(item.attrs.jid).bare().toString(), webContents, isCreatedFromlogedinUser);
     }
 
-    if(!ChatroomWithParticipants.isGeneratedFromLogedinUser(chatroomName)) return;
+    if (!isCreatedFromlogedinUser) return;
 
     // Message processing code goes Bellow here.
     if (typeof stanza.attrs.type !== 'undefined' && stanza.attrs.type === 'error') {

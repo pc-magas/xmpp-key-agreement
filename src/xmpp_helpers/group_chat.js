@@ -195,7 +195,6 @@ function ChatRoom(sendMessageFunction, serverUrl) {
       webContents.send('joined', chatroomName, participantJoined);
     }
     ChatroomWithParticipants.setParticipantStatus(chatroomName, participantJoined, JOINED);
-    console.log(ChatroomWithParticipants.getChatroomFriends(chatroomName));
   };
 
   /**

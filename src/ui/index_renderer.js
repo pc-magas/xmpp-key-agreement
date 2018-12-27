@@ -224,7 +224,7 @@ $(document).ready(() => {
       e.preventDefault();
       const jids = _.map($('#key_agreement_participants').children(), (element, key) => $(element).attr('data-jid'));
       ipcRenderer.send('key_agreement', jids);
-      ipcRenderer.on('roomCreation')
+      // ipcRenderer.on('roomCreation')
     });
 
     callback(null);

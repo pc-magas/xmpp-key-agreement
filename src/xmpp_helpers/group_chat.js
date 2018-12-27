@@ -35,14 +35,24 @@ function ChatRoomStatus() {
   };
 
   /**
+   * Sets the status of a participant and when all participants has the smae status calls a callback
+   * 
    * @param {String} chatroom
    * @param {String} participant
    * @param {String} status
+   * @param {Function} allParticipantHaveSameStatus A callback method when all participants 
    */
-  this.setParticipantStatus = (chatroom, participant, status) => {
+  this.setParticipantStatus = (chatroom, participant, status, allParticipantHaveSameStatusCallback) => {
     const index = _.findIndex(chatrooms[chatroom].friends, friendToCheck =>  friendToCheck.jid === participant );
-    if(index >= 0){
+    if (index >= 0) {
       chatrooms[chatroom]['friends'][index].status = status;
+      const allParticipansHaveSameStatus = _.reduce([chatroom]['friends'], (memo, friend) => {
+        return memo && friend.status === status;
+      }, true);
+
+      if (allParticipansHaveSameStatus && _.isFunction(allParticipantHaveSameStatusCallback)) {
+        allParticipantHaveSameStatusCallback();
+      }
     }
   };
 
@@ -62,7 +72,8 @@ function ChatRoomStatus() {
   };
 
   /**
-   * Mark if as chatroom is generated from the logedin user
+   * Mark if as chatroom is generated from the logedin user.
+   * @param {String} chatroom
    */
   this.setGeneratedFromLogedinUser = (chatroom) => {
     if (chatrooms[chatroom]) {
@@ -189,12 +200,20 @@ function ChatRoom(sendMessageFunction, serverUrl) {
    * @param {String} participantJoined 
    * @param {*} webContents 
    */
-  const handleJoin = (chatroomName, participantJoined, webContents, isCreatedFromlogedinUser) => {
+  const handleJoin = (chatroomName, roomFullJid, participantJoined, webContents, isCreatedFromlogedinUser) => {
     if (!isCreatedFromlogedinUser) {
       ChatroomWithParticipants.associateChatroomwithFriends(chatroomName, [participantJoined]);
       webContents.send('joined', chatroomName, participantJoined);
     }
-    ChatroomWithParticipants.setParticipantStatus(chatroomName, participantJoined, JOINED);
+    ChatroomWithParticipants.setParticipantStatus(chatroomName, participantJoined, JOINED, () => {
+      //@todo generate a proper message
+      const message = xml('message', {to:roomFullJid});
+      const plugin=xml('x',{xmlns: 'http://pcmagas.tk/himitsu/bd'});
+      plugin.append(xml('p', {}, 2));
+      plugin.append(xml('q', {}, 11));
+      message.append(plugin);
+      sendMessageFunction(message);
+    });
   };
 
   /**
@@ -216,7 +235,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     const isCreatedFromlogedinUser = ChatroomWithParticipants.isGeneratedFromLogedinUser(chatroomName);
 
     if (typeof item.attrs !== 'undefined' && typeof item.attrs.jid === 'string' && !jid(item.attrs.jid).bare().equals(logedinUser.bare())) {
-      return handleJoin(chatroomName, jid(item.attrs.jid).bare().toString(), webContents, isCreatedFromlogedinUser);
+      return handleJoin(chatroomName, stanza.attrs.from, jid(item.attrs.jid).bare().toString(), webContents, isCreatedFromlogedinUser);
     }
 
     if (!isCreatedFromlogedinUser) return;

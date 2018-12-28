@@ -1,130 +1,6 @@
 const { xml, jid } = require('@xmpp/client');
 const _ = require('underscore');
-
-const INVITATION_PENDING = 'INVITATION_PENDING';
-const INVITED = 'INVITED';
-const JOINED = 'JOINED';
-
-/**
- * Used as function for keeping the status on each chat room
- */
-function ChatRoomStatus() {
-  /**
-   * @var {Object}
-   */
-  const chatrooms={};
-
-  /**
-   * Create a friend from a given string
-   * @param {String} friend 
-   */
-  const createAnIninvitedFriendStastus = (friend) => {
-    return { 'jid':friend, status: INVITATION_PENDING };
-  }
-
-  /**
-   * Adds Unique values to a chatroom assuming that the chatroom has already been created.
-   * @param {String} chatroom 
-   * @param {String} friend 
-   */
-  const addUniqueToChatroom = (chatroom, friend) => {
-    const index = _.findIndex(chatrooms['chatroom'], (friendToCheck) => friendToCheck.jid === friend );
-    if(index < 0) {
-      chatrooms[chatroom]['friends'].concat(createAnIninvitedFriendStastus(friend));
-    }
-  };
-
-  /**
-   * Sets the status of a participant and when all participants has the smae status calls a callback
-   * 
-   * @param {String} chatroom
-   * @param {String} participant
-   * @param {String} status
-   * @param {Function} allParticipantHaveSameStatus A callback method when all participants 
-   */
-  this.setParticipantStatus = (chatroom, participant, status, allParticipantHaveSameStatusCallback) => {
-    const index = _.findIndex(chatrooms[chatroom].friends, friendToCheck =>  friendToCheck.jid === participant );
-    if (index >= 0) {
-      chatrooms[chatroom]['friends'][index].status = status;
-      const allParticipansHaveSameStatus = _.reduce([chatroom]['friends'], (memo, friend) => {
-        return memo && friend.status === status;
-      }, true);
-
-      if (allParticipansHaveSameStatus && _.isFunction(allParticipantHaveSameStatusCallback)) {
-        allParticipantHaveSameStatusCallback();
-      }
-    }
-  };
-
-  /**
-   * Associate chatroom with jids
-   * @param {String} chatroom
-   * @param {Array} friends
-   */
-  this.associateChatroomwithFriends = (chatroom, friends) => {
-    if (chatrooms[chatroom]) {
-      _.forEach(friends, (friend) => addUniqueToChatroom(chatroom, friend));
-    } else {
-      chatrooms[chatroom] = {
-        friends: _.map(friends, friend => createAnIninvitedFriendStastus(friend) )
-      };
-    }
-  };
-
-  /**
-   * Mark if as chatroom is generated from the logedin user.
-   * @param {String} chatroom
-   */
-  this.setGeneratedFromLogedinUser = (chatroom) => {
-    if (chatrooms[chatroom]) {
-      chatrooms[chatroom].generated = true;
-    } else {
-      chatrooms[chatroom] = {
-        generated: true,
-        friends: []
-      };
-    }
-  };
-
-  /**
-   * Keep status whether the currently logedin user created a chatroom
-   * @param {String} chatroom
-   */
-  this.isGeneratedFromLogedinUser = (chatroom) => {
-
-    if(!chatrooms[chatroom]) {
-      return false;
-    }
-
-    if(typeof chatrooms[chatroom].generated === 'undefined') {
-      return false;
-    }
-
-    return chatrooms[chatroom].generated;
-  }
-
-  /**
-   * @param {String} chatroom
-   */
-  this.deleteChatRoom = (chatroom) => {
-    if(chatrooms[chatroom]) delete chatrooms[chatroom];
-  };
-
-  this.setChatroomMeta = (chatroom, key, value) => {
-    chatrooms[chatroom]['meta'][key] = value;
-  };
-
-  this.getMetaValue = (chatroom, key) => {
-    return chatrooms[chatroom]['meta'][key];
-  };
-
-  /**
-   * @param {String} chatroom
-   */
-  this.getChatroomFriends = (chatroom) => {
-    return chatrooms[chatroom]['friends'];
-  };
-};
+const { ChatRoomStatus, ParticipantStatus } = require('./chatroom_info');
 
 /**
  * Class that handles the chatroom messages.
@@ -151,9 +27,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     return jid(chatroomjid).getLocal();
   };
 
-  self.invitationXMLNS = () => {
-   return "http://jabber.org/protocol/muc#user";
-  } 
+  self.invitationXMLNS = () => 'http://jabber.org/protocol/muc#user';
 
   /**
    * @param {String} chatroom 
@@ -205,10 +79,11 @@ function ChatRoom(sendMessageFunction, serverUrl) {
       ChatroomWithParticipants.associateChatroomwithFriends(chatroomName, [participantJoined]);
       webContents.send('joined', chatroomName, participantJoined);
     }
-    ChatroomWithParticipants.setParticipantStatus(chatroomName, participantJoined, JOINED, () => {
+
+    ChatroomWithParticipants.setParticipantStatus(chatroomName, participantJoined, ParticipantStatus.JOINED, () => {
       //@todo generate a proper message
       const message = xml('message', {to:roomFullJid});
-      const plugin=xml('x',{xmlns: 'http://pcmagas.tk/himitsu/bd'});
+      const plugin = xml('x', {xmlns: 'http://pcmagas.tk/himitsu/bd'});
       plugin.append(xml('p', {}, 2));
       plugin.append(xml('q', {}, 11));
       message.append(plugin);

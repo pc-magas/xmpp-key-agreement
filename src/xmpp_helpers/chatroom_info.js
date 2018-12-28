@@ -1,0 +1,126 @@
+const { xml, jid } = require('@xmpp/client');
+const _ = require('underscore');
+
+const INVITATION_PENDING = 'INVITATION_PENDING';
+const JOINED = 'JOINED';
+
+/**
+ * Used as function for keeping the status on each chat room
+ */
+function ChatRoomStatus() {
+  /**
+   * @var {Object}
+   */
+  const chatrooms = {};
+
+  /**
+   * Create a friend from a given string
+   * @param {String} friend
+   */
+  const createAnIninvitedFriendStastus = friend => ({ jid: friend, status: INVITATION_PENDING });
+
+  /**
+   * Adds Unique values to a chatroom assuming that the chatroom has already been created.
+   * @param {String} chatroom
+   * @param {String} friend
+   */
+  const addUniqueToChatroom = (chatroom, friend) => {
+    const index = _.findIndex(chatrooms.chatroom, friendToCheck => friendToCheck.jid === friend);
+    if (index < 0) {
+      chatrooms[chatroom].friends.concat(createAnIninvitedFriendStastus(friend));
+    }
+  };
+
+  /**
+   * Sets the status of a participant and when all participants has the smae status calls a callback
+   *
+   * @param {String} chatroom
+   * @param {String} participant
+   * @param {String} status
+   * @param {Function} allParticipantHaveSameStatus A callback method when all participants
+   */
+  this.setParticipantStatus = (chatroom, participant, status, allParticipantHaveSameStatusCallback) => {
+    const index = _.findIndex(chatrooms[chatroom].friends, friendToCheck => friendToCheck.jid === participant);
+    if (index >= 0) {
+      chatrooms[chatroom].friends[index].status = status;
+      const allParticipansHaveSameStatus = _.reduce([chatroom].friends, (memo, friend) => memo && friend.status === status, true);
+
+      if (allParticipansHaveSameStatus && _.isFunction(allParticipantHaveSameStatusCallback)) {
+        allParticipantHaveSameStatusCallback();
+      }
+    }
+  };
+
+  /**
+   * Associate chatroom with jids
+   * @param {String} chatroom
+   * @param {Array} friends
+   */
+  this.associateChatroomwithFriends = (chatroom, friends) => {
+    if (chatrooms[chatroom]) {
+      _.forEach(friends, friend => addUniqueToChatroom(chatroom, friend));
+    } else {
+      chatrooms[chatroom] = {
+        friends: _.map(friends, friend => createAnIninvitedFriendStastus(friend)),
+      };
+    }
+  };
+
+  /**
+   * Mark if as chatroom is generated from the logedin user.
+   * @param {String} chatroom
+   */
+  this.setGeneratedFromLogedinUser = (chatroom) => {
+    if (chatrooms[chatroom]) {
+      chatrooms[chatroom].generated = true;
+    } else {
+      chatrooms[chatroom] = {
+        generated: true,
+        friends: [],
+      };
+    }
+  };
+
+  /**
+   * Keep status whether the currently logedin user created a chatroom
+   * @param {String} chatroom
+   */
+  this.isGeneratedFromLogedinUser = (chatroom) => {
+    if (!chatrooms[chatroom]) {
+      return false;
+    }
+
+    if (typeof chatrooms[chatroom].generated === 'undefined') {
+      return false;
+    }
+
+    return chatrooms[chatroom].generated;
+  };
+
+  /**
+   * @param {String} chatroom
+   */
+  this.deleteChatRoom = (chatroom) => {
+    if (chatrooms[chatroom]) delete chatrooms[chatroom];
+  };
+
+  /**
+   * @param {String} chatroom The chatroom name
+   * @param {String} key The chatroom Key
+   * @param {String} value The value fot chatroom meta
+   */
+  this.setChatroomMeta = (chatroom, key, value) => {
+    chatrooms[chatroom].meta[key] = value;
+  };
+
+  this.getMetaValue = (chatroom, key) => chatrooms[chatroom].meta[key];
+
+  /**
+   * @param {String} chatroom
+   */
+  this.getChatroomFriends = chatroom => chatrooms[chatroom].friends;
+}
+
+
+module.exports.ParticipantStatus = { INVITATION_PENDING, JOINED };
+module.exports.ChatRoomStatus = ChatRoomStatus;

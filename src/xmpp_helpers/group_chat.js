@@ -52,6 +52,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     const chatroomName = 'keygen' + Date.now();
     ChatroomWithParticipants.associateChatroomwithFriends(chatroomName, friends);
     ChatroomWithParticipants.setGeneratedFromLogedinUser(chatroomName);
+    ChatroomWithParticipants.setCreator(chatroomName, chatRoomOwner.toString(), chatRoomOwner.getLocal());
     const message = xml('presence', { from: chatRoomOwner.toString(), to: `${chatroomName}@${chatroomService}/${chatRoomOwner.getLocal()}` }, xml('x', { xmlns: groupXmlns }));
     sendMessageFunction(message);
   };

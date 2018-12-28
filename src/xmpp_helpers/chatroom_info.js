@@ -1,8 +1,8 @@
 const { xml, jid } = require('@xmpp/client');
 const _ = require('underscore');
 
-const INVITATION_PENDING = 'INVITATION_PENDING';
-const JOINED = 'JOINED';
+const ParticipantStatus = { INVITATION_PENDING:'INVITATION_PENDING', JOINED: 'JOINED' };
+
 
 /**
  * Used as function for keeping the status on each chat room
@@ -17,7 +17,7 @@ function ChatRoomStatus() {
    * Create a friend from a given string
    * @param {String} friend
    */
-  const createAnIninvitedFriendStastus = friend => ({ jid: friend, status: INVITATION_PENDING });
+  const createAnIninvitedFriendStastus = friend => ({ jid: friend, creator:false, status: ParticipantStatus.INVITATION_PENDING });
 
   /**
    * Adds Unique values to a chatroom assuming that the chatroom has already been created.
@@ -29,6 +29,20 @@ function ChatRoomStatus() {
     if (index < 0) {
       chatrooms[chatroom].friends.concat(createAnIninvitedFriendStastus(friend));
     }
+  };
+
+  /**
+   * Set chatroom's Creator
+   * @param {String} chatroom 
+   * @param {String} creator 
+   */
+  this.setCreator = (chatroom, creator, nick) => {
+    chatrooms[chatroom].friends = [{
+      jid: creator,
+      creator: true,
+      nickName: nick,
+      status: ParticipantStatus.JOINED
+    }];
   };
 
   /**
@@ -121,6 +135,5 @@ function ChatRoomStatus() {
   this.getChatroomFriends = chatroom => chatrooms[chatroom].friends;
 }
 
-
-module.exports.ParticipantStatus = { INVITATION_PENDING, JOINED };
+module.exports.ParticipantStatus = ParticipantStatus;
 module.exports.ChatRoomStatus = ChatRoomStatus;

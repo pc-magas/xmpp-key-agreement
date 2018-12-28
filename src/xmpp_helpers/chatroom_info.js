@@ -17,17 +17,19 @@ function ChatRoomStatus() {
    * Create a friend from a given string
    * @param {String} friend
    */
-  const createAnIninvitedFriendStastus = friend => ({ jid: friend, creator:false, status: ParticipantStatus.INVITATION_PENDING });
+  const createAnIninvitedFriendStastus = friend => ({ jid: friend, creator:false, nick: jid(friend).getLocal(), status: ParticipantStatus.INVITATION_PENDING });
 
   /**
    * Adds Unique values to a chatroom assuming that the chatroom has already been created.
    * @param {String} chatroom
    * @param {String} friend
    */
-  const addUniqueToChatroom = (chatroom, friend) => {
+  const addUniqueToChatroom = (chatroom, friend, owner) => {
     const index = _.findIndex(chatrooms.chatroom, friendToCheck => friendToCheck.jid === friend);
     if (index < 0) {
-      chatrooms[chatroom].friends.concat(createAnIninvitedFriendStastus(friend));
+      const unInvitedFriend = createAnIninvitedFriendStastus(friend);
+      if (owner) unInvitedFriend.status = ParticipantStatus.JOINED;
+      chatrooms[chatroom].friends.concat(unInvitedFriend);
     }
   };
 
@@ -36,13 +38,8 @@ function ChatRoomStatus() {
    * @param {String} chatroom 
    * @param {String} creator 
    */
-  this.setCreator = (chatroom, creator, nick) => {
-    chatrooms[chatroom].friends = [{
-      jid: creator,
-      creator: true,
-      nickName: nick,
-      status: ParticipantStatus.JOINED
-    }];
+  this.setCreator = (chatroom, creator) => {
+    addUniqueToChatroom(chatroom, creator);
   };
 
   /**

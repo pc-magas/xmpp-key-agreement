@@ -104,7 +104,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     if (extention.attrs.xmlns !== `${groupXmlns}#user`) return false;
 
     const item = extention.getChild('item');
-    if(!item) return false;
+    if (!item) return false;
     const chatroomName = generateChatroomFromJid(stanza.attrs.from);
 
     const isCreatedFromlogedinUser = ChatroomWithParticipants.isGeneratedFromLogedinUser(chatroomName);

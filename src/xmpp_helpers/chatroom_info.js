@@ -60,17 +60,32 @@ function ChatRoomStatus() {
     status: ParticipantStatus.INVITATION_PENDING,
   });
 
+  const appendFriend = (chatroom, unInvitedFriend) => {
+    if (_.isObject(chatrooms[chatroom]) && _.has(chatrooms[chatroom], 'friends')) {
+      chatrooms[chatroom].friends.push(unInvitedFriend);
+    } else if (_.isObject(chatrooms[chatroom]) && !_.has(chatrooms[chatroom], 'friends')) {
+      chatrooms[chatroom].friends = [unInvitedFriend];
+    } else {
+      chatrooms[chatroom] = {
+        friends: [unInvitedFriend],
+      };
+    }
+  };
+
   /**
    * Adds Unique values to a chatroom assuming that the chatroom has already been created.
    * @param {String} chatroom
    * @param {String} friend
    */
   const addUniqueToChatroom = (chatroom, friend, owner) => {
-    const index = _.findIndex(chatrooms.chatroom, friendToCheck => friendToCheck.jid === friend);
+    const index = _.findIndex(chatrooms[chatroom], friendToCheck => friendToCheck.jid === friend);
+    console.log(index, chatroom, friend);
     if (index < 0) {
       const unInvitedFriend = createAnIninvitedFriendStastus(friend);
-      if (owner) unInvitedFriend.status = ParticipantStatus.JOINED;
-      chatrooms[chatroom].friends.concat(unInvitedFriend);
+      if (owner) {
+        unInvitedFriend.status = ParticipantStatus.JOINED;
+      }
+      appendFriend(chatroom, unInvitedFriend);
     }
   };
 
@@ -109,13 +124,7 @@ function ChatRoomStatus() {
    * @param {Array} friends
    */
   this.associateChatroomwithFriends = (chatroom, friends) => {
-    if (chatrooms[chatroom]) {
-      _.forEach(friends, friend => addUniqueToChatroom(chatroom, friend));
-    } else {
-      chatrooms[chatroom] = {
-        friends: _.map(friends, friend => createAnIninvitedFriendStastus(friend)),
-      };
-    }
+    _.forEach(friends, friend => addUniqueToChatroom(chatroom, friend));
   };
 
   /**

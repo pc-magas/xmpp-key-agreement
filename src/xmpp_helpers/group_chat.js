@@ -37,6 +37,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     const invitation = xml('message', { to: `${chatroom}@${chatroomService}` });
     const extention = xml('x', { xmlns: `${groupXmlns}#user` });
     _.forEach(friends, (friend) => {
+      console.log(friend);
       extention.append(xml('invite', { to: friend.jid }));
     });
     invitation.append(extention);
@@ -81,27 +82,26 @@ function ChatRoom(sendMessageFunction, serverUrl) {
       webContents.send('joined', chatroomName, participantJoined);
     }
 
-    // .... Dev Zone ....
-    ChatroomWithParticipants.setParticipantStatus(chatroomName, participantJoined, ParticipantStatus.JOINED, () => {
-      //@todo generate a proper message
-      const message = xml('message', {to:roomFullJid});
-      const plugin = xml('x', {xmlns: 'http://pcmagas.tk/himitsu/bd'});
-      plugin.append(xml('p', {}, 2));
-      plugin.append(xml('q', {}, 11));
-      message.append(plugin);
-      sendMessageFunction(message);
-    });
+    // // .... Dev Zone ....
+    // ChatroomWithParticipants.setParticipantStatus(chatroomName, participantJoined, ParticipantStatus.JOINED, () => {
+    //   //@todo generate a proper message
+    //   const message = xml('message', { to: roomFullJid });
+    //   const plugin = xml('x', {xmlns: 'http://pcmagas.tk/himitsu/bd'});
+    //   plugin.append(xml('p', {}, 2));
+    //   plugin.append(xml('q', {}, 11));
+    //   message.append(plugin);
+    //   sendMessageFunction(message);
+    // });
 
-    ChatroomWithParticipants.iterateSorted(chatroomName, (element, previous, next, key, list) => {
-      console.log("################### DEBUG #####################");
-      console.log("Element", element);
-      console.log("Next", next);
-      console.log("Previous", previous);
-      console.log("Key", key);
-      console.log("List", list);
-      console.log("################### /DEBUG #####################");
-    });
-    
+    // ChatroomWithParticipants.iterateSorted(chatroomName, (element, previous, next, key, list) => {
+    //   console.log("################### DEBUG #####################");
+    //   console.log("Element", element);
+    //   console.log("Next", next);
+    //   console.log("Previous", previous);
+    //   console.log("Key", key);
+    //   console.log("List", list);
+    //   console.log("################### /DEBUG #####################");
+    // });
   };
 
   /**

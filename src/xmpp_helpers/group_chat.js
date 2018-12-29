@@ -70,7 +70,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
   };
 
   /**
-   * LOgic when an incvited friend is asked to join into a room.
+   * Logic when an incvited friend is asked to join into a room.
    * @param {String} chatroomName 
    * @param {String} participantJoined 
    * @param {*} webContents 
@@ -92,7 +92,13 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     });
 
     ChatroomWithParticipants.iterateSorted(chatroomName, (element, previous, next, key, list) => {
-      console.log(element, previous, next, key, list);
+      console.log("################### DEBUG #####################");
+      console.log("Element", element);
+      console.log("Next", next);
+      console.log("Previous", previous);
+      console.log("Key", key);
+      console.log("List", list);
+      console.log("################### /DEBUG #####################");
     });
     
   };

@@ -30,7 +30,8 @@ const nextKey = (key, size) => {
  * @param {Function} callback
  */
 const iterateListSorted = (list, sortKey, callback) => {
-  _.each(_.sortBy(list, sortKey), (element, key, theList) => {
+  const listSorted = _.sortBy(list, sortKey);
+  _.each(listSorted, (element, key, theList) => {
     if (_.isFunction(callback)) {
       const listSize = _.size(theList);
       const previousKeyValue = previousKey(key, listSize);
@@ -175,7 +176,7 @@ function ChatRoomStatus() {
    * @param {Function} callback Function called on each iteration
    */
   this.iterateSorted = (chatroom, callback) => {
-    iterateListSorted(chatrooms[chatroom], 'jid', callback);
+    iterateListSorted(chatrooms[chatroom].friends, 'jid', callback);
   };
 }
 

@@ -37,8 +37,9 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     const invitation = xml('message', { to: `${chatroom}@${chatroomService}` });
     const extention = xml('x', { xmlns: `${groupXmlns}#user` });
     _.forEach(friends, (friend) => {
-      console.log(friend);
-      extention.append(xml('invite', { to: friend.jid }));
+      if (friend.creator === false) {
+        extention.append(xml('invite', { to: friend.jid }));
+      }
     });
     invitation.append(extention);
     sendMessageFunction(invitation);

@@ -54,7 +54,7 @@ function ChatRoomStatus() {
    * Create a friend from a given string
    * @param {String} friend
    */
-  const createAnIninvitedFriendStastus = (friend, owner) => {
+  const createAnIninvitedFriendStastus = (friend, owner, status) => {
     const friendJid = jid(friend);
     const object = { jid: friendJid.bare().toString(),
       creator: false,
@@ -62,11 +62,25 @@ function ChatRoomStatus() {
       status: ParticipantStatus.INVITATION_PENDING,
     };
 
-    if (owner) object.creator = true;
+    if (owner) { // If the user is a chatroom owner
+      object.creator = true;
+      if (!status) {
+        object.status = ParticipantStatus.JOINED;
+        return object; // Seems like a wase but is not, I escape the duplicate check on status
+      } 
+    }
 
+    if (status) {
+      object.status = status;
+    }
     return object;
   };
 
+  /**
+   * Add an uninvited user to the a specific chatroom
+   * @param {String} chatroom 
+   * @param {Object} unInvitedFriend 
+   */
   const appendFriend = (chatroom, unInvitedFriend) => {
     if (_.isObject(chatrooms[chatroom]) && _.has(chatrooms[chatroom], 'friends')) {
       chatrooms[chatroom].friends.push(unInvitedFriend);
@@ -84,11 +98,10 @@ function ChatRoomStatus() {
    * @param {String} chatroom
    * @param {String} friend
    */
-  const addUniqueToChatroom = (chatroom, friend, owner) => {
+  const addUniqueToChatroom = (chatroom, friend, owner, status) => {
     const index = _.findIndex(chatrooms[chatroom], friendToCheck => friendToCheck.jid === friend);
-    console.log(index, chatroom, friend);
     if (index < 0) {
-      const unInvitedFriend = createAnIninvitedFriendStastus(friend, owner);
+      const unInvitedFriend = createAnIninvitedFriendStastus(friend, owner, status);
       if (owner) {
         unInvitedFriend.status = ParticipantStatus.JOINED;
       }
@@ -130,8 +143,9 @@ function ChatRoomStatus() {
    * @param {String} chatroom
    * @param {Array} friends
    */
-  this.associateChatroomwithFriends = (chatroom, friends) => {
-    _.forEach(friends, friend => addUniqueToChatroom(chatroom, friend));
+  this.associateChatroomwithFriends = (chatroom, friends, status) => {
+    _.forEach(friends, friend => addUniqueToChatroom(chatroom, friend, false, status));
+    console.log(chatrooms[chatroom].friends);
   };
 
   /**

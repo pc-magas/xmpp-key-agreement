@@ -65,7 +65,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
    * @param {String} user The user that joins to the room.
    */
   self.joinToARoom = (chatRoomFullJid, user) => {
-    ChatroomWithParticipants.associateChatroomwithFriends(generateChatroomFromJid(chatRoomFullJid), [jid(user).bare().toString()]);
+    ChatroomWithParticipants.associateChatroomwithFriends(generateChatroomFromJid(chatRoomFullJid), [jid(user).bare().toString()], ParticipantStatus.JOINED);
     const nick = jid(user).getLocal();
     const message = xml('presence', { to: `${chatRoomFullJid}/${nick}`, from: user }, xml('x', { xmlns: groupXmlns }));
     sendMessageFunction(message);
@@ -79,7 +79,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
    */
   const handleJoin = (chatroomName, roomFullJid, participantJoined, webContents, isCreatedFromlogedinUser) => {
     if (!isCreatedFromlogedinUser) {
-      ChatroomWithParticipants.associateChatroomwithFriends(chatroomName, [participantJoined]);
+      ChatroomWithParticipants.associateChatroomwithFriends(chatroomName, [participantJoined], ParticipantStatus.JOINED);
       webContents.send('joined', chatroomName, participantJoined);
     }
 

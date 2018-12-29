@@ -18,7 +18,7 @@ function moduleAvailable (name) {
 }
 
 // Query for your particular module
-if (moduleAvailable ("electron-debug")) require ("electron-debug") ();
+if (moduleAvailable ("electron-debug")) require ("electron-debug") ({showDevTools:false});
 
 
 // Generic on development configuration

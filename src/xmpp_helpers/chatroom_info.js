@@ -54,11 +54,18 @@ function ChatRoomStatus() {
    * Create a friend from a given string
    * @param {String} friend
    */
-  const createAnIninvitedFriendStastus = friend => ({ jid: friend,
-    creator: false,
-    nick: jid(friend).getLocal(),
-    status: ParticipantStatus.INVITATION_PENDING,
-  });
+  const createAnIninvitedFriendStastus = (friend, owner) => {
+    const friendJid = jid(friend);
+    const object = { jid: friendJid.bare().toString(),
+      creator: false,
+      nick: friendJid.getLocal(),
+      status: ParticipantStatus.INVITATION_PENDING,
+    };
+
+    if (owner) object.creator = true;
+
+    return object;
+  };
 
   const appendFriend = (chatroom, unInvitedFriend) => {
     if (_.isObject(chatrooms[chatroom]) && _.has(chatrooms[chatroom], 'friends')) {
@@ -81,7 +88,7 @@ function ChatRoomStatus() {
     const index = _.findIndex(chatrooms[chatroom], friendToCheck => friendToCheck.jid === friend);
     console.log(index, chatroom, friend);
     if (index < 0) {
-      const unInvitedFriend = createAnIninvitedFriendStastus(friend);
+      const unInvitedFriend = createAnIninvitedFriendStastus(friend, owner);
       if (owner) {
         unInvitedFriend.status = ParticipantStatus.JOINED;
       }

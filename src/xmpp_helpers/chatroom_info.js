@@ -1,8 +1,44 @@
 const { xml, jid } = require('@xmpp/client');
 const _ = require('underscore');
 
-const ParticipantStatus = { INVITATION_PENDING:'INVITATION_PENDING', JOINED: 'JOINED' };
+const ParticipantStatus = { INVITATION_PENDING: 'INVITATION_PENDING', JOINED: 'JOINED' };
 
+/**
+ *
+ * @param {Integer} key
+ * @param {Integer} size
+ */
+const previousKey = (key, size) => {
+  if (key === 0) return size - 1;
+  return key - 1;
+};
+
+/**
+ *
+ * @param {Integer} key
+ * @param {Integer} size
+ */
+const nextKey = (key, size) => {
+  if (key === size - 1) return 0;
+  return key + 1;
+};
+
+/**
+ *
+ * @param {Array} list
+ * @param {Int | String} sortKey
+ * @param {Function} callback
+ */
+const iterateListSorted = (list, sortKey, callback) => {
+  _.each(_.sortBy(list, sortKey), (element, key, theList) => {
+    if (_.isFunction(callback)) {
+      const listSize = _.size(theList);
+      const previousKeyValue = previousKey(key, listSize);
+      const nextKeyValue = nextKey(key, listSize);
+      return callback(element, theList[previousKeyValue], theList[nextKeyValue], key, theList);
+    }
+  });
+};
 
 /**
  * Used as function for keeping the status on each chat room
@@ -17,7 +53,11 @@ function ChatRoomStatus() {
    * Create a friend from a given string
    * @param {String} friend
    */
-  const createAnIninvitedFriendStastus = friend => ({ jid: friend, creator:false, nick: jid(friend).getLocal(), status: ParticipantStatus.INVITATION_PENDING });
+  const createAnIninvitedFriendStastus = friend => ({ jid: friend,
+    creator: false,
+    nick: jid(friend).getLocal(),
+    status: ParticipantStatus.INVITATION_PENDING,
+  });
 
   /**
    * Adds Unique values to a chatroom assuming that the chatroom has already been created.
@@ -35,11 +75,11 @@ function ChatRoomStatus() {
 
   /**
    * Set chatroom's Creator
-   * @param {String} chatroom 
-   * @param {String} creator 
+   * @param {String} chatroom
+   * @param {String} creator
    */
   this.setCreator = (chatroom, creator) => {
-    addUniqueToChatroom(chatroom, creator);
+    addUniqueToChatroom(chatroom, creator, true);
   };
 
   /**
@@ -130,6 +170,13 @@ function ChatRoomStatus() {
    * @param {String} chatroom
    */
   this.getChatroomFriends = chatroom => chatrooms[chatroom].friends;
+
+  /**
+   * @param {Function} callback Function called on each iteration
+   */
+  this.iterateSorted = (chatroom, callback) => {
+    iterateListSorted(chatrooms[chatroom], 'jid', callback);
+  };
 }
 
 module.exports.ParticipantStatus = ParticipantStatus;

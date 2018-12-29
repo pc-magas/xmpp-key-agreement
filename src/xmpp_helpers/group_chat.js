@@ -90,6 +90,11 @@ function ChatRoom(sendMessageFunction, serverUrl) {
       message.append(plugin);
       sendMessageFunction(message);
     });
+
+    ChatroomWithParticipants.iterateSorted(chatroomName, (element, previous, next, key, list) => {
+      console.log(element, previous, next, key, list);
+    });
+    
   };
 
   /**

@@ -145,7 +145,6 @@ function ChatRoomStatus() {
    */
   this.associateChatroomwithFriends = (chatroom, friends, status) => {
     _.forEach(friends, friend => addUniqueToChatroom(chatroom, friend, false, status));
-    console.log(chatrooms[chatroom].friends);
   };
 
   /**

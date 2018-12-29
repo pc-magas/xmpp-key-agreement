@@ -81,6 +81,7 @@ function ChatRoom(sendMessageFunction, serverUrl) {
       webContents.send('joined', chatroomName, participantJoined);
     }
 
+    // .... Dev Zone ....
     ChatroomWithParticipants.setParticipantStatus(chatroomName, participantJoined, ParticipantStatus.JOINED, () => {
       //@todo generate a proper message
       const message = xml('message', {to:roomFullJid});

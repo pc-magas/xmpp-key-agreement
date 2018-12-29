@@ -1,4 +1,4 @@
-const { xml, jid } = require('@xmpp/client');
+const { jid } = require('@xmpp/client');
 const _ = require('underscore');
 
 const ParticipantStatus = { INVITATION_PENDING: 'INVITATION_PENDING', JOINED: 'JOINED' };

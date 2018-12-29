@@ -4,7 +4,7 @@ const _ = require('underscore');
 const ParticipantStatus = { INVITATION_PENDING: 'INVITATION_PENDING', JOINED: 'JOINED' };
 
 /**
- *
+ * Return the previous key from a given numerical key
  * @param {Integer} key
  * @param {Integer} size
  */
@@ -14,7 +14,7 @@ const previousKey = (key, size) => {
 };
 
 /**
- *
+ * Return the next key from a given numerical key
  * @param {Integer} key
  * @param {Integer} size
  */

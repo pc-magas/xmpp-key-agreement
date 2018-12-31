@@ -34,7 +34,6 @@ const createBufferfromValue = (buffer, value) => {
  * @param {Function} callback
  */
 const xorBuffers = (buffers, bytesReadPerBuffer = null, canReadStatus = null, xoredValue = null, callback) => {
-
   const buffersListSize = _.size(buffers);
   if (buffersListSize === 0) return; // Do not waste resourses on recursion method calls and loops
 

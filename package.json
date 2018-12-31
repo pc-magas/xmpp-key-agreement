@@ -6,7 +6,7 @@
   "main": "src/index.js",
   "scripts": {
     "start": "NODE_ENV=dev ELECTRON_ENABLE_LOGGING=1 electron --inspect=5858 src/index.js",
-    "test": "ava",
+    "test": "tap test/*.js",
     "xmpp_test": "node ./dummy_src/dummy_xmpp.js",
     "prod": "NODE_ENV=prod electron src/index.js"
   },
@@ -17,13 +17,6 @@
   "author": "pcmagas",
   "license": "GPL-3.0-or-later",
   "repository": "https://ddesillas@bitbucket.org/ddesillas/xmpp-key-agreement.git",
-  "ava": {
-    "files": [
-      "./test",
-      "!./volumes"
-    ],
-    "sources": "./src/**/*.{js,jsx}"
-  },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^5.5.0",
     "@xmpp/client": "^0.6.1",
@@ -52,6 +45,7 @@
     "eslint-plugin-jsx-a11y": "^5",
     "eslint-plugin-react": "^7",
     "jshint": "^2.9.6",
-    "jslint": "^0.12.0"
+    "jslint": "^0.12.0",
+    "tap": "^12.1.1"
   }
 }

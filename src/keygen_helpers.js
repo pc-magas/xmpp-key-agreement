@@ -24,7 +24,7 @@ const createBufferfromValue = (buffer, value) => {
   if (_.isEmpty(buffer)) {
     return Buffer.from([value]);
   }
-  return Buffer.concat(buffer, Buffer.from([value]));
+  return Buffer.concat([buffer, Buffer.from([value])]);
 };
 
 /**
@@ -34,21 +34,23 @@ const createBufferfromValue = (buffer, value) => {
  * @param {Function} callback
  */
 const xorBuffers = (buffers, callback, bytesReadPerBuffer = null, canReadStatus = null, xoredValue = null) => {
-  if(!_.isFunction(callback)) throw new Error('Callback should be a function');
+  if (!_.isFunction(callback)) throw new Error('Callback should be a function');
   const buffersListSize = _.size(buffers);
   if (buffersListSize === 0) return; // Do not waste resourses on recursion method calls and loops
 
-  const immutableBytesReadPerBuffer = initArrayWithValue(bytesReadPerBuffer, buffersListSize, 1);
+  const immutableBytesReadPerBuffer = initArrayWithValue(bytesReadPerBuffer, buffersListSize, 0);
   const immutableCanReadStatus = initArrayWithValue(canReadStatus, buffersListSize, true);
 
   const value = _.reduce(buffers, (memo, buffer, key) => {
     try {
       if (immutableCanReadStatus[key]) {
-        const cursorToRead = bytesReadPerBuffer[key];
-        const newMemo = memo ^ buffer.readUInt32BE(cursorToRead);
-        immutableBytesReadPerBuffer[key] = immutableBytesReadPerBuffer[key] + 32;
+        const cursorToRead = immutableBytesReadPerBuffer[key];
+        const byte = buffer.readUInt8(cursorToRead);
+        const newMemo = memo ^ byte;
+        immutableBytesReadPerBuffer[key] = cursorToRead + 1;
         return newMemo;
       }
+
     } catch (e) {
       immutableCanReadStatus[key] = false;
       return memo;
@@ -58,7 +60,7 @@ const xorBuffers = (buffers, callback, bytesReadPerBuffer = null, canReadStatus 
   // Place the value in the buffer
   const immutableXoredValue = createBufferfromValue(xoredValue, value);
 
-  const callCallback = _.every(immutableCanReadStatus, (booleanValue) => booleanValue === false);
+  const callCallback = _.every(immutableCanReadStatus, booleanValue => booleanValue === false);
   // Either the recursion or the callback is called in async in order to reduce the stack and call the method.
   if (callCallback) {
     return process.nextTick(() => callback(immutableXoredValue));
@@ -67,4 +69,28 @@ const xorBuffers = (buffers, callback, bytesReadPerBuffer = null, canReadStatus 
   return process.nextTick(() => xorBuffers(buffers, callback, immutableBytesReadPerBuffer, immutableCanReadStatus, immutableXoredValue));
 };
 
+
+/**
+ * Convert a Hex String into a binary blod of data
+ * @param {Data} string
+ * @returns {Buffer}
+ */
+const hexStringToBinaryBuffer = (string) => {
+  const subStrings = Array.from(string);
+  let previous = null;
+  const bytes = [];
+  _.each(subStrings, (val) => {
+    if (previous === null) { // Converting every 2 chars as binary data
+      previous = val;
+    } else {
+      const value = parseInt(`0x${previous}${val}`, 16);
+      bytes.push(value);
+      previous = null;
+    }
+  });
+
+  return Buffer.from(bytes);
+};
+
 module.exports.xorBuffers = xorBuffers;
+module.exports.hexStringToBinaryBuffer = hexStringToBinaryBuffer;

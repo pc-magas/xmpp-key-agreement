@@ -22,9 +22,9 @@ const initArrayWithValue = (array, size, value) => {
 
 const createBufferfromValue = (buffer, value) => {
   if (_.isEmpty(buffer)) {
-    return Buffer.from(value);
+    return Buffer.from([value]);
   }
-  return Buffer.concat(buffer, Budder.from(value));
+  return Buffer.concat(buffer, Buffer.from([value]));
 };
 
 /**
@@ -33,14 +33,15 @@ const createBufferfromValue = (buffer, value) => {
  * @param {Array | null | undefined} canReadStatus Used On recursion indicates whether can get another byte from the buffer.
  * @param {Function} callback
  */
-const xorBuffers = (buffers, bytesReadPerBuffer = null, canReadStatus = null, xoredValue = null, callback) => {
+const xorBuffers = (buffers, callback, bytesReadPerBuffer = null, canReadStatus = null, xoredValue = null) => {
+  if(!_.isFunction(callback)) throw new Error('Callback should be a function');
   const buffersListSize = _.size(buffers);
   if (buffersListSize === 0) return; // Do not waste resourses on recursion method calls and loops
 
   const immutableBytesReadPerBuffer = initArrayWithValue(bytesReadPerBuffer, buffersListSize, 1);
   const immutableCanReadStatus = initArrayWithValue(canReadStatus, buffersListSize, true);
 
-  const value = _.reduce(buffers, (memo, buffer) => {
+  const value = _.reduce(buffers, (memo, buffer, key) => {
     try {
       if (immutableCanReadStatus[key]) {
         const cursorToRead = bytesReadPerBuffer[key];
@@ -57,13 +58,13 @@ const xorBuffers = (buffers, bytesReadPerBuffer = null, canReadStatus = null, xo
   // Place the value in the buffer
   const immutableXoredValue = createBufferfromValue(xoredValue, value);
 
-  const callCallback = !_.reduce(immutableCanReadStatus, (memo, booleanValue) => memo && booleanValue, true);
+  const callCallback = _.every(immutableCanReadStatus, (booleanValue) => booleanValue === false);
   // Either the recursion or the callback is called in async in order to reduce the stack and call the method.
   if (callCallback) {
-    return process.nextTick(callback(xoredValue));
+    return process.nextTick(() => callback(immutableXoredValue));
   }
   // Call recursion
-  return process.nextTick(xorBuffers(buffers, immutableBytesReadPerBuffer, immutableCanReadStatus, immutableXoredValue, callback));
+  return process.nextTick(() => xorBuffers(buffers, callback, immutableBytesReadPerBuffer, immutableCanReadStatus, immutableXoredValue));
 };
 
 module.exports.xorBuffers = xorBuffers;

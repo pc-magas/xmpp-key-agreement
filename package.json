@@ -34,6 +34,7 @@
     "electron-squirrel-startup": "^1.0.0",
     "handlebars": "^4.0.12",
     "jquery": "^3.3.1",
+    "lodash.fill": "^3.4.0",
     "popper.js": "^1.14.6",
     "roboto-fontface": "^0.10.0",
     "underscore": "^1.9.1"

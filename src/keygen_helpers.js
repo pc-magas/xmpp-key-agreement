@@ -4,6 +4,7 @@
 
 const _ = require('underscore');
 const fill = require('lodash.fill');
+const crypto = require('crypto');
 
 /**
  * If an array is not defined generates a new array with predefined values
@@ -50,7 +51,6 @@ const xorBuffers = (buffers, callback, bytesReadPerBuffer = null, canReadStatus 
         immutableBytesReadPerBuffer[key] = cursorToRead + 1;
         return newMemo;
       }
-
     } catch (e) {
       immutableCanReadStatus[key] = false;
       return memo;
@@ -92,5 +92,23 @@ const hexStringToBinaryBuffer = (string) => {
   return Buffer.from(bytes);
 };
 
+/**
+ * Generate the keys and the diffie hellman key agreement object.
+ * @param {Integer} p The prime for Diffie Hellman Key Generation
+ * @param {Integer} g The generator for Diffie Hellman Key Exchange
+ */
+const createSelfKey = (p, g) => {
+  let returnVal = null;
+  console.log("Prime and generator", typeof p, typeof g);
+  if (p && g) {
+    returnVal = { dh: crypto.createDiffieHellman(p, g) };
+  } else {
+    returnVal = { dh: crypto.createDiffieHellman(2048) };
+  }
+  returnVal.keys = returnVal.dh.generateKeys();
+  return returnVal;
+};
+
+module.exports.createSelfKey = createSelfKey;
 module.exports.xorBuffers = xorBuffers;
 module.exports.hexStringToBinaryBuffer = hexStringToBinaryBuffer;

@@ -1,13 +1,13 @@
 const { xml, jid } = require('@xmpp/client');
 const _ = require('underscore');
-const { ChatRoomStatus, ParticipantStatus } = require('./chatroom_info');
+const { ParticipantStatus } = require('./chatroom_info');
 
 /**
  * Class that handles the chatroom messages.
  * @param {Function} sendMessageFunction The required function to send the message.
  * @param {String} serverUrl The url of the server.
  */
-function ChatRoom(sendMessageFunction, serverUrl) {
+function ChatRoom(sendMessageFunction, serverUrl, ChatroomWithParticipants) {
   const self = this;
 
   const groupXmlns = 'http://jabber.org/protocol/muc';
@@ -20,8 +20,6 @@ function ChatRoom(sendMessageFunction, serverUrl) {
     const error = new Error('Missing Parameters');
     error.code = 'DEPEDENCY_MISSING';
   }
-
-  const ChatroomWithParticipants = new ChatRoomStatus();
 
   const generateChatroomFromJid = (chatroomjid) => {
     return jid(chatroomjid).getLocal();

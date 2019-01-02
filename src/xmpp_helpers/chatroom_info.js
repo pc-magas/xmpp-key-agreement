@@ -163,13 +163,6 @@ function ChatRoomStatus() {
   };
 
   /**
-   * @param {String} nick
-   */
-  this.getPreviousParticipantByNick = (nick, callback) => {
-    const participantList = 
-  };
-
-  /**
    * Keep status whether the currently logedin user created a chatroom
    * @param {String} chatroom
    */

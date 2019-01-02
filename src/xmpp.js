@@ -2,6 +2,7 @@ const { client, jid, xml } = require('@xmpp/client');
 const { Roster } = require('./xmpp_helpers/roster');
 const GroupChat = require('./xmpp_helpers/group_chat');
 const presence_handler = require('./xmpp_helpers/presence_handler');
+const { ChatRoomStatus } = require('./xmpp_helpers/chatroom_info');
 
 let clientInstance = null;
 // Connection tries
@@ -21,6 +22,8 @@ let groupChatInstance = null;
 
 // Indication whether presence has been sent
 let presenceSent = false;
+
+let ChatRoomStatusInstance = new ChatRoomStatus();
 
 /**
  * Unitilty for sending a message
@@ -339,7 +342,7 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
       password: params.password,
     };
 
-    groupChatInstance = new GroupChat(sendMessage, serverUrl);
+    groupChatInstance = new GroupChat(sendMessage, serverUrl, ChatRoomStatusInstance);
 
     // eslint-disable-next-line new-cap
     clientInstance = new client(connectionInfo);

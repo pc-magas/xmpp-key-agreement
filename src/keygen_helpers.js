@@ -71,35 +71,12 @@ const xorBuffers = (buffers, callback, bytesReadPerBuffer = null, canReadStatus 
 
 
 /**
- * Convert a Hex String into a binary blod of data
- * @param {Data} string
- * @returns {Buffer}
- */
-const hexStringToBinaryBuffer = (string) => {
-  const subStrings = Array.from(string);
-  let previous = null;
-  const bytes = [];
-  _.each(subStrings, (val) => {
-    if (previous === null) { // Converting every 2 chars as binary data
-      previous = val;
-    } else {
-      const value = parseInt(`0x${previous}${val}`, 16);
-      bytes.push(value);
-      previous = null;
-    }
-  });
-
-  return Buffer.from(bytes);
-};
-
-/**
  * Generate the keys and the diffie hellman key agreement object.
  * @param {Integer} p The prime for Diffie Hellman Key Generation
  * @param {Integer} g The generator for Diffie Hellman Key Exchange
  */
 const createSelfKey = (p, g) => {
   let returnVal = null;
-  console.log("Prime and generator", typeof p, typeof g);
   if (p && g) {
     returnVal = { dh: crypto.createDiffieHellman(p, g) };
   } else {
@@ -111,4 +88,3 @@ const createSelfKey = (p, g) => {
 
 module.exports.createSelfKey = createSelfKey;
 module.exports.xorBuffers = xorBuffers;
-module.exports.hexStringToBinaryBuffer = hexStringToBinaryBuffer;

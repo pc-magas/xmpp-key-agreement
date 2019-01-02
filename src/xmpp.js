@@ -45,7 +45,7 @@ const sendMessage = (message, errorCallback) => {
  * Handle when user sends a presence message
  * @param {xml} stanza The message received from xmpp server
  * @param {*} webContents
- * @returns Boolean in order to retermin whether to proceed or not
+ * @returns Boolean in order to determine whether to proceed or not
  */
 const presenceReply = (stanza, webContents) => {
   if (!stanza.is('presence')) return false;

@@ -1,5 +1,6 @@
 const { jid } = require('@xmpp/client');
 const _ = require('underscore');
+const {createSelfKey} = require('../keygen_helpers');
 
 const ParticipantStatus = { INVITATION_PENDING: 'INVITATION_PENDING', JOINED: 'JOINED' };
 
@@ -66,6 +67,7 @@ function ChatRoomStatus() {
       object.creator = true;
       if (!status) {
         object.status = ParticipantStatus.JOINED;
+        object.encryption = createSelfKey();
         return object; // Seems like a wase but is not, I escape the duplicate check on status
       } 
     }
@@ -116,6 +118,21 @@ function ChatRoomStatus() {
    */
   this.setCreator = (chatroom, creator) => {
     addUniqueToChatroom(chatroom, creator, true);
+  };
+
+  /**
+   * This Method fetched the creator of the Chatroom and executes a callback on it.
+   * @param {String} chatroom The chatroom to fetch the creator
+   * @param {Function} callback The callback of the chatroom.
+   * 
+   * In the the following parameters are passed:
+   * - The object that is stored the participant Information
+   * - The list of the chatrooms
+   * - The ChatroomStatus Object
+   */
+  this.processCreator = (chatroom, callback) => {
+    const index = _.findIndex(chatrooms[chatroom].friends, (friend) => friend.creator);
+    callback(chatrooms[chatroom].friends[index], chatrooms[chatroom], this );
   };
 
   /**

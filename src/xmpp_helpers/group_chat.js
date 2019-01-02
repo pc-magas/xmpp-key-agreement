@@ -1,6 +1,7 @@
 const { xml, jid } = require('@xmpp/client');
 const _ = require('underscore');
 const { ParticipantStatus } = require('./chatroom_info');
+const GroupKeyAgreement = require('./key_agreement');
 
 /**
  * Class that handles the chatroom messages.
@@ -20,6 +21,8 @@ function ChatRoom(sendMessageFunction, serverUrl, ChatroomWithParticipants) {
     const error = new Error('Missing Parameters');
     error.code = 'DEPEDENCY_MISSING';
   }
+
+  const KeyAgreement = new GroupKeyAgreement(sendMessageFunction, ChatroomWithParticipants);
 
   const generateChatroomFromJid = (chatroomjid) => {
     return jid(chatroomjid).getLocal();
@@ -79,19 +82,12 @@ function ChatRoom(sendMessageFunction, serverUrl, ChatroomWithParticipants) {
     if (!isCreatedFromlogedinUser) {
       ChatroomWithParticipants.associateChatroomwithFriends(chatroomName, [participantJoined], ParticipantStatus.JOINED);
       webContents.send('joined', chatroomName, participantJoined);
+    } else {
+      ChatroomWithParticipants.setParticipantStatus(chatroomName, participantJoined, ParticipantStatus.JOINED, () => {
+        KeyAgreement.sendSelfKeys(chatroomName, roomFullJid);
+      });
     }
-
-    // // .... Dev Zone ....
-    // ChatroomWithParticipants.setParticipantStatus(chatroomName, participantJoined, ParticipantStatus.JOINED, () => {
-    //   //@todo generate a proper message
-    //   const message = xml('message', { to: roomFullJid });
-    //   const plugin = xml('x', {xmlns: 'http://pcmagas.tk/himitsu/bd'});
-    //   plugin.append(xml('p', {}, 2));
-    //   plugin.append(xml('q', {}, 11));
-    //   message.append(plugin);
-    //   sendMessageFunction(message);
-    // });
-
+    // .... Dev Zone ....
     // ChatroomWithParticipants.iterateSorted(chatroomName, (element, previous, next, key, list) => {
     //   console.log("################### DEBUG #####################");
     //   console.log("Element", element);

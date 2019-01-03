@@ -1,5 +1,3 @@
-const _ = require('underscore');
-const {createSelfKey, xorBuffers} = require('../keygen_helpers');
 const { xml, jid } = require('@xmpp/client');
 
 /**
@@ -13,7 +11,7 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
    * Send the Owner participant Keys into the Chatroom
    */
   self.sendSelfKeys = (chatroomJid, chatroomName) => {
-    ChatroomWithParticipants.processCreator(chatroomName, (creator) => {
+    ChatroomWithParticipants.generateCreatorKeys(chatroomName, (creator) => {
       const message = xml('message', { to: jid(chatroomJid).bare().toString()+"/"+creator.nick });
       const extention = xml('x', { xmlns: 'http://pcmagas.tk/gkePlusp#intiator_key' });
       extention.append(xml('p', {}, creator.encryption.dh.getPrime().toString('hex')));

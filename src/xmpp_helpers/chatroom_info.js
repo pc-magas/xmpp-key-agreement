@@ -67,7 +67,6 @@ function ChatRoomStatus() {
       object.creator = true;
       if (!status) {
         object.status = ParticipantStatus.JOINED;
-        object.encryption = createSelfKey();
         return object; // Seems like a wase but is not, I escape the duplicate check on status
       } 
     }
@@ -124,15 +123,25 @@ function ChatRoomStatus() {
    * This Method fetched the creator of the Chatroom and executes a callback on it.
    * @param {String} chatroom The chatroom to fetch the creator
    * @param {Function} callback The callback of the chatroom.
-   * 
-   * In the the following parameters are passed:
-   * - The object that is stored the participant Information
-   * - The list of the chatrooms
-   * - The ChatroomStatus Object
    */
   this.processCreator = (chatroom, callback) => {
     const index = _.findIndex(chatrooms[chatroom].friends, (friend) => friend.creator);
-    callback(chatrooms[chatroom].friends[index], chatrooms[chatroom], this );
+    return callback(chatrooms[chatroom].friends[index], index , chatrooms[chatroom] );
+  };
+
+
+  /**
+   * Generate keys for the Chatroom Creator:
+   * @param {String} chatroom The chatroom to fetch the creator
+   * @param {Function} callback The callback of the chatroom.
+   */
+  this.generateCreatorKeys =  (chatroom, callback) => {
+    return this.processCreator(chatroom, (friend, index, chatroom) => {
+       return createSelfKey(null, null, (cryptoValues) => {
+        friend.encryption = cryptoValues;
+        return callback(friend, index, chatroom);
+       });
+    });
   };
 
   /**

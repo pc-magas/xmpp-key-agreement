@@ -75,15 +75,15 @@ const xorBuffers = (buffers, callback, bytesReadPerBuffer = null, canReadStatus 
  * @param {Integer} p The prime for Diffie Hellman Key Generation
  * @param {Integer} g The generator for Diffie Hellman Key Exchange
  */
-const createSelfKey = (p, g) => {
+async function createSelfKey(p, g, callback) {
   let returnVal = null;
   if (p && g) {
-    returnVal = { dh: crypto.createDiffieHellman(p, g) };
+    returnVal = { dh: await crypto.createDiffieHellman(p, g) };
   } else {
-    returnVal = { dh: crypto.createDiffieHellman(2048) };
+    returnVal = { dh: await crypto.createDiffieHellman(2048) };
   }
-  returnVal.keys = returnVal.dh.generateKeys();
-  return returnVal;
+  returnVal.keys = await returnVal.dh.generateKeys();
+  return callback(returnVal);
 };
 
 module.exports.createSelfKey = createSelfKey;

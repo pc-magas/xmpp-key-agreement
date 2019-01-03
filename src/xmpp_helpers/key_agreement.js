@@ -12,12 +12,13 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
    */
   self.sendSelfKeys = (chatroomJid, chatroomName) => {
     ChatroomWithParticipants.generateCreatorKeys(chatroomName, (creator) => {
-      const message = xml('message', { to: jid(chatroomJid).bare().toString()+"/"+creator.nick });
+      const chatroom = jid(chatroomJid).bare().toString();
+      const message = xml('message', { to: chatroom, from: creator.jid, type: 'groupchat' });
       const extention = xml('x', { xmlns: 'http://pcmagas.tk/gkePlusp#intiator_key' });
       extention.append(xml('p', {}, creator.encryption.dh.getPrime().toString('hex')));
       extention.append(xml('g', {}, creator.encryption.dh.getGenerator().toString('hex')));
       extention.append(xml('pubKey', {}, creator.encryption.keys.toString('hex')));
-      message.append(extention);
+      message.append(xml('body', {}, extention));
       sendMessageCallback(message);
     });
   };

@@ -7,6 +7,7 @@ const GroupKeyAgreement = require('./key_agreement');
  * Class that handles the chatroom messages.
  * @param {Function} sendMessageFunction The required function to send the message.
  * @param {String} serverUrl The url of the server.
+ * @param {ChatRoomStatus} ChatroomWithParticipants Object used to store participant info. 
  */
 function ChatRoom(sendMessageFunction, serverUrl, ChatroomWithParticipants) {
   const self = this;
@@ -84,7 +85,10 @@ function ChatRoom(sendMessageFunction, serverUrl, ChatroomWithParticipants) {
       webContents.send('joined', chatroomName, participantJoined);
     } else {
       ChatroomWithParticipants.setParticipantStatus(chatroomName, participantJoined, ParticipantStatus.JOINED, () => {
-        KeyAgreement.sendSelfKeys(chatroomName, roomFullJid);
+        if(!ChatroomWithParticipants.getChatroomMetadata(chatroomName,'keysSent')){
+        KeyAgreement.sendSelfKeys(roomFullJid, chatroomName);
+        ChatroomWithParticipants.setRoomMetadata(chatroomName, 'keysSent', true);
+        }
       });
     }
     // .... Dev Zone ....

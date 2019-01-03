@@ -224,7 +224,15 @@ function ChatRoomStatus() {
   this.iterateSorted = (chatroom, callback) => {
     iterateListSorted(chatrooms[chatroom].friends, 'jid', callback);
   };
-}
+
+  this.setRoomMetadata = (chatroom, key, value) => {
+    if(key === 'friends') throw new Error('Should not place as key \'friends\' to chatroom storage object as metadata');
+    chatrooms[chatroom][key] = value;
+  };
+
+  this.getChatroomMetadata = (chatroom, key) => chatrooms[chatroom][key];
+  
+};
 
 module.exports.ParticipantStatus = ParticipantStatus;
 module.exports.ChatRoomStatus = ChatRoomStatus;

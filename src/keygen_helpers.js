@@ -83,6 +83,8 @@ async function createSelfKey(p, g, callback) {
     returnVal = { dh: await crypto.createDiffieHellman(2048) };
   }
   returnVal.keys = await returnVal.dh.generateKeys();
+  // Generating Signature Keys
+  returnVal.signatureKeys = await returnVal.dh.generateKeys();
   return callback(returnVal);
 };
 

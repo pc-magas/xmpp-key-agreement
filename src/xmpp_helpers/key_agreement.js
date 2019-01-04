@@ -12,7 +12,8 @@ const createKeyMessage = (participant, chatroomJid, sendMessageCallback) => {
   const extention = xml('x', { xmlns: 'http://pcmagas.tk/gkePlusp#intiator_key' });
   extention.append(xml('p', {}, participant.encryption.dh.getPrime().toString('hex')));
   extention.append(xml('g', {}, participant.encryption.dh.getGenerator().toString('hex')));
-  extention.append(xml('key', { type: 'public' }, participant.encryption.keys.toString('hex')));
+  extention.append(xml('key', { type: 'public' }, participant.encryption.keys.toString('hex')));  
+  extention.append(xml('key', { type: 'signature' }, participant.encryption.keys.toString('hex')));
   message.append(xml('body', {}, extention));
   sendMessageCallback(message);
 };

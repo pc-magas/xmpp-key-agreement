@@ -156,10 +156,9 @@ function ChatRoomStatus() {
     const index = _.findIndex(chatrooms[chatroom].friends, friendToCheck => friendToCheck.jid === participant);
     if (index >= 0) {
       chatrooms[chatroom].friends[index].status = status;
-      const allParticipansHaveSameStatus = _.reduce([chatroom].friends, (memo, friend) => memo && friend.status === status, true);
-
+      const allParticipansHaveSameStatus = _.reduceRight(chatrooms[chatroom].friends, (memo, friend) => memo && friend.status === status, true);
       if (allParticipansHaveSameStatus && _.isFunction(allParticipantHaveSameStatusCallback)) {
-        allParticipantHaveSameStatusCallback();
+        allParticipantHaveSameStatusCallback(chatrooms[chatroom].friends);
       }
     }
   };

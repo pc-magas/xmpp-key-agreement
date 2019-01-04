@@ -84,11 +84,9 @@ function ChatRoom(sendMessageFunction, serverUrl, ChatroomWithParticipants) {
       ChatroomWithParticipants.associateChatroomwithFriends(chatroomName, [participantJoined], ParticipantStatus.JOINED);
       webContents.send('joined', chatroomName, participantJoined);
     } else {
-      ChatroomWithParticipants.setParticipantStatus(chatroomName, participantJoined, ParticipantStatus.JOINED, () => {
-        if (!ChatroomWithParticipants.getChatroomMetadata(chatroomName, 'keysSent')) {
+      ChatroomWithParticipants.setParticipantStatus(chatroomName, participantJoined, ParticipantStatus.JOINED, (participants) => {
           KeyAgreement.sendSelfKeys(roomFullJid, chatroomName);
           ChatroomWithParticipants.setRoomMetadata(chatroomName, 'keysSent', true);
-        }
       });
     }
     // .... Dev Zone ....

@@ -131,6 +131,16 @@ function ChatRoomStatus() {
 
 
   /**
+   * NOTICE: this function MUTATES the friend Object
+   * @param {Object} friend The friend to set the cryptographic values.
+   * @param {*} cryptoValues The cryptographic values.
+   */
+  const setCryptographicKeys = (friend, cryptoValues) => {
+    friend.encryption = cryptoValues;
+    friend.uidPart = `${friend.nick}|${friend.encryption.keys.toString('hex')}`;
+  };
+
+  /**
    * Generate keys for the Chatroom Creator:
    * @param {String} chatroom The chatroom to fetch the creator
    * @param {Function} callback The callback of the chatroom.
@@ -138,11 +148,12 @@ function ChatRoomStatus() {
   this.generateCreatorKeys =  (chatroom, callback) => {
     return this.processCreator(chatroom, (friend, index, chatroom) => {
        return createSelfKey(null, null, (cryptoValues) => {
-        friend.encryption = cryptoValues;
+        setCryptographicKeys(friend, cryptoValues);
         return callback(friend, index, chatroom);
        });
     });
   };
+
 
   /**
    * Sets the status of a participant and when all participants has the smae status calls a callback

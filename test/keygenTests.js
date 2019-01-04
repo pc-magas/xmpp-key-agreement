@@ -14,13 +14,13 @@ Test.test('xorBuffers', (t) => {
   });
 });
 
-Test.test('testDh', (t) => {
-  const k1 = createSelfKey();
-  const k2 = createSelfKey(k1.dh.getPrime(), k1.dh.getGenerator());
+// Test.test('testDh', (t) => {
+//   const k1 = createSelfKey();
+//   const k2 = createSelfKey(k1.dh.getPrime(), k1.dh.getGenerator());
 
-  const k1Secret = k1.dh.computeSecret(k2.keys);
-  const k2Secret = k2.dh.computeSecret(k1.keys);
+//   const k1Secret = k1.dh.computeSecret(k2.keys);
+//   const k2Secret = k2.dh.computeSecret(k1.keys);
 
-  t.equal(k1Secret.toString('hex'), k2Secret.toString('hex'));
-  t.end();
-});
+//   t.equal(k1Secret.toString('hex'), k2Secret.toString('hex'));
+//   t.end();
+// });

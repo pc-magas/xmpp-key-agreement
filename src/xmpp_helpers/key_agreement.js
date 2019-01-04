@@ -17,7 +17,7 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
       const extention = xml('x', { xmlns: 'http://pcmagas.tk/gkePlusp#intiator_key' });
       extention.append(xml('p', {}, creator.encryption.dh.getPrime().toString('hex')));
       extention.append(xml('g', {}, creator.encryption.dh.getGenerator().toString('hex')));
-      extention.append(xml('pubKey', {}, creator.encryption.keys.toString('hex')));
+      extention.append(xml('key', {type: 'public'}, creator.encryption.keys.toString('hex')));
       message.append(xml('body', {}, extention));
       sendMessageCallback(message);
     });

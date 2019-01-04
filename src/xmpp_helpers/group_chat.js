@@ -159,6 +159,11 @@ function ChatRoom(sendMessageFunction, serverUrl, ChatroomWithParticipants) {
       });
     }
   };
+
+  self.handleGroupMessage = (stanza, webcontents) => {
+    if (!stanza.is('message')) return false;
+    console.log('Prcessing Group Stanza');
+  };
 }
 
 module.exports = ChatRoom;

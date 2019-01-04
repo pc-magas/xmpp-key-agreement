@@ -91,6 +91,9 @@ const rosterRequest = () => {
 const handleMessageStanza = (stanza, webContents) => {
   if (!stanza.is('message')) return false;
   // Handling of the multichat here
+  if (typeof stanza.attrs.type === 'string' && stanza.attrs.type === 'groupchat') return groupChatInstance.handleGroupMessage(stanza, webContents);
+
+  // Other Message Handling Goes There
   const extentionInfo = stanza.getChild('x');
   if (typeof stanza.getChild('x') === 'object' && typeof extentionInfo.attrs.xmlns === 'string') {
     switch (extentionInfo.attrs.xmlns) {

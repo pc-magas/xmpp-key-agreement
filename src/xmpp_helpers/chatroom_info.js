@@ -239,7 +239,6 @@ function ChatRoomStatus() {
   };
 
   this.getChatroomMetadata = (chatroom, key) => chatrooms[chatroom][key];
-  
 };
 
 module.exports.ParticipantStatus = ParticipantStatus;

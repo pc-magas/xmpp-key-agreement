@@ -1,6 +1,6 @@
 const { jid } = require('@xmpp/client');
 const _ = require('underscore');
-const { requireTaskPool } = require('electron-remote');
+// const { requireTaskPool } = require('electron-remote');
 // const cryptoHelpers = requireTaskPool(require.resolve('../keygen_helpers'));
 const cryptoHelpers = require('../keygen_helpers');
 
@@ -147,6 +147,18 @@ function ChatRoomStatus() {
    */
   this.setCreator = (chatroom, creator) => {
     addUniqueToChatroom(chatroom, creator, true);
+  };
+
+  /**
+   * @param {String} user The user to check if exists in the room
+   * @param {String} roomFullJid The jid of the room that we waht to check whether is same room 
+   */
+  this.isSameUserFromUserJid = (user, roomFullJid) => {
+    const roomJid = jid(roomFullJid);
+    const roomName = roomJid.getLocal();
+    const roomNick = roomJid.getResource();
+    const userJid = jid(user).bare().toString(); // As precaution to strip the resurce
+    return _.findIndex(chatrooms[roomName], friendToCheck => friendToCheck.nick === roomNick && friendToCheck.jid === userJid) >= 0;
   };
 
   /**

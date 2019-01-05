@@ -267,7 +267,7 @@ function ChatRoomStatus() {
   };
 
   this.setRoomMetadata = (chatroom, key, value) => {
-    if(key === 'friends') throw new Error('Should not place as key \'friends\' to chatroom storage object as metadata');
+    if (key === 'friends') throw new Error('Should not place as key \'friends\' to chatroom storage object as metadata');
     chatrooms[chatroom][key] = value;
   };
 

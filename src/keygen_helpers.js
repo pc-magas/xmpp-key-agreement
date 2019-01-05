@@ -70,6 +70,11 @@ const xorBuffers = (buffers, callback, bytesReadPerBuffer = null, canReadStatus 
 };
 
 
+const dhStringParameterToBuffer = (parameter) => {
+  if(_.isString(paramerer)) return Buffer.from(paramerer,'hex');
+  return parameter;
+};
+
 /**
  * Generate the keys and the diffie hellman key agreement object.
  * @param {Integer} p The prime for Diffie Hellman Key Generation
@@ -78,7 +83,7 @@ const xorBuffers = (buffers, callback, bytesReadPerBuffer = null, canReadStatus 
 async function createSelfKey(p, g, callback) {
   let returnVal = null;
   if (p && g) {
-    returnVal = { dh: await crypto.createDiffieHellman(p, g) };
+    returnVal = { dh: await crypto.createDiffieHellman(dhStringParameterToBuffer(p), dhStringParameterToBuffer(g)) };
   } else {
     returnVal = { dh: await crypto.createDiffieHellman(2048) };
   }

@@ -1,6 +1,8 @@
 const { jid } = require('@xmpp/client');
 const _ = require('underscore');
-const { createDiffieHellman, createSelfKey } = require('../keygen_helpers');
+const { requireTaskPool } = require('electron-remote');
+// const cryptoHelpers = requireTaskPool(require.resolve('../keygen_helpers'));
+const cryptoHelpers = require('../keygen_helpers');
 
 const ParticipantStatus = { INVITATION_PENDING: 'INVITATION_PENDING', JOINED: 'JOINED' };
 
@@ -152,7 +154,7 @@ function ChatRoomStatus() {
   const setCryptographicKeys = (friend, pubKey, signatureKey) => {
     friend.pubKey = pubKey;
     friend.signatureKey = signatureKey;
-    friend.uidPart = `${friend.nick}|${friend.encryption.keys.toString('hex')}`;
+    friend.uidPart = `${friend.nick}|${friend.pubKey.toString('hex')}`;
   };
 
   /**
@@ -161,10 +163,11 @@ function ChatRoomStatus() {
    * @param {Function} callback The callback of the chatroom.
    */
   this.generateCreatorKeys = (chatroom, callback) => this.processCreator(chatroom, (friend, index, chatroomObj) => {
-    createSelfKey(null, null, (dh, pubKey, signatureKey) => {
+    cryptoHelpers.createSelfKey(null, null, (dh, pubKey, signatureKey) => {
       chatroomObj.dh = dh;
       setCryptographicKeys(friend, pubKey, signatureKey);
-      callback(friend, index, chatroom);
+      console.log(callback);
+      callback(friend, index, chatroomObj);
     });
   });
 

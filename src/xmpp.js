@@ -295,6 +295,7 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
       if (handleMessageStanza(stanza, webContents) !== false) return;
     } catch (e) {
       console.error('Stanza Processing', e.toString());
+      console.error('Error Trace', e.stack);
     }
   });
 

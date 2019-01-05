@@ -111,6 +111,20 @@ function ChatRoomStatus() {
   };
 
   /**
+   * Locates a friend by nick and
+   * @param {String} chatroom The chatroomName
+   * @param {String} friend The friend's Nickname
+   * @param {Function} foundCallback Callback called if found
+   * @param {Function} notForundCallback Callback called if not found
+   */
+  const processFriendByJid = (chatroom, friend, foundCallback, notForundCallback) => {
+    const index = _.findIndex(chatrooms[chatroom], friendToCheck => friendToCheck.jid === friend);
+    if (index < 0) {
+      if (_.isFunction(notForundCallback)) return notForundCallback();
+    } else if (_.isFunction(foundCallback)) return foundCallback(chatrooms[chatroom][index], chatrooms[chatroom], index);
+  };
+
+  /**
    * Adds Unique values to a chatroom assuming that the chatroom has already been created.
    * @param {String} chatroom
    * @param {String} friend
@@ -158,16 +172,25 @@ function ChatRoomStatus() {
   };
 
   /**
+   * Callback for handling the Key generation
+   * @param {Object} dh The Diffie Hellman Object.
+   * @param {Buffer} pubKey The public Key.
+   * @param {Buffer} signatureKey The key for signing messages
+   */
+  const handleKeyGeneration = (dh, pubKey, signatureKey, friend, chatroomObj, callback) => {
+    chatroomObj.dh = dh;
+    setCryptographicKeys(friend, pubKey, signatureKey);
+    callback(friend, index, chatroomObj);
+  }
+
+  /**
    * Generate keys for the Chatroom Creator:
    * @param {String} chatroom The chatroom to fetch the creator
    * @param {Function} callback The callback of the chatroom.
    */
   this.generateCreatorKeys = (chatroom, callback) => this.processCreator(chatroom, (friend, index, chatroomObj) => {
     cryptoHelpers.createSelfKey(null, null, (dh, pubKey, signatureKey) => {
-      chatroomObj.dh = dh;
-      setCryptographicKeys(friend, pubKey, signatureKey);
-      console.log(callback);
-      callback(friend, index, chatroomObj);
+      handleKeyGeneration(dh, pubKey, signatureKey, friend, chatroomObj, callback);
     });
   });
 
@@ -181,6 +204,21 @@ function ChatRoomStatus() {
   this.setParticipantThaisIsNotAChatroomCreatorItsKeys = (chatroom, nick, pubKeyHex, signatureKeyHex) => {
     processFriendByNick(chatroom, nick, (friend) => setCryptographicKeys(friend, Buffer.from(pubKeyHex, 'hex'), Buffer.from(signatureKeyHex, 'hex')));
   };
+
+  /**
+   * Generate Keys Upor receival of P and G
+   * @param {String} chatroom The chatroom name
+   * @param {String} jid The jid of the user
+   * @param {String} p Hex-encoded string of Primary DH parameter.
+   * @param {String} g Hex-encoded string of Generator DH parameter.
+   * @param {Function} callback The callback method.
+   */
+  this.geneRateKeysUponReceival = (chatroom, jid, p, g, callback) => processFriendByJid(chatroom, jid, (friend, chatroomObj) => {
+    cryptoHelpers.createSelfKey(p, g, (dh, pubKey, signatureKey) => {
+      handleKeyGeneration(dh, pubKey, signatureKey, friend, chatroomObj, callback);
+    });
+  });
+
 
   /**
    * Sets the status of a participant and when all participants has the smae status calls a callback

@@ -1,6 +1,6 @@
 const { jid } = require('@xmpp/client');
 const _ = require('underscore');
-const {createSelfKey} = require('../keygen_helpers');
+const { createDiffieHellman, createSelfKey } = require('../keygen_helpers');
 
 const ParticipantStatus = { INVITATION_PENDING: 'INVITATION_PENDING', JOINED: 'JOINED' };
 
@@ -68,7 +68,7 @@ function ChatRoomStatus() {
       if (!status) {
         object.status = ParticipantStatus.JOINED;
         return object; // Seems like a wase but is not, I escape the duplicate check on status
-      } 
+      }
     }
 
     if (status) {
@@ -79,8 +79,8 @@ function ChatRoomStatus() {
 
   /**
    * Add an uninvited user to the a specific chatroom
-   * @param {String} chatroom 
-   * @param {Object} unInvitedFriend 
+   * @param {String} chatroom
+   * @param {Object} unInvitedFriend
    */
   const appendFriend = (chatroom, unInvitedFriend) => {
     if (_.isObject(chatrooms[chatroom]) && _.has(chatrooms[chatroom], 'friends')) {
@@ -94,13 +94,18 @@ function ChatRoomStatus() {
     }
   };
 
+  /**
+   * Locates a friend by nick and
+   * @param {String} chatroom The chatroomName
+   * @param {String} friend The friend's Nickname
+   * @param {Function} foundCallback Callback called if found
+   * @param {Function} notForundCallback Callback called if not found
+   */
   const processFriendByNick = (chatroom, friend, foundCallback, notForundCallback) => {
     const index = _.findIndex(chatrooms[chatroom], friendToCheck => friendToCheck.nick === friend);
-    if( index < 0 ) {
-      if(_.isFunction(notForundCallback)) return notForundCallback();
-    } else {
-      if(_.isFunction(foundCallback)) return foundCallback(chatrooms[chatroom][index], chatrooms[chatroom], index);
-    }
+    if (index < 0) {
+      if (_.isFunction(notForundCallback)) return notForundCallback();
+    } else if (_.isFunction(foundCallback)) return foundCallback(chatrooms[chatroom][index], chatrooms[chatroom], index);
   };
 
   /**
@@ -134,8 +139,8 @@ function ChatRoomStatus() {
    * @param {Function} callback The callback of the chatroom.
    */
   this.processCreator = (chatroom, callback) => {
-    const index = _.findIndex(chatrooms[chatroom].friends, (friend) => friend.creator);
-    return callback(chatrooms[chatroom].friends[index], index , chatrooms[chatroom] );
+    const index = _.findIndex(chatrooms[chatroom].friends, friend => friend.creator);
+    return callback(chatrooms[chatroom].friends[index], index, chatrooms[chatroom]);
   };
 
 
@@ -144,8 +149,9 @@ function ChatRoomStatus() {
    * @param {Object} friend The friend to set the cryptographic values.
    * @param {*} cryptoValues The cryptographic values.
    */
-  const setCryptographicKeys = (friend, cryptoValues) => {
-    friend.encryption = cryptoValues;
+  const setCryptographicKeys = (friend, pubKey, signatureKey) => {
+    friend.pubKey = pubKey;
+    friend.signatureKey = signatureKey;
     friend.uidPart = `${friend.nick}|${friend.encryption.keys.toString('hex')}`;
   };
 
@@ -154,14 +160,13 @@ function ChatRoomStatus() {
    * @param {String} chatroom The chatroom to fetch the creator
    * @param {Function} callback The callback of the chatroom.
    */
-  this.generateCreatorKeys =  (chatroom, callback) => {
-    return this.processCreator(chatroom, (friend, index, chatroom) => {
-       return createSelfKey(null, null, (cryptoValues) => {
-        setCryptographicKeys(friend, cryptoValues);
-        return callback(friend, index, chatroom);
-       });
+  this.generateCreatorKeys = (chatroom, callback) => this.processCreator(chatroom, (friend, index, chatroomObj) => {
+    createSelfKey(null, null, (dh, pubKey, signatureKey) => {
+      chatroomObj.dh = dh;
+      setCryptographicKeys(friend, pubKey, signatureKey);
+      callback(friend, index, chatroom);
     });
-  };
+  });
 
   /**
    * Store Public Keys of a participant.
@@ -171,11 +176,8 @@ function ChatRoomStatus() {
    * @param {String} signatureKeyHex A string containing the signature key in hexadimal form.
    */
   this.setParticipantThaisIsNotAChatroomCreatorItsKeys = (chatroom, nick, pubKeyHex, signatureKeyHex) => {
-    processFriendByNick(chatroom, nick, (friend) => {
-      const cryptographicValues = { keys: Buffer.from(pubKeyHex, 'hex'), signaturePubKeys: Buffer.from(signatureKeyHex, 'hex')};
-      setCryptographicKeys(friend, cryptographicValues);
-    });
-  }; 
+    processFriendByNick(chatroom, nick, (friend) => setCryptographicKeys(friend, Buffer.from(pubKeyHex, 'hex'), Buffer.from(signatureKeyHex, 'hex')));
+  };
 
   /**
    * Sets the status of a participant and when all participants has the smae status calls a callback
@@ -266,13 +268,18 @@ function ChatRoomStatus() {
     iterateListSorted(chatrooms[chatroom].friends, 'jid', callback);
   };
 
+  /**
+   * @param {String} chatroom The chatroom Name
+   * @param {String} key The metadata Information
+   * @param {*} value The value for the metadata. 
+   */
   this.setRoomMetadata = (chatroom, key, value) => {
     if (key === 'friends') throw new Error('Should not place as key \'friends\' to chatroom storage object as metadata');
     chatrooms[chatroom][key] = value;
   };
 
   this.getChatroomMetadata = (chatroom, key) => chatrooms[chatroom][key];
-};
+}
 
 module.exports.ParticipantStatus = ParticipantStatus;
 module.exports.ChatRoomStatus = ChatRoomStatus;

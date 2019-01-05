@@ -81,16 +81,16 @@ const dhStringParameterToBuffer = (parameter) => {
  * @param {Integer} g The generator for Diffie Hellman Key Exchange
  */
 async function createSelfKey(p, g, callback) {
-  let returnVal = null;
+  let dh = null;
   if (p && g) {
-    returnVal = { dh: await crypto.createDiffieHellman(dhStringParameterToBuffer(p), dhStringParameterToBuffer(g)) };
+    dh = await crypto.createDiffieHellman(dhStringParameterToBuffer(p), dhStringParameterToBuffer(g)) };
   } else {
-    returnVal = { dh: await crypto.createDiffieHellman(2048) };
+    dh = await crypto.createDiffieHellman(2048) };
   }
-  returnVal.keys = await returnVal.dh.generateKeys();
+  pubKey = await returnVal.dh.generateKeys();
   // Generating Signature Keys
-  returnVal.signaturePubKeys = await returnVal.dh.generateKeys();
-  return callback(returnVal);
+  signaturePubKeys = await returnVal.dh.generateKeys();
+  return callback(dh, pubKey, signatureKey);
 };
 
 module.exports.createSelfKey = createSelfKey;

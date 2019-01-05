@@ -180,7 +180,7 @@ function ChatRoomStatus() {
   const handleKeyGeneration = (dh, pubKey, signatureKey, friend, chatroomObj, callback) => {
     chatroomObj.dh = dh;
     setCryptographicKeys(friend, pubKey, signatureKey);
-    callback(friend, index, chatroomObj);
+    callback(friend, chatroomObj);
   }
 
   /**

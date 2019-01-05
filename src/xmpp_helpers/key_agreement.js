@@ -1,4 +1,5 @@
 const { xml, jid } = require('@xmpp/client');
+const _ = require('underscore');
 
 /**
  * Logic For Sending messages in to a chatroom
@@ -30,9 +31,17 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
    * Send the Owner participant Keys into the Chatroom
    */
   self.sendSelfKeys = (chatroomJid, chatroomName) => {
-    ChatroomWithParticipants.generateCreatorKeys(chatroomName, (creator, index, group) => {
+    ChatroomWithParticipants.generateCreatorKeys(chatroomName, (creator, group) => {
       createKeyMessage(creator, group.dh, chatroomJid, sendMessageCallback);
     });
+  };
+
+  self.onKeyMessageReceival = (stanza, webContents) => {
+    if (!stanza.is('message')) return false;
+    const extention = stanza.getChild('body').getChild('x');
+    if (!extention) return false;
+    if (!_.isString(extention.attrs.xmlns) || extention.attrs.xmlns !== 'http://pcmagas.tk/gkePlusp#intiator_key') return false;
+    console.log('Handling Key Message');
   };
 }
 

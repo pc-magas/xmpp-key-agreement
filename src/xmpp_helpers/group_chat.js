@@ -160,9 +160,19 @@ function ChatRoom(sendMessageFunction, serverUrl, ChatroomWithParticipants) {
     }
   };
 
-  self.handleGroupMessage = (stanza, webcontents) => {
+  self.handleGroupMessage = (stanza, webContents) => {
     if (!stanza.is('message')) return false;
-    console.log('Prcessing Group Stanza');
+    const body = stanza.getChild('body');
+    if (!body) return false; // All Group messages should be in a body tag.
+    const extention = body.getChild('x');
+    if (extention) {
+      if (!_.isString(extention.attrs.xmlns)) return false; // Extentions should have xmlns attribute
+      
+      switch (extention.attrs.xmlns) {
+        case 'http://pcmagas.tk/gkePlusp#intiator_key':
+         return KeyAgreement.onKeyMessageReceival(stanza, webContents);
+      }
+    }
   };
 }
 

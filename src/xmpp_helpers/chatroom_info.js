@@ -94,6 +94,15 @@ function ChatRoomStatus() {
     }
   };
 
+  const processFriendByNick = (chatroom, friend, foundCallback, notForundCallback) => {
+    const index = _.findIndex(chatrooms[chatroom], friendToCheck => friendToCheck.nick === friend);
+    if( index < 0 ) {
+      if(_.isFunction(notForundCallback)) return notForundCallback();
+    } else {
+      if(_.isFunction(foundCallback)) return foundCallback(chatrooms[chatroom][index], chatrooms[chatroom], index);
+    }
+  };
+
   /**
    * Adds Unique values to a chatroom assuming that the chatroom has already been created.
    * @param {String} chatroom
@@ -154,14 +163,27 @@ function ChatRoomStatus() {
     });
   };
 
+  /**
+   * Store Public Keys of a participant.
+   * @param {String} chatroom The chatroom to fetch the creator.
+   * @param {String} nick The user's nickname in a chatroom.
+   * @param {String} pubKeyHex A string containing the key in Hexadimal form.
+   * @param {String} signatureKeyHex A string containing the signature key in hexadimal form.
+   */
+  this.setParticipantThaisIsNotAChatroomCreatorItsKeys = (chatroom, nick, pubKeyHex, signatureKeyHex) => {
+    processFriendByNick(chatroom, nick, (friend) => {
+      const cryptographicValues = { keys: Buffer.from(pubKeyHex, 'hex'), signaturePubKeys: Buffer.from(signatureKeyHex, 'hex')};
+      setCryptographicKeys(friend, cryptographicValues);
+    });
+  }; 
 
   /**
    * Sets the status of a participant and when all participants has the smae status calls a callback
    *
-   * @param {String} chatroom
-   * @param {String} participant
-   * @param {String} status
-   * @param {Function} allParticipantHaveSameStatus A callback method when all participants
+   * @param {String} chatroom The chatroom Name
+   * @param {String} participant The participant to set the tatus
+   * @param {String} status The status to sen into a participant
+   * @param {Function} allParticipantHaveSameStatus A callback method when all participantsHave same status
    */
   this.setParticipantStatus = (chatroom, participant, status, allParticipantHaveSameStatusCallback) => {
     const index = _.findIndex(chatrooms[chatroom].friends, friendToCheck => friendToCheck.jid === participant);

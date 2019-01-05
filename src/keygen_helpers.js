@@ -84,7 +84,7 @@ async function createSelfKey(p, g, callback) {
   }
   returnVal.keys = await returnVal.dh.generateKeys();
   // Generating Signature Keys
-  returnVal.signatureKeys = await returnVal.dh.generateKeys();
+  returnVal.signaturePubKeys = await returnVal.dh.generateKeys();
   return callback(returnVal);
 };
 

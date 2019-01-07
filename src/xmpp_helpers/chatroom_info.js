@@ -4,7 +4,7 @@ const _ = require('underscore');
 // const cryptoHelpers = requireTaskPool(require.resolve('../keygen_helpers'));
 const cryptoHelpers = require('../keygen_helpers');
 
-const ParticipantStatus = { INVITATION_PENDING: 'INVITATION_PENDING', JOINED: 'JOINED' };
+const ParticipantStatus = { INVITATION_PENDING: 'INVITATION_PENDING', JOINED: 'JOINED', KEYS_DEFINED: 'KEYS_DEFINED' };
 
 /**
  * Return the previous key from a given numerical key
@@ -151,14 +151,16 @@ function ChatRoomStatus() {
 
   /**
    * @param {String} user The user to check if exists in the room
-   * @param {String} roomFullJid The jid of the room that we waht to check whether is same room 
+   * @param {String} roomFullJid The jid of the room that we waht to check whether is same room
    */
   this.isSameUserFromUserJid = (user, roomFullJid) => {
     const roomJid = jid(roomFullJid);
     const roomName = roomJid.getLocal();
     const roomNick = roomJid.getResource();
     const userJid = jid(user).bare().toString(); // As precaution to strip the resurce
-    return _.findIndex(chatrooms[roomName], friendToCheck => friendToCheck.nick === roomNick && friendToCheck.jid === userJid) >= 0;
+    const index = _.findIndex(chatrooms[roomName].friends, friendToCheck => friendToCheck.nick === roomNick);
+    if (index < 0) return false;
+    return chatrooms[roomName].friends[index].jid === userJid;
   };
 
   /**
@@ -181,6 +183,7 @@ function ChatRoomStatus() {
     friend.pubKey = pubKey;
     friend.signatureKey = signatureKey;
     friend.uidPart = `${friend.nick}|${friend.pubKey.toString('hex')}`;
+    friend.status = ParticipantStatus.KEYS_DEFINED;
   };
 
   /**
@@ -190,10 +193,12 @@ function ChatRoomStatus() {
    * @param {Buffer} signatureKey The key for signing messages
    */
   const handleKeyGeneration = (dh, pubKey, signatureKey, friend, chatroomObj, callback) => {
-    chatroomObj.dh = dh;
-    setCryptographicKeys(friend, pubKey, signatureKey);
-    callback(friend, chatroomObj);
-  }
+    process.nextTick(() => {
+      chatroomObj.dh = dh;
+      setCryptographicKeys(friend, pubKey, signatureKey);
+      callback(friend, chatroomObj);
+    });
+  };
 
   /**
    * Generate keys for the Chatroom Creator:
@@ -214,7 +219,9 @@ function ChatRoomStatus() {
    * @param {String} signatureKeyHex A string containing the signature key in hexadimal form.
    */
   this.setParticipantThaisIsNotAChatroomCreatorItsKeys = (chatroom, nick, pubKeyHex, signatureKeyHex) => {
-    processFriendByNick(chatroom, nick, (friend) => setCryptographicKeys(friend, Buffer.from(pubKeyHex, 'hex'), Buffer.from(signatureKeyHex, 'hex')));
+    processFriendByNick(chatroom, nick, (friend) => {
+      setCryptographicKeys(friend, Buffer.from(pubKeyHex, 'hex'), Buffer.from(signatureKeyHex, 'hex'));
+    });
   };
 
   /**
@@ -226,11 +233,11 @@ function ChatRoomStatus() {
    * @param {Function} callback The callback method.
    */
   this.geneRateKeysUponReceival = (chatroom, jid, p, g, callback) => processFriendByJid(chatroom, jid, (friend, chatroomObj) => {
-    cryptoHelpers.createSelfKey(p, g, (dh, pubKey, signatureKey) => {
+    if (_.has(friend, 'pubKey') && _.has(friend, 'signatureKey')) return process.nextTick(() => callback(friend, chatroomObj));
+    process.nextTick(() => cryptoHelpers.createSelfKey(p, g, (dh, pubKey, signatureKey) => {
       handleKeyGeneration(dh, pubKey, signatureKey, friend, chatroomObj, callback);
-    });
+    }));
   });
-
 
   /**
    * Sets the status of a participant and when all participants has the smae status calls a callback
@@ -249,6 +256,12 @@ function ChatRoomStatus() {
         allParticipantHaveSameStatusCallback(chatrooms[chatroom].friends);
       }
     }
+  };
+
+  this.getParticipantJidByNick = (chatroom, nick, callback) => {
+    process.nextTick(() => processFriendByNick(chatroom, nick, (friend) => {
+      callback(friend.jid);
+    }));
   };
 
   /**
@@ -324,7 +337,7 @@ function ChatRoomStatus() {
   /**
    * @param {String} chatroom The chatroom Name
    * @param {String} key The metadata Information
-   * @param {*} value The value for the metadata. 
+   * @param {*} value The value for the metadata.
    */
   this.setRoomMetadata = (chatroom, key, value) => {
     if (key === 'friends') throw new Error('Should not place as key \'friends\' to chatroom storage object as metadata');

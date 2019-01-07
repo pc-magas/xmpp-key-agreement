@@ -1,5 +1,7 @@
 const { xml, jid } = require('@xmpp/client');
 const _ = require('underscore');
+const et = require('elementtree');
+const { ParticipantStatus } = require('./chatroom_info');
 
 /**
  * Logic For Sending messages in to a chatroom
@@ -37,12 +39,49 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
   };
 
   self.onKeyMessageReceival = (stanza, webContents) => {
+    console.log('Handle');
     if (!stanza.is('message')) return false;
-    if (!ChatroomWithParticipants.isSameUserFromUserJid(stanza.attrs.to, stanza.attrs.from)) return false; // Ignore messages send from herself.
+    if (ChatroomWithParticipants.isSameUserFromUserJid(stanza.attrs.to, stanza.attrs.from)) return false; // Ignore messages send from herself.
+    console.log('Next');
     const extention = stanza.getChild('body').getChild('x');
+    console.log(extention);
     if (!extention) return false;
     if (!_.isString(extention.attrs.xmlns) || extention.attrs.xmlns !== 'http://pcmagas.tk/gkePlusp#intiator_key') return false;
-    console.log('Handling Key Message');
+
+    // Checking if the message provides p and g
+    const chatroomFullJid = jid(stanza.attrs.from);
+    const nick = chatroomFullJid.getResource();
+    const chatroom = chatroomFullJid.getLocal();
+
+    const p = extention.getChildText('p');
+    const g = extention.getChildText('g');
+
+    //Using elementtree because we can parse message better
+    const keyFetch = et.parse(extention.toString());
+
+    const pubKey = keyFetch.findtext('key[@type="encryption"]');
+    const signatureKey = keyFetch.findtext('key[@type="signature"]');
+
+    console.log('P:', p, "\n");
+    console.log('G:', g, "\n");
+
+    if (p && g) {
+      console.log('Generating Keys');
+      ChatroomWithParticipants.geneRateKeysUponReceival(chatroom, stanza.attrs.to, p, g, (friend, chatroomObj) => {
+        console.log('keys Generated');
+      });
+    } else {
+      console.log('Processing Participant Key');
+    }
+    
+
+    // ChatroomWithParticipants.setParticipantThaisIsNotAChatroomCreatorItsKeys(chatroom, nick, pubKey, signatureKey);
+    // ChatroomWithParticipants.getParticipantJidByNick(chatroom, nick, (jid) => {
+    //   ChatroomWithParticipants.setParticipantStatus( chatroom, jid, ParticipantStatus.KEYS_DEFINED, () => {
+    //     console.log('KeyGen Second Phase');
+    //   });
+    // });
+    // console.log('Handling Key Message');
   };
 }
 

@@ -71,7 +71,7 @@ const xorBuffers = (buffers, callback, bytesReadPerBuffer = null, canReadStatus 
 
 
 const dhStringParameterToBuffer = (parameter) => {
-  if(_.isString(paramerer)) return Buffer.from(paramerer, 'hex');
+  if (_.isString(parameter)) return Buffer.from(parameter, 'hex');
   return parameter;
 };
 

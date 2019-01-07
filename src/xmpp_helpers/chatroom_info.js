@@ -104,7 +104,7 @@ function ChatRoomStatus() {
    * @param {Function} notForundCallback Callback called if not found
    */
   const processFriendByNick = (chatroom, friend, foundCallback, notForundCallback) => {
-    const index = _.findIndex(chatrooms[chatroom], friendToCheck => friendToCheck.nick === friend);
+    const index = _.findIndex(chatrooms[chatroom].friends, friendToCheck => friendToCheck.nick === friend);
     if (index < 0) {
       if (_.isFunction(notForundCallback)) return notForundCallback();
     } else if (_.isFunction(foundCallback)) return foundCallback(chatrooms[chatroom][index], chatrooms[chatroom], index);
@@ -115,13 +115,18 @@ function ChatRoomStatus() {
    * @param {String} chatroom The chatroomName
    * @param {String} friend The friend's Nickname
    * @param {Function} foundCallback Callback called if found
-   * @param {Function} notForundCallback Callback called if not found
+   * @param {Function} notFoundCallback Callback called if not found
    */
-  const processFriendByJid = (chatroom, friend, foundCallback, notForundCallback) => {
-    const index = _.findIndex(chatrooms[chatroom], friendToCheck => friendToCheck.jid === friend);
+  const processFriendByJid = (chatroom, friend, foundCallback, notFoundCallback) => {
+    const jidBare = jid(friend).bare().toString();
+    const index = _.findIndex(chatrooms[chatroom].friends, friendToCheck => friendToCheck.jid === jidBare);
+
     if (index < 0) {
-      if (_.isFunction(notForundCallback)) return notForundCallback();
-    } else if (_.isFunction(foundCallback)) return foundCallback(chatrooms[chatroom][index], chatrooms[chatroom], index);
+      if (_.isFunction(notFoundCallback)) notFoundCallback();
+      return;
+    }
+
+    if (_.isFunction(foundCallback)) return foundCallback(chatrooms[chatroom].friends[index], chatrooms[chatroom], index);
   };
 
   /**
@@ -232,12 +237,14 @@ function ChatRoomStatus() {
    * @param {String} g Hex-encoded string of Generator DH parameter.
    * @param {Function} callback The callback method.
    */
-  this.geneRateKeysUponReceival = (chatroom, jid, p, g, callback) => processFriendByJid(chatroom, jid, (friend, chatroomObj) => {
-    if (_.has(friend, 'pubKey') && _.has(friend, 'signatureKey')) return process.nextTick(() => callback(friend, chatroomObj));
-    process.nextTick(() => cryptoHelpers.createSelfKey(p, g, (dh, pubKey, signatureKey) => {
-      handleKeyGeneration(dh, pubKey, signatureKey, friend, chatroomObj, callback);
-    }));
-  });
+  this.geneRateKeysUponReceival = (chatroom, jid, p, g, callback) => {
+    processFriendByJid(chatroom, jid, (friend, chatroomObj) => {
+      if (_.has(friend, 'pubKey') && _.has(friend, 'signatureKey')) return process.nextTick(() => callback(friend, chatroomObj));
+      process.nextTick(() => cryptoHelpers.createSelfKey(p, g, (dh, pubKey, signatureKey) => {
+        handleKeyGeneration(dh, pubKey, signatureKey, friend, chatroomObj, callback);
+      }));
+    });
+  };
 
   /**
    * Sets the status of a participant and when all participants has the smae status calls a callback

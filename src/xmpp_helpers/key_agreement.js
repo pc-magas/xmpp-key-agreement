@@ -60,9 +60,6 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
     const pubKey = keyFetch.findtext('key[@type="encryption"]');
     const signatureKey = keyFetch.findtext('key[@type="signature"]');
 
-    console.log('P:', p, "\n");
-    console.log('G:', g, "\n");
-
     if (p && g) {
       console.log('Generating Keys');
       ChatroomWithParticipants.geneRateKeysUponReceival(chatroom, stanza.attrs.to, p, g, (friend, chatroomObj) => {

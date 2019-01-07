@@ -42,9 +42,7 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
     console.log('Handle');
     if (!stanza.is('message')) return false;
     if (ChatroomWithParticipants.isSameUserFromUserJid(stanza.attrs.to, stanza.attrs.from)) return false; // Ignore messages send from herself.
-    console.log('Next');
     const extention = stanza.getChild('body').getChild('x');
-    console.log(extention);
     if (!extention) return false;
     if (!_.isString(extention.attrs.xmlns) || extention.attrs.xmlns !== 'http://pcmagas.tk/gkePlusp#intiator_key') return false;
 

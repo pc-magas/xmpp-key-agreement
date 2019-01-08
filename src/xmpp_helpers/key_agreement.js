@@ -57,28 +57,24 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
     //Using elementtree because we can parse message better
     const keyFetch = et.parse(extention.toString());
 
-    const pubKey = keyFetch.findtext('key[@type="encryption"]');
+    const pubKey = keyFetch.findtext('key[@type="public"]');
     const signatureKey = keyFetch.findtext('key[@type="signature"]');
 
-    if (p && g) {
-      console.log('Generating Keys', stanza.attrs.to );
-      ChatroomWithParticipants.geneRateKeysUponReceival(chatroom, stanza.attrs.to, p, g, (friend, chatroomObj) => {
-        if(_.has(chatroomObj,'keyMessageSent') && chatroomObj.keyMessageSent) return;
-        createKeyMessage(friend, chatroomObj.dh, chatroomFullJid.bare().toString(), sendMessageCallback);
-        chatroomObj.keyMessageSent = true;
-      });
-    } else {
-      console.log('Processing Participant Key');
-    }
+    console.log('Generating Keys', stanza.attrs.to );
+    ChatroomWithParticipants.geneRateKeysUponReceival(chatroom, stanza.attrs.to, p, g, (friend, chatroomObj) => {
+      if(_.has(chatroomObj,'keyMessageSent') && chatroomObj.keyMessageSent) return;
+      createKeyMessage(friend, chatroomObj.dh, chatroomFullJid.bare().toString(), sendMessageCallback);
+      chatroomObj.keyMessageSent = true;
+    });
     
-
-    // ChatroomWithParticipants.setParticipantThaisIsNotAChatroomCreatorItsKeys(chatroom, nick, pubKey, signatureKey);
-    // ChatroomWithParticipants.getParticipantJidByNick(chatroom, nick, (jid) => {
-    //   ChatroomWithParticipants.setParticipantStatus( chatroom, jid, ParticipantStatus.KEYS_DEFINED, () => {
-    //     console.log('KeyGen Second Phase');
-    //   });
-    // });
-    // console.log('Handling Key Message');
+    console.log(pubKey, signatureKey);
+    ChatroomWithParticipants.setParticipantThaisIsNotAChatroomCreatorItsKeys(chatroom, nick, pubKey, signatureKey);
+    ChatroomWithParticipants.getParticipantJidByNick(chatroom, nick, (jid) => {
+      ChatroomWithParticipants.setParticipantStatus( chatroom, jid, ParticipantStatus.KEYS_DEFINED, () => {
+        console.log('KeyGen Second Phase');
+      });
+    });
+    console.log('Handling Key Message');
   };
 }
 

@@ -107,7 +107,7 @@ function ChatRoomStatus() {
     const index = _.findIndex(chatrooms[chatroom].friends, friendToCheck => friendToCheck.nick === friend);
     if (index < 0) {
       if (_.isFunction(notForundCallback)) return notForundCallback();
-    } else if (_.isFunction(foundCallback)) return foundCallback(chatrooms[chatroom][index], chatrooms[chatroom], index);
+    } else if (_.isFunction(foundCallback)) return foundCallback(chatrooms[chatroom].friends[index], chatrooms[chatroom], index);
   };
 
   /**

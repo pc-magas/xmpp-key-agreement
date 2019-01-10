@@ -182,9 +182,10 @@ function ChatRoomStatus() {
    * @param {Object} friend The friend to set the cryptographic values.
    * @param {*} cryptoValues The cryptographic values.
    */
-  const setCryptographicKeys = (friend, pubKey, signatureKey) => {
+  const setCryptographicKeys = (friend, pubKey,  signaturePubKey, signaturePrivKey) => {
     friend.pubKey = pubKey;
-    friend.signatureKey = signatureKey;
+    friend.signatureKey = signaturePubKey;
+    friend.signaturePrivKey = signaturePrivKey;
     friend.uidPart = `${friend.nick}|${friend.pubKey.toString('hex')}`;
     friend.status = ParticipantStatus.KEYS_DEFINED;
   };
@@ -195,10 +196,11 @@ function ChatRoomStatus() {
    * @param {Buffer} pubKey The public Key.
    * @param {Buffer} signatureKey The key for signing messages
    */
-  const handleKeyGeneration = (dh, pubKey, signatureKey, friend, chatroomObj, callback) => {
+  const handleKeyGeneration = (dh, pubKey, signaturePubKey, signaturePrivKey, friend, chatroomObj, callback) => {
     process.nextTick(() => {
       chatroomObj.dh = dh;
-      setCryptographicKeys(friend, pubKey, signatureKey);
+
+      setCryptographicKeys(friend, pubKey,  signaturePubKey, signaturePrivKey);
       callback(friend, chatroomObj);
     });
   };
@@ -209,8 +211,8 @@ function ChatRoomStatus() {
    * @param {Function} callback The callback of the chatroom.
    */
   this.generateCreatorKeys = (chatroom, callback) => this.processCreator(chatroom, (friend, index, chatroomObj) => {
-    cryptoHelpers.createSelfKey(null, null, (dh, pubKey, signatureKey) => {
-      handleKeyGeneration(dh, pubKey, signatureKey, friend, chatroomObj, callback);
+    cryptoHelpers.createSelfKey(null, null, (dh, pubKey, signatureKey, signaturePrivKey) => {
+      handleKeyGeneration(dh, pubKey, signaturePubKey, signaturePrivKey, friend, chatroomObj, callback);
     });
   });
 

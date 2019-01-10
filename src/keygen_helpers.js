@@ -85,32 +85,44 @@ const dhStringParameterToBuffer = (parameter) => {
 const createSelfKey = (p, g, callback) => {
 
   const thread = spawn(function(input, done) {
-    const cryptot = require('crypto');
+    const {createDiffieHellman} = require('crypto');
+    const keypair = require('keypair');
     const pVal = input.p;
     const gVal = input.g;
     let dh = null;
     
     if (pVal && gVal) {
-      dh = cryptot.createDiffieHellman(pVal, gVal);
+      dh = createDiffieHellman(pVal, gVal);
     } else {
-      dh = cryptot.createDiffieHellman(2048);
+      console.log("Generating Diffie Hellman");
+      dh = createDiffieHellman(2048);
     }
 
+    console.log('Generating Agreement Keys');
     const pubKey = dh.generateKeys();
-    const signaturePubKey = dh.generateKeys();
+
+    console.log("Generating Signature Keys");
+    const keys = keypair();
+    
     done({ 
-           prime: dh.getPrime().toString('hex'), 
-           generator: dh.getGenerator().toString('hex'), 
-           pubKey: pubKey.toString('hex'), 
-           signaturePubKey: signaturePubKey.toString('hex')
-      });
+      prime: dh.getPrime().toString('hex'), 
+      generator: dh.getGenerator().toString('hex'), 
+      pubKey: pubKey.toString('hex'), 
+      signaturePubKey: keys.public.toString('hex'),
+      signaturePrivateKey: keys.public.toString('hex')
+    });
+    
   });
 
   return thread.send({p,g}).on('message', (response) => {
-    callback( crypto.createDiffieHellman(response.prime, response.generator), dhStringParameterToBuffer(response.pubKey), dhStringParameterToBuffer(response.signaturePubKey));
+    callback( crypto.createDiffieHellman(response.prime, response.generator), 
+        dhStringParameterToBuffer(response.pubKey), 
+        dhStringParameterToBuffer(response.signaturePubKey),
+        response.signaturePrivateKey);
     thread.kill();
   }).on('error', (err) => {
     console.error(err);
+    thread.kill();
   });
 };
 

@@ -70,6 +70,12 @@ const xorBuffers = (buffers, callback, bytesReadPerBuffer = null, canReadStatus 
   return process.nextTick(() => xorBuffers(buffers, callback, immutableBytesReadPerBuffer, immutableCanReadStatus, immutableXoredValue));
 };
 
+
+const dhStringParameterToBuffer = (parameter) => {
+  if (_.isString(parameter)) return Buffer.from(parameter, 'hex');
+  return parameter;
+};
+
 /**
  * Generate the keys and the diffie hellman key agreement object.
  * @param {Integer} p The prime for Diffie Hellman Key Generation
@@ -80,7 +86,6 @@ const createSelfKey = (p, g, callback) => {
 
   const thread = spawn(function(input, done) {
     const cryptot = require('crypto');
-    console.log(input);
     const pVal = input.p;
     const gVal = input.g;
     let dh = null;
@@ -93,16 +98,19 @@ const createSelfKey = (p, g, callback) => {
 
     const pubKey = dh.generateKeys();
     const signaturePubKey = dh.generateKeys();
-    done({ prime: dh.getPrime().toString('hex'), generator: dh.getGenerator().toString('hex'), pubKey, signaturePubKey});
+    done({ 
+           prime: dh.getPrime().toString('hex'), 
+           generator: dh.getGenerator().toString('hex'), 
+           pubKey: pubKey.toString('hex'), 
+           signaturePubKey: signaturePubKey.toString('hex')
+      });
   });
 
   return thread.send({p,g}).on('message', (response) => {
-    callback( crypto.createDiffieHellman(response.prime, response.generator), response.pubKey, response.signaturePubKey);
+    callback( crypto.createDiffieHellman(response.prime, response.generator), dhStringParameterToBuffer(response.pubKey), dhStringParameterToBuffer(response.signaturePubKey));
     thread.kill();
-  }).on('error', (err)=>{
+  }).on('error', (err) => {
     console.error(err);
-  }).on('exit', function() {
-    console.log('Worker has been terminated.');
   });
 };
 

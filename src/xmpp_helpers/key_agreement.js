@@ -11,7 +11,7 @@ const { ParticipantStatus } = require('./chatroom_info');
  * @param {Function} sendMessageCallback The callback for sending messages
  */
 const createKeyMessage = (participant, dh, chatroomJid, sendMessageCallback) => {
-  console.log(typeof dh.getPrime, typeof dh.getGenerator );
+  console.log(participant.pubKey, participant.signatureKey);
   const chatroom = jid(chatroomJid).bare().toString();
   const message = xml('message', { to: chatroom, from: participant.jid, type: 'groupchat' });
   const extention = xml('x', { xmlns: 'http://pcmagas.tk/gkePlusp#intiator_key' });

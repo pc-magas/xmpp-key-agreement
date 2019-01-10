@@ -1,7 +1,5 @@
 const { jid } = require('@xmpp/client');
 const _ = require('underscore');
-// const { requireTaskPool } = require('electron-remote');
-// const cryptoHelpers = requireTaskPool(require.resolve('../keygen_helpers'));
 const cryptoHelpers = require('../keygen_helpers');
 
 const ParticipantStatus = { INVITATION_PENDING: 'INVITATION_PENDING', JOINED: 'JOINED', KEYS_DEFINED: 'KEYS_DEFINED' };
@@ -339,6 +337,35 @@ function ChatRoomStatus() {
    */
   this.iterateSorted = (chatroom, callback) => {
     iterateListSorted(chatrooms[chatroom].friends, 'jid', callback);
+  };
+
+  const getPreviousNext = (listSorted, jid, callback) => {
+    const index = _.findIndex(listSorted, friend => friend.jid === jid);
+    
+    if (index >= 0) {
+      process.nextTick(() => {
+        const previousKeyVal = previousKey(index, listSorted.length);
+        const nextKeyVal = nextKey(index, listSorted.length);
+        callback(listSorted[index], listSorted[previousKeyVal], listSorted[nextKeyVal]);
+      });
+    }
+  };
+
+  this.keyGenHandler = (chatroom, jid, callback) => {
+    const dh = chatrooms[chatroom].dh;
+    const listSorted = _.sortBy(chatrooms[chatroom].friends, 'jid');
+    const allParticipantsHaveKeys = _.reduce(listSorted, (memo, friend) => memo && friend.status === ParticipantStatus.KEYS_DEFINED, true);
+    if(allParticipantsHaveKeys) {
+      const uid = _.reduce(listSorted, (memo, friend) => { memo + ',' + friend.uidPart }, '');
+      getPreviousNext(listSorted, jid, (current, previous, next) => {
+        const zPrevious = cryptoHelpers.hashData(dh.computeSecret(previous.pubKey), uid);
+        const zNext = cryptoHelpers.hashData(dh.computeSecret(next.pubKey), uid);
+        cryptoHelpers.xorBuffers([zPrevious, zNext], (value) => {
+          current.z = value;
+
+        });
+      });
+    }
   };
 
   /**

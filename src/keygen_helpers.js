@@ -5,6 +5,7 @@
 const _ = require('underscore');
 const fill = require('lodash.fill');
 const crypto = require('crypto');
+const spawn = require('threads').spawn;
 
 /**
  * If an array is not defined generates a new array with predefined values
@@ -81,17 +82,63 @@ const dhStringParameterToBuffer = (parameter) => {
  * @param {Integer} g The generator for Diffie Hellman Key Exchange
  */
 const createSelfKey = (p, g, callback) => {
-  let dh = null;
 
-  if (p && g) {
-    dh = crypto.createDiffieHellman(dhStringParameterToBuffer(p), dhStringParameterToBuffer(g));
-  } else {
-    dh = crypto.createDiffieHellman(2048);
-  }
-  const pubKey = dh.generateKeys();
-  const signaturePubKey = dh.generateKeys();
-  callback(dh, pubKey, signaturePubKey);
+  const thread = spawn(function(input, done) {
+    const cryptot = require('crypto');
+    console.log(input);
+    const pVal = input.p;
+    const gVal = input.g;
+    let dh = null;
+    
+    if (pVal && gVal) {
+      dh = cryptot.createDiffieHellman(pVal, gVal);
+    } else {
+      dh = cryptot.createDiffieHellman(2048);
+    }
+
+    const pubKey = dh.generateKeys();
+    const signaturePubKey = dh.generateKeys();
+    done({ prime: dh.getPrime().toString('hex'), generator: dh.getGenerator().toString('hex'), pubKey, signaturePubKey});
+  });
+
+  return thread.send({p,g}).on('message', (response) => {
+    callback( crypto.createDiffieHellman(response.prime, response.generator), response.pubKey, response.signaturePubKey);
+    thread.kill();
+  }).on('error', (err)=>{
+    console.error(err);
+  }).on('exit', function() {
+    console.log('Worker has been terminated.');
+  });
+};
+
+/**
+ * Perform a sha256 data hashing.
+ * @param {Buffer} data 
+ */
+const hashData = (data, suid) => {
+  const hash = crypto.createHash('sha256');
+  hash.update(data.toString('hex') + ',' + suid);
+  return hash.digest();
+};
+
+/**
+ * Signing a Message for group Key Agreement.
+ * @param {String} nick 
+ * @param {Buffer} z 
+ * @param {String} uid 
+ * @param {Buffer} signatureKey 
+ */
+const sign = (nick, z, uid, signatureKey) => {
+  const signatureMechanism = crypto.createSign('SHA-256');
+  signatureMechanism.write(nick);
+  signatureMechanism.write(z.toString('hex'));
+  signatureMechanism.write(uid);
+  signatureMechanism.end();
+
+  return signatureMechanism.sign(signatureKey, 'hex');
 };
 
 module.exports.createSelfKey = createSelfKey;
 module.exports.xorBuffers = xorBuffers;
+module.exports.hashData = hashData;
+module.exports.sign = sign;

@@ -11,6 +11,7 @@ const { ParticipantStatus } = require('./chatroom_info');
  * @param {Function} sendMessageCallback The callback for sending messages
  */
 const createKeyMessage = (participant, dh, chatroomJid, sendMessageCallback) => {
+  console.log(typeof dh.getPrime, typeof dh.getGenerator );
   const chatroom = jid(chatroomJid).bare().toString();
   const message = xml('message', { to: chatroom, from: participant.jid, type: 'groupchat' });
   const extention = xml('x', { xmlns: 'http://pcmagas.tk/gkePlusp#intiator_key' });
@@ -60,21 +61,22 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
     const pubKey = keyFetch.findtext('key[@type="public"]');
     const signatureKey = keyFetch.findtext('key[@type="signature"]');
 
-    console.log('Generating Keys', stanza.attrs.to );
     ChatroomWithParticipants.geneRateKeysUponReceival(chatroom, stanza.attrs.to, p, g, (friend, chatroomObj) => {
       if(_.has(chatroomObj,'keyMessageSent') && chatroomObj.keyMessageSent) return;
       createKeyMessage(friend, chatroomObj.dh, chatroomFullJid.bare().toString(), sendMessageCallback);
       chatroomObj.keyMessageSent = true;
     });
     
-    console.log(pubKey, signatureKey);
     ChatroomWithParticipants.setParticipantThaisIsNotAChatroomCreatorItsKeys(chatroom, nick, pubKey, signatureKey);
+    // @todo make it smoother by removing this christmas tree of callbacks.
+    // I kept it in order to deliver it sooner.
     ChatroomWithParticipants.getParticipantJidByNick(chatroom, nick, (jid) => {
       ChatroomWithParticipants.setParticipantStatus( chatroom, jid, ParticipantStatus.KEYS_DEFINED, () => {
-        console.log('KeyGen Second Phase');
+        ChatroomWithParticipants.getPreviousNext(chatroom, jid, (current, previous, next) => {
+          console.log(current, previous, next);
+        });
       });
     });
-    console.log('Handling Key Message');
   };
 }
 

@@ -70,16 +70,11 @@ const xorBuffers = (buffers, callback, bytesReadPerBuffer = null, canReadStatus 
   return process.nextTick(() => xorBuffers(buffers, callback, immutableBytesReadPerBuffer, immutableCanReadStatus, immutableXoredValue));
 };
 
-
-const dhStringParameterToBuffer = (parameter) => {
-  if (_.isString(parameter)) return Buffer.from(parameter, 'hex');
-  return parameter;
-};
-
 /**
  * Generate the keys and the diffie hellman key agreement object.
  * @param {Integer} p The prime for Diffie Hellman Key Generation
  * @param {Integer} g The generator for Diffie Hellman Key Exchange
+ * @param {Function} callback The callback in order to provide the keys and the diffie-hellman Object.
  */
 const createSelfKey = (p, g, callback) => {
 

@@ -2,7 +2,7 @@ const { jid } = require('@xmpp/client');
 const _ = require('underscore');
 const cryptoHelpers = require('../keygen_helpers');
 
-const ParticipantStatus = { INVITATION_PENDING: 'INVITATION_PENDING', JOINED: 'JOINED', KEYS_DEFINED: 'KEYS_DEFINED' };
+const ParticipantStatus = { INVITATION_PENDING: 'INVITATION_PENDING', JOINED: 'JOINED', KEYS_DEFINED: 'KEYS_DEFINED', GENERATING_KEYS: 'GENERATING_KEYS' };
 
 /**
  * Return the previous key from a given numerical key
@@ -182,7 +182,7 @@ function ChatRoomStatus() {
    * @param {Object} friend The friend to set the cryptographic values.
    * @param {*} cryptoValues The cryptographic values.
    */
-  const setCryptographicKeys = (friend, pubKey,  signaturePubKey, signaturePrivKey) => {
+  const setCryptographicKeys = (friend, pubKey, signaturePubKey, signaturePrivKey) => {
     friend.pubKey = pubKey;
     friend.signatureKey = signaturePubKey;
     friend.signaturePrivKey = signaturePrivKey;
@@ -238,7 +238,9 @@ function ChatRoomStatus() {
    */
   this.geneRateKeysUponReceival = (chatroom, jid, p, g, callback) => {
     processFriendByJid(chatroom, jid, (friend, chatroomObj) => {
+      if( friend.status === ParticipantStatus.GENERATING_KEYS) return;
       if (_.has(friend, 'pubKey') && _.has(friend, 'signatureKey')) return process.nextTick(() => callback(friend, chatroomObj));
+      friend.status = ParticipantStatus.GENERATING_KEYS;
       process.nextTick(() => cryptoHelpers.createSelfKey(p, g, (dh, pubKey, signatureKey, signaturePrivateKey) => {
         handleKeyGeneration(dh, pubKey, signatureKey, signaturePrivateKey, friend, chatroomObj, callback);
       }));
@@ -264,9 +266,9 @@ function ChatRoomStatus() {
     }
   };
 
-  this.getParticipantJidByNick = (chatroom, nick, callback) => {
+  this.getParticipantByNick = (chatroom, nick, callback) => {
     process.nextTick(() => processFriendByNick(chatroom, nick, (friend) => {
-      callback(friend.jid);
+      callback(friend);
     }));
   };
 
@@ -342,7 +344,7 @@ function ChatRoomStatus() {
 
   const getPreviousNext = (listSorted, jid, callback) => {
     const index = _.findIndex(listSorted, friend => friend.jid === jid);
-    
+
     if (index >= 0) {
       process.nextTick(() => {
         const previousKeyVal = previousKey(index, listSorted.length);
@@ -352,18 +354,28 @@ function ChatRoomStatus() {
     }
   };
 
+  /**
+   * @param {String} chatroom The chatroom that we want to create the key
+   * @param {String} jid The jid of the received message
+   * @param {Function} callback Function to send the data
+   */
   this.keyGenHandler = (chatroom, jid, callback) => {
+    console.log("Key Handler called");
     const dh = chatrooms[chatroom].dh;
     const listSorted = _.sortBy(chatrooms[chatroom].friends, 'jid');
     const allParticipantsHaveKeys = _.reduce(listSorted, (memo, friend) => memo && friend.status === ParticipantStatus.KEYS_DEFINED, true);
-    if(allParticipantsHaveKeys) {
-      const uid = _.reduce(listSorted, (memo, friend) => { memo + ',' + friend.uidPart }, '');
+    console.log(allParticipantsHaveKeys, chatroom, jid);
+    if (allParticipantsHaveKeys) {
+      const uid = _.reduce(listSorted, (memo, friend) => { `${memo},${friend.uidPart}`; }, '');
+      console.log('uid');
       getPreviousNext(listSorted, jid, (current, previous, next) => {
         const zPrevious = cryptoHelpers.hashData(dh.computeSecret(previous.pubKey), uid);
         const zNext = cryptoHelpers.hashData(dh.computeSecret(next.pubKey), uid);
         cryptoHelpers.xorBuffers([zPrevious, zNext], (value) => {
           current.z = value;
-
+          current.zPrevious = zPrevious;
+          current.signature = cryptoHelpers.sign(nick, current.z, uid, current.signaturePrivKey);
+          callback(current);
         });
       });
     }

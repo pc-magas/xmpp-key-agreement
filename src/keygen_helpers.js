@@ -87,11 +87,11 @@ const createSelfKey = (p, g, callback) => {
     const { createDiffieHellman } = require('crypto');
     const keypair = require('keypair');
     const pVal = input.p;
-    const gVal = input.g;
+    const gVal = input.g
     let dh = null;
-    console.log(pVal, gVal);
+
     if (pVal && gVal) {
-      dh = createDiffieHellman(Buffer.from(pVal, 'hex'), Buffer.from(gVal,'hex'));
+      dh = createDiffieHellman(pVal, 'hex', gVal,'hex');
     } else {
       console.log('Generating Diffie Hellman');
       dh = createDiffieHellman(2048);
@@ -113,9 +113,9 @@ const createSelfKey = (p, g, callback) => {
     });
   });
 
-  return thread.send({ p, g }).on('message', (response) => {
+  return thread.send({p,g}).on('message', (response) => {
     // Recreating Diffie Hellman Object because I cannot pass aroutnd through a threaded function
-    const dh = crypto.createDiffieHellman(response.prime, response.generator);
+    const dh = crypto.createDiffieHellman(dhStringParameterToBuffer(response.prime), dhStringParameterToBuffer(response.generator));
     dh.setPublicKey(response.pubKey);
     dh.setPrivateKey(response.privKey);
     const pubkey = dhStringParameterToBuffer(response.pubKey);
@@ -145,7 +145,7 @@ const hashData = (data, suid) => {
  * @param {Buffer} signatureKey
  */
 const sign = (nick, z, uid, signatureKey) => {
-  const signatureMechanism = crypto.createSign('SHA-256');
+  const signatureMechanism = crypto.createSign('RSA-SHA256');
   signatureMechanism.write(nick);
   signatureMechanism.write(z.toString('hex'));
   signatureMechanism.write(uid);
@@ -154,7 +154,28 @@ const sign = (nick, z, uid, signatureKey) => {
   return signatureMechanism.sign(signatureKey, 'hex');
 };
 
+/**
+ * Verifies a received keypair message.
+ * @param {string} nick 
+ * @param {string} z 
+ * @param {string} uid 
+ * @param {string} verificationKey 
+ * @param {string} signature
+ * @return {Boolean}
+ */
+const verify = (nick, z, uid, signature, verificationKey) => {
+  const verificationMechanism = crypto.createVerify('RSA-SHA256');
+  verificationMechanism.write(nick);
+  verificationMechanism.write(z.toString('hex'));
+  verificationMechanism.write(uid);
+  verificationMechanism.end();
+
+  return verificationMechanism.verify(verificationKey, signature, 'hex');
+};
+
 module.exports.createSelfKey = createSelfKey;
 module.exports.xorBuffers = xorBuffers;
 module.exports.hashData = hashData;
 module.exports.sign = sign;
+module.exports.verify = verify;
+

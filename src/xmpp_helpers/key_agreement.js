@@ -72,11 +72,9 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
     // @todo make it smoother by removing this christmas tree of callbacks.
     // I kept it in order to deliver it sooner.
     ChatroomWithParticipants.getParticipantJidByNick(chatroom, nick, (jid) => {
-      ChatroomWithParticipants.setParticipantStatus( chatroom, jid, ParticipantStatus.KEYS_DEFINED, () => {
-        ChatroomWithParticipants.getPreviousNext(chatroom, jid, (current, previous, next) => {
-          console.log(current, previous, next);
-        });
-      });
+      // ChatroomWithParticipants.setParticipantStatus( chatroom, jid, ParticipantStatus.KEYS_DEFINED, () => {
+       console.log('To be continues in a more efficient way');
+      // });
     });
   };
 }

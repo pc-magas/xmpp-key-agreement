@@ -113,7 +113,7 @@ const createSelfKey = (p, g, callback) => {
     });
   });
 
-  return thread.send({p,g}).on('message', (response) => {
+  return thread.send({p, g}).on('message', (response) => {
     // Recreating Diffie Hellman Object because I cannot pass aroutnd through a threaded function
     const dh = crypto.createDiffieHellman(dhStringParameterToBuffer(response.prime), dhStringParameterToBuffer(response.generator));
     dh.setPublicKey(response.pubKey);

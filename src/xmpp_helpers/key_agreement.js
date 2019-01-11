@@ -41,7 +41,6 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
   };
 
   self.onKeyMessageReceival = (stanza, webContents) => {
-    console.log('Handle');
     if (!stanza.is('message')) return false;
     if (ChatroomWithParticipants.isSameUserFromUserJid(stanza.attrs.to, stanza.attrs.from)) return false; // Ignore messages send from herself.
     const extention = stanza.getChild('body').getChild('x');
@@ -66,15 +65,18 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
       if(_.has(chatroomObj,'keyMessageSent') && chatroomObj.keyMessageSent) return;
       createKeyMessage(friend, chatroomObj.dh, chatroomFullJid.bare().toString(), sendMessageCallback);
       chatroomObj.keyMessageSent = true;
+
+      ChatroomWithParticipants.setParticipantThaisIsNotAChatroomCreatorItsKeys(chatroom, nick, pubKey, signatureKey, () => {
+        ChatroomWithParticipants.keyGenHandler(chatroom, nick, (friend) => {
+          console.log("Friend", friend);
+        });
+      });
     });
-    
-    ChatroomWithParticipants.setParticipantThaisIsNotAChatroomCreatorItsKeys(chatroom, nick, pubKey, signatureKey);
-    // @todo make it smoother by removing this christmas tree of callbacks.
-    // I kept it in order to deliver it sooner.
-    ChatroomWithParticipants.getParticipantJidByNick(chatroom, nick, (jid) => {
-      // ChatroomWithParticipants.setParticipantStatus( chatroom, jid, ParticipantStatus.KEYS_DEFINED, () => {
-       console.log('To be continues in a more efficient way');
-      // });
+
+    ChatroomWithParticipants.setParticipantThaisIsNotAChatroomCreatorItsKeys(chatroom, nick, pubKey, signatureKey, () => {
+      ChatroomWithParticipants.keyGenHandler(chatroom, nick, (friend) => {
+        console.log("Friend", friend);
+      });
     });
   };
 }

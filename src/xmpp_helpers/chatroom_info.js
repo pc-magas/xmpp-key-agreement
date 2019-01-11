@@ -222,9 +222,10 @@ function ChatRoomStatus() {
    * @param {String} pubKeyHex A string containing the key in Hexadimal form.
    * @param {String} signatureKeyHex A string containing the signature key in hexadimal form.
    */
-  this.setParticipantThaisIsNotAChatroomCreatorItsKeys = (chatroom, nick, pubKeyHex, signatureKeyHex) => {
+  this.setParticipantThaisIsNotAChatroomCreatorItsKeys = (chatroom, nick, pubKeyHex, signatureKeyHex, callback) => {
     processFriendByNick(chatroom, nick, (friend) => {
       setCryptographicKeys(friend, Buffer.from(pubKeyHex, 'hex'), Buffer.from(signatureKeyHex, 'hex'));
+      callback();
     });
   };
 
@@ -359,15 +360,15 @@ function ChatRoomStatus() {
    * @param {String} jid The jid of the received message
    * @param {Function} callback Function to send the data
    */
-  this.keyGenHandler = (chatroom, jid, callback) => {
+  this.keyGenHandler = (chatroom, nick, callback) => {
     console.log("Key Handler called");
     const dh = chatrooms[chatroom].dh;
-    const listSorted = _.sortBy(chatrooms[chatroom].friends, 'jid');
+    const listSorted = _.sortBy(chatrooms[chatroom].friends, 'nick');
     const allParticipantsHaveKeys = _.reduce(listSorted, (memo, friend) => memo && friend.status === ParticipantStatus.KEYS_DEFINED, true);
-    console.log(allParticipantsHaveKeys, chatroom, jid);
+
     if (allParticipantsHaveKeys) {
-      const uid = _.reduce(listSorted, (memo, friend) => { `${memo},${friend.uidPart}`; }, '');
-      console.log('uid');
+      const uid = _.reduce(listSorted, (memo, friend) => { return `${memo},${friend.uidPart}`; }, '');
+      console.log(uid);
       getPreviousNext(listSorted, jid, (current, previous, next) => {
         const zPrevious = cryptoHelpers.hashData(dh.computeSecret(previous.pubKey), uid);
         const zNext = cryptoHelpers.hashData(dh.computeSecret(next.pubKey), uid);

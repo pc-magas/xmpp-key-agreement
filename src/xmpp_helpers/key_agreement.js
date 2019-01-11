@@ -15,6 +15,7 @@ const createKeyMessage = (participant, dh, chatroomJid, sendMessageCallback) => 
   const chatroom = jid(chatroomJid).bare().toString();
   const message = xml('message', { to: chatroom, from: participant.jid, type: 'groupchat' });
   const extention = xml('x', { xmlns: 'http://pcmagas.tk/gkePlusp#intiator_key' });
+  console.log(dh.getGenerator());
   extention.append(xml('p', {}, dh.getPrime().toString('hex')));
   extention.append(xml('g', {}, dh.getGenerator().toString('hex')));
   extention.append(xml('key', { type: 'public' }, participant.pubKey.toString('hex')));  

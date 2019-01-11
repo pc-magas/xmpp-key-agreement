@@ -199,8 +199,7 @@ function ChatRoomStatus() {
   const handleKeyGeneration = (dh, pubKey, signaturePubKey, signaturePrivKey, friend, chatroomObj, callback) => {
     process.nextTick(() => {
       chatroomObj.dh = dh;
-
-      setCryptographicKeys(friend, pubKey,  signaturePubKey, signaturePrivKey);
+      setCryptographicKeys(friend, pubKey, signaturePubKey, signaturePrivKey);
       callback(friend, chatroomObj);
     });
   };
@@ -212,7 +211,7 @@ function ChatRoomStatus() {
    */
   this.generateCreatorKeys = (chatroom, callback) => this.processCreator(chatroom, (friend, index, chatroomObj) => {
     cryptoHelpers.createSelfKey(null, null, (dh, pubKey, signatureKey, signaturePrivKey) => {
-      handleKeyGeneration(dh, pubKey, signaturePubKey, signaturePrivKey, friend, chatroomObj, callback);
+      handleKeyGeneration(dh, pubKey, signatureKey, signaturePrivKey, friend, chatroomObj, callback);
     });
   });
 
@@ -240,8 +239,8 @@ function ChatRoomStatus() {
   this.geneRateKeysUponReceival = (chatroom, jid, p, g, callback) => {
     processFriendByJid(chatroom, jid, (friend, chatroomObj) => {
       if (_.has(friend, 'pubKey') && _.has(friend, 'signatureKey')) return process.nextTick(() => callback(friend, chatroomObj));
-      process.nextTick(() => cryptoHelpers.createSelfKey(p, g, (dh, pubKey, signatureKey) => {
-        handleKeyGeneration(dh, pubKey, signatureKey, friend, chatroomObj, callback);
+      process.nextTick(() => cryptoHelpers.createSelfKey(p, g, (dh, pubKey, signatureKey, signaturePrivateKey) => {
+        handleKeyGeneration(dh, pubKey, signatureKey, signaturePrivateKey, friend, chatroomObj, callback);
       }));
     });
   };

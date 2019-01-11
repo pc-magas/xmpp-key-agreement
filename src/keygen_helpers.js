@@ -83,42 +83,43 @@ const dhStringParameterToBuffer = (parameter) => {
  * @param {Function} callback The callback in order to provide the keys and the diffie-hellman Object.
  */
 const createSelfKey = (p, g, callback) => {
-
-  const thread = spawn(function(input, done) {
-    const {createDiffieHellman} = require('crypto');
+  const thread = spawn((input, done) => {
+    const { createDiffieHellman } = require('crypto');
     const keypair = require('keypair');
     const pVal = input.p;
     const gVal = input.g;
     let dh = null;
-    
+    console.log(pVal, gVal);
     if (pVal && gVal) {
-      dh = createDiffieHellman(pVal, gVal);
+      dh = createDiffieHellman(Buffer.from(pVal, 'hex'), Buffer.from(gVal,'hex'));
     } else {
-      console.log("Generating Diffie Hellman");
+      console.log('Generating Diffie Hellman');
       dh = createDiffieHellman(2048);
     }
 
     console.log('Generating Agreement Keys');
-    const pubKey = dh.generateKeys();
+    const pubKey = dh.generateKeys('hex');
 
-    console.log("Generating Signature Keys");
-    const keys = keypair();
-    
-    done({ 
-      prime: dh.getPrime().toString('hex'), 
-      generator: dh.getGenerator().toString('hex'), 
-      pubKey: pubKey.toString('hex'), 
-      signaturePubKey: keys.public.toString('hex'),
-      signaturePrivateKey: keys.public.toString('hex')
+    console.log('Generating Signature Keys');
+    const sigKeys = keypair();
+
+    done({
+      prime: dh.getPrime().toString('hex'),
+      generator: dh.getGenerator().toString('hex'),
+      pubKey,
+      privKey: dh.getPrivateKey('hex'),
+      signaturePubKey: sigKeys.public,
+      signaturePrivateKey: sigKeys.private,
     });
-    
   });
 
-  return thread.send({p,g}).on('message', (response) => {
-    callback( crypto.createDiffieHellman(response.prime, response.generator), 
-        dhStringParameterToBuffer(response.pubKey), 
-        dhStringParameterToBuffer(response.signaturePubKey),
-        response.signaturePrivateKey);
+  return thread.send({ p, g }).on('message', (response) => {
+    // Recreating Diffie Hellman Object because I cannot pass aroutnd through a threaded function
+    const dh = crypto.createDiffieHellman(response.prime, response.generator);
+    dh.setPublicKey(response.pubKey);
+    dh.setPrivateKey(response.privKey);
+    const pubkey = dhStringParameterToBuffer(response.pubKey);
+    callback(dh, pubkey, response.signaturePubKey, response.signaturePrivateKey);
     thread.kill();
   }).on('error', (err) => {
     console.error(err);
@@ -128,20 +129,20 @@ const createSelfKey = (p, g, callback) => {
 
 /**
  * Perform a sha256 data hashing.
- * @param {Buffer} data 
+ * @param {Buffer} data
  */
 const hashData = (data, suid) => {
   const hash = crypto.createHash('sha256');
-  hash.update(data.toString('hex') + ',' + suid);
+  hash.update(`${data.toString('hex')},${suid}`);
   return hash.digest();
 };
 
 /**
  * Signing a Message for group Key Agreement.
- * @param {String} nick 
- * @param {Buffer} z 
- * @param {String} uid 
- * @param {Buffer} signatureKey 
+ * @param {String} nick
+ * @param {Buffer} z
+ * @param {String} uid
+ * @param {Buffer} signatureKey
  */
 const sign = (nick, z, uid, signatureKey) => {
   const signatureMechanism = crypto.createSign('SHA-256');

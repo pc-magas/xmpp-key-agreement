@@ -343,9 +343,9 @@ function ChatRoomStatus() {
     iterateListSorted(chatrooms[chatroom].friends, 'jid', callback);
   };
 
-  const getPreviousNext = (listSorted, jid, callback) => {
-    const index = _.findIndex(listSorted, friend => friend.jid === jid);
-
+  const getPreviousNext = (listSorted, nick, callback) => {
+    const index = _.findIndex(listSorted, friend => friend.nick === nick);
+    
     if (index >= 0) {
       process.nextTick(() => {
         const previousKeyVal = previousKey(index, listSorted.length);
@@ -367,17 +367,24 @@ function ChatRoomStatus() {
     const allParticipantsHaveKeys = _.reduce(listSorted, (memo, friend) => memo && friend.status === ParticipantStatus.KEYS_DEFINED, true);
 
     if (allParticipantsHaveKeys) {
-      const uid = _.reduce(listSorted, (memo, friend) => { return `${memo},${friend.uidPart}`; }, '');
-      console.log(uid);
-      getPreviousNext(listSorted, jid, (current, previous, next) => {
+      const uid = _.reduce(listSorted, (memo, friend) => { return memo+friend.uidPart; }, '');
+      console.log('UID', uid);
+      getPreviousNext(listSorted, nick, (current, previous, next) => {
+        console.log(current, previous, next);
         const zPrevious = cryptoHelpers.hashData(dh.computeSecret(previous.pubKey), uid);
         const zNext = cryptoHelpers.hashData(dh.computeSecret(next.pubKey), uid);
-        cryptoHelpers.xorBuffers([zPrevious, zNext], (value) => {
-          current.z = value;
-          current.zPrevious = zPrevious;
-          current.signature = cryptoHelpers.sign(nick, current.z, uid, current.signaturePrivKey);
-          callback(current);
-        });
+        console.log(zPrevious, zNext);
+        try {
+          cryptoHelpers.xorBuffers([zPrevious, zNext], (value) => {
+            console.log('Called', value, current);
+            current.z = value;
+            current.zPrevious = zPrevious;
+            current.signature = cryptoHelpers.sign(nick, current.z, uid, current.signaturePrivKey);
+            callback(current);
+          });
+        } catch(e) {
+          console.error(e);
+        }
       });
     }
   };

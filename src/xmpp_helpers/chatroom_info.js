@@ -343,9 +343,9 @@ function ChatRoomStatus() {
     iterateListSorted(chatrooms[chatroom].friends, 'jid', callback);
   };
 
-  const getPreviousNext = (listSorted, nick, callback) => {
-    const index = _.findIndex(listSorted, friend => friend.nick === nick);
-    
+  const getPreviousNext = (listSorted, participantjid, callback) => {
+    console.log(participantjid);
+    const index = _.findIndex(listSorted, friend => friend.jid === participantjid);
     if (index >= 0) {
       process.nextTick(() => {
         const previousKeyVal = previousKey(index, listSorted.length);
@@ -360,27 +360,25 @@ function ChatRoomStatus() {
    * @param {String} jid The jid of the received message
    * @param {Function} callback Function to send the data
    */
-  this.keyGenHandler = (chatroom, nick, callback) => {
-    console.log("Key Handler called");
+  this.keyGenHandler = (chatroom, participantjid, callback) => {
+    const nakedJid = participantjid;
     const dh = chatrooms[chatroom].dh;
     const listSorted = _.sortBy(chatrooms[chatroom].friends, 'nick');
     const allParticipantsHaveKeys = _.reduce(listSorted, (memo, friend) => memo && friend.status === ParticipantStatus.KEYS_DEFINED, true);
 
     if (allParticipantsHaveKeys) {
       const uid = _.reduce(listSorted, (memo, friend) => { return memo+friend.uidPart; }, '');
-      console.log('UID', uid);
-      getPreviousNext(listSorted, nick, (current, previous, next) => {
+      getPreviousNext(listSorted, nakedJid, (current, previous, next) => {
         console.log(current, previous, next);
         const zPrevious = cryptoHelpers.hashData(dh.computeSecret(previous.pubKey), uid);
         const zNext = cryptoHelpers.hashData(dh.computeSecret(next.pubKey), uid);
-        console.log(zPrevious, zNext);
         try {
           cryptoHelpers.xorBuffers([zPrevious, zNext], (value) => {
-            console.log('Called', value, current);
+            console.log(current.signaturePrivKey, next.signaturePrivKey, previous.signaturePrivKey);
             current.z = value;
             current.zPrevious = zPrevious;
-            current.signature = cryptoHelpers.sign(nick, current.z, uid, current.signaturePrivKey);
-            callback(current);
+            current.signature = cryptoHelpers.sign(participantjid, current.z, uid, current.signaturePrivKey);
+            callback(current.z, uid, current.signature);
           });
         } catch(e) {
           console.error(e);

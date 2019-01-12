@@ -36,14 +36,13 @@ const createBufferfromValue = (buffer, value) => {
  * @param {Function} callback
  */
 const xorBuffers = (buffers, callback, bytesReadPerBuffer = null, canReadStatus = null, xoredValue = null) => {
-  console.log("Hello");
   if (!_.isFunction(callback)) throw new Error('Callback should be a function');
   const buffersListSize = _.size(buffers);
   if (buffersListSize === 0) return; // Do not waste resourses on recursion method calls and loops
 
   const immutableBytesReadPerBuffer = initArrayWithValue(bytesReadPerBuffer, buffersListSize, 0);
   const immutableCanReadStatus = initArrayWithValue(canReadStatus, buffersListSize, true);
-  console.log(immutableBytesReadPerBuffer);
+
   const value = _.reduce(buffers, (memo, buffer, key) => {
     try {
       if (immutableCanReadStatus[key]) {

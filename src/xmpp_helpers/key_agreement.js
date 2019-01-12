@@ -58,6 +58,7 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
 
     const pubKey = keyFetch.findtext('key[@type="public"]');
     const signatureKey = keyFetch.findtext('key[@type="signature"]');
+    const jidBare = jid(stanza.attrs.to).bare().toString();
 
     ChatroomWithParticipants.geneRateKeysUponReceival(chatroom, stanza.attrs.to, p, g, (friend, chatroomObj) => {
       if(_.has(chatroomObj,'keyMessageSent') && chatroomObj.keyMessageSent) return;
@@ -65,14 +66,14 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
       chatroomObj.keyMessageSent = true;
 
       ChatroomWithParticipants.setParticipantThaisIsNotAChatroomCreatorItsKeys(chatroom, nick, pubKey, signatureKey, () => {
-        ChatroomWithParticipants.keyGenHandler(chatroom, nick, (friend) => {
+        ChatroomWithParticipants.keyGenHandler(chatroom, jidBare, (friend) => {
           console.log("Friend", friend);
         });
       });
     });
 
     ChatroomWithParticipants.setParticipantThaisIsNotAChatroomCreatorItsKeys(chatroom, nick, pubKey, signatureKey, () => {
-      ChatroomWithParticipants.keyGenHandler(chatroom, nick, (friend) => {
+      ChatroomWithParticipants.keyGenHandler(chatroom, jidBare, (friend) => {
         console.log("Friend", friend);
       });
     });

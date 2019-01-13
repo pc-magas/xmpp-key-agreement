@@ -38,7 +38,8 @@ const sendKeyAgreementSecondPhaseMessage = (uid, z, signature, from, chatroomJid
   extention.append(xml('uid', {}, uid));
   extention.append(xml('z', {}, z.toString('hex')));
   extention.append(xml('signature', {}, signature));
-  message.append(extention);
+  const body = xml('body',{},extention)
+  message.append(body);
   sendMessageCallback(message);
 };
 
@@ -92,6 +93,32 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
         chatroom.keyAgreementParamsSent = true;
       });
     });
+  };
+
+  self.onPhaseReceival = (stanza, webContents) => {
+    if (!stanza.is('message')) return false;
+    if (ChatroomWithParticipants.isSameUserFromUserJid(stanza.attrs.to, stanza.attrs.from)) return false; // Ignore messages send from herself.
+    const extention = stanza.getChild('body').getChild('x');
+    if (!extention) return false;
+    if (!_.isString(extention.attrs.xmlns) || extention.attrs.xmlns !== 'http://pcmagas.tk/gkePlusp#second_phase') return false;
+
+    const chatroomFullJid = jid(stanza.attrs.from);
+    const nick = chatroomFullJid.getResource();
+    const chatroom = chatroomFullJid.getLocal();
+    const jidBare = jid(stanza.attrs.to).bare().toString();
+
+    console.log('Created Parameters', ChatroomWithParticipants.getChatroomMetadata(chatroom, 'keyMessageSent'));
+
+    if (!ChatroomWithParticipants.getChatroomMetadata(chatroom, 'keyMessageSent')) {
+      ChatroomWithParticipants.keyGenHandler(chatroom, jidBare, (z, uid, signature, chatroom) => {
+        sendKeyAgreementSecondPhaseMessage(uid, z, signature, jidBare, stanza.attrs.from, sendMessageCallback);
+        chatroom.keyAgreementParamsSent = true;
+        console.log('Sending parameters');
+        // Rest of Handling goes there
+      });
+    } else {
+      // Handle the params there
+    }
   };
 }
 

@@ -349,6 +349,12 @@ function ChatRoomStatus() {
     iterateListSorted(chatrooms[chatroom].friends, 'jid', callback);
   };
 
+  /**
+   * 
+   * @param {Array} listSorted 
+   * @param {String} participantjid 
+   * @param {Function} callback 
+   */
   const getPreviousNext = (listSorted, participantjid, callback) => {
     console.log(participantjid);
     const index = _.findIndex(listSorted, friend => friend.jid === participantjid);

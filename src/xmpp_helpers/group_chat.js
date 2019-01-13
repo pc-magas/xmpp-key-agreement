@@ -171,6 +171,8 @@ function ChatRoom(sendMessageFunction, serverUrl, ChatroomWithParticipants) {
       switch (extention.attrs.xmlns) {
         case 'http://pcmagas.tk/gkePlusp#intiator_key':
          return KeyAgreement.onKeyMessageReceival(stanza, webContents);
+        case 'http://pcmagas.tk/gkePlusp#second_phase':
+          return KeyAgreement.onPhaseReceival(stanza, webContents);
       }
     }
   };

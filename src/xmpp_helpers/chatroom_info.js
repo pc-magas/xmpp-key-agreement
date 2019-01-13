@@ -2,7 +2,13 @@ const { jid } = require('@xmpp/client');
 const _ = require('underscore');
 const cryptoHelpers = require('../keygen_helpers');
 
-const ParticipantStatus = { INVITATION_PENDING: 'INVITATION_PENDING', JOINED: 'JOINED', KEYS_DEFINED: 'KEYS_DEFINED', GENERATING_KEYS: 'GENERATING_KEYS' };
+const ParticipantStatus = { 
+  INVITATION_PENDING: 'INVITATION_PENDING', 
+  JOINED: 'JOINED', 
+  GENERATING_KEYS: 'GENERATING_KEYS',
+  KEYS_DEFINED: 'KEYS_DEFINED', 
+  PARAMETERS_CONFIGURED: 'PARAMETERS_CONFIGURED',
+};
 
 /**
  * Return the previous key from a given numerical key
@@ -369,16 +375,15 @@ function ChatRoomStatus() {
     if (allParticipantsHaveKeys) {
       const uid = _.reduce(listSorted, (memo, friend) => { return memo+friend.uidPart; }, '');
       getPreviousNext(listSorted, nakedJid, (current, previous, next) => {
-        console.log(current, previous, next);
         const zPrevious = cryptoHelpers.hashData(dh.computeSecret(previous.pubKey), uid);
         const zNext = cryptoHelpers.hashData(dh.computeSecret(next.pubKey), uid);
         try {
           cryptoHelpers.xorBuffers([zPrevious, zNext], (value) => {
-            console.log(current.signaturePrivKey, next.signaturePrivKey, previous.signaturePrivKey);
             current.z = value;
             current.zPrevious = zPrevious;
             current.signature = cryptoHelpers.sign(participantjid, current.z, uid, current.signaturePrivKey);
-            callback(current.z, uid, current.signature);
+            current.status = ParticipantStatus.PARAMETERS_CONFIGURED
+            callback(current.z, uid, current.signature, chatrooms[chatroom]);
           });
         } catch(e) {
           console.error(e);

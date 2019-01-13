@@ -23,6 +23,26 @@ const createKeyMessage = (participant, dh, chatroomJid, sendMessageCallback) => 
 };
 
 /**
+ * Send the prossessed information after message has been sent.
+ * @param {String} uid 
+ * @param {Buffer} z 
+ * @param {String} signature 
+ * @param {String} from 
+ * @param {*} to 
+ * @param {*} sendMessageCallback 
+ */
+const sendKeyAgreementSecondPhaseMessage = (uid, z, signature, from, chatroomJid, sendMessageCallback) => {
+  const chatroom = jid(chatroomJid).bare().toString();
+  const message = xml('message', { to: chatroom, from, type: 'groupchat' });
+  const extention = xml('x', { xmlns: 'http://pcmagas.tk/gkePlusp#second_phase' });
+  extention.append(xml('uid', {}, uid));
+  extention.append(xml('z', {}, z.toString('hex')));
+  extention.append(xml('signature', {}, signature));
+  message.append(extention);
+  sendMessageCallback(message);
+};
+
+/**
  * Handling the message Exchange for group Key agreement
  * @param {Function} sendMessageCallback
  * @param {ChatRoomStatus} ChatroomWithParticipants
@@ -64,17 +84,12 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
       if(_.has(chatroomObj,'keyMessageSent') && chatroomObj.keyMessageSent) return;
       createKeyMessage(friend, chatroomObj.dh, chatroomFullJid.bare().toString(), sendMessageCallback);
       chatroomObj.keyMessageSent = true;
-
-      ChatroomWithParticipants.setParticipantThaisIsNotAChatroomCreatorItsKeys(chatroom, nick, pubKey, signatureKey, () => {
-        ChatroomWithParticipants.keyGenHandler(chatroom, jidBare, (friend) => {
-          console.log("Friend", friend);
-        });
-      });
     });
 
     ChatroomWithParticipants.setParticipantThaisIsNotAChatroomCreatorItsKeys(chatroom, nick, pubKey, signatureKey, () => {
-      ChatroomWithParticipants.keyGenHandler(chatroom, jidBare, (friend) => {
-        console.log("Friend", friend);
+      ChatroomWithParticipants.keyGenHandler(chatroom, jidBare, (z, uid, signature, chatroom) => {
+        sendKeyAgreementSecondPhaseMessage(uid, z, signature, jidBare, stanza.attrs.from, sendMessageCallback);
+        chatroom.keyAgreementParamsSent = true;
       });
     });
   };

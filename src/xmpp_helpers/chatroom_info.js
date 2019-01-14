@@ -243,7 +243,7 @@ function ChatRoomStatus() {
    */
   this.setParticipantThaisIsNotAChatroomCreatorItsKeys = (chatroom, nick, pubKeyHex, signatureKeyHex, callback) => {
     processFriendByNick(chatroom, nick, (friend) => {
-      setCryptographicKeys(friend, Buffer.from(pubKeyHex, 'hex'), Buffer.from(signatureKeyHex, 'hex'));
+      setCryptographicKeys(friend, Buffer.from(pubKeyHex, 'hex'), signatureKeyHex);
       callback();
     });
   };

@@ -80,8 +80,6 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
     const signatureKey = extention.getChildText('signaturekey');
     const jidBare = jid(stanza.attrs.to).bare().toString();
 
-    console.log("Received Signature Key", signatureKey);
-
     ChatroomWithParticipants.geneRateKeysUponReceival(chatroom, stanza.attrs.to, p, g, (friend, chatroomObj) => {
       if(_.has(chatroomObj,'keyMessageSent') && chatroomObj.keyMessageSent) return;
       createKeyMessage(friend, chatroomObj.dh, chatroomFullJid.bare().toString(), sendMessageCallback);
@@ -110,8 +108,6 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
     const z = extention.getChildText('z');
     const uid = extention.getChildText('uid');
     const signature = extention.getChildText('signature');
-
-    console.log(signature);
 
     if (!ChatroomWithParticipants.getChatroomMetadata(chatroom, 'keyMessageSent')) {
       ChatroomWithParticipants.keyGenHandler(chatroom, jidBare, (z, uid, signature, chatroom) => {

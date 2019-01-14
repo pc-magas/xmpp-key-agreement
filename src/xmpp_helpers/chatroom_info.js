@@ -20,6 +20,7 @@ const ParticipantStatus = {
   GENERATING_KEYS: 'GENERATING_KEYS',
   KEYS_DEFINED: 'KEYS_DEFINED',
   PARAMETERS_CONFIGURED: 'PARAMETERS_CONFIGURED',
+  SIGNATURE_ABORTED: 'SIGNATURE_ABORTED',
 };
 
 /**
@@ -412,16 +413,19 @@ function ChatRoomStatus() {
   };
 
   this.setParamsFromSecondStep = (chatroom, nick, uid, z, signature, callback) => {
-    if (chatrooms[chatroom].uid !== uid) return callback(new Error('Uid is not valid'));
+    // if (chatrooms[chatroom].uid !== uid) return callback(new Error('Uid is not valid'));
     return this.getParticipantByNick(chatroom, nick, (friend) => {
-      console.log("Friend Public Key", friend.signatureKey);
-      if (!cryptoHelpers.verify(nick, z, uid, signature, friend.signatureKey)) return callback(new Error('Signature not Verified'));
+      if (!cryptoHelpers.verify(friend.jid, z, uid, signature, friend.signatureKey)) {
+        friend.status = ParticipantStatus.SIGNATURE_ABORTED;
+        return callback(new Error('Signature not Verified'));
+      } 
       friend.z = z;
       friend.uid = uid;
       friend.signature = signature;
       friend.status = ParticipantStatus.PARAMETERS_CONFIGURED;
+      console.log("Signature Verified");
       const allParticipansHaveSameStatus = _.reduce(chatrooms[chatroom].friends, (memo, friend) => memo && friend.status === ParticipantStatus.PARAMETERS_CONFIGURED, true);
-      if (allParticipansHaveSameStatus && _.isFunction(callback)) return callback(null,chatrooms[chatroom]);
+      if (allParticipansHaveSameStatus && _.isFunction(callback)) return callback(null, chatrooms[chatroom]);
     });
   };
 

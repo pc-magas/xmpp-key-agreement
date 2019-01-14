@@ -16,8 +16,8 @@ const createKeyMessage = (participant, dh, chatroomJid, sendMessageCallback) => 
   const extention = xml('x', { xmlns: 'http://pcmagas.tk/gkePlusp#intiator_key' });
   extention.append(xml('p', {}, dh.getPrime().toString('hex')));
   extention.append(xml('g', {}, dh.getGenerator().toString('hex')));
-  extention.append(xml('key', { type: 'public' }, participant.pubKey.toString('hex')));  
-  extention.append(xml('key', { type: 'signature' }, participant.signatureKey.toString('hex')));
+  extention.append(xml('encryptionkey', {}, participant.pubKey.toString('hex')));  
+  extention.append(xml('signaturekey', {}, participant.signatureKey.toString('hex')));
   message.append(xml('body', {}, extention));
   sendMessageCallback(message);
 };
@@ -38,7 +38,7 @@ const sendKeyAgreementSecondPhaseMessage = (uid, z, signature, from, chatroomJid
   extention.append(xml('uid', {}, uid));
   extention.append(xml('z', {}, z.toString('hex')));
   extention.append(xml('signature', {}, signature));
-  const body = xml('body',{},extention)
+  const body = xml('body', {}, extention)
   message.append(body);
   sendMessageCallback(message);
 };
@@ -75,12 +75,12 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
     const g = extention.getChildText('g');
 
     //Using elementtree because we can parse message better
-    const keyFetch = et.parse(extention.toString());
 
-    const pubKey = keyFetch.findtext('key[@type="public"]');
-    const signatureKey = keyFetch.findtext('key[@type="signature"]');
+    const pubKey = extention.getChildText('encryptionkey');
+    const signatureKey = extention.getChildText('signaturekey');
     const jidBare = jid(stanza.attrs.to).bare().toString();
 
+    console.log(signatureKey);
     ChatroomWithParticipants.geneRateKeysUponReceival(chatroom, stanza.attrs.to, p, g, (friend, chatroomObj) => {
       if(_.has(chatroomObj,'keyMessageSent') && chatroomObj.keyMessageSent) return;
       createKeyMessage(friend, chatroomObj.dh, chatroomFullJid.bare().toString(), sendMessageCallback);
@@ -106,18 +106,28 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
     const nick = chatroomFullJid.getResource();
     const chatroom = chatroomFullJid.getLocal();
     const jidBare = jid(stanza.attrs.to).bare().toString();
+    const z = extention.getChildText('z');
+    const uid = extention.getChildText('uid');
+    const signature = extention.getChildText('signature');
 
-    console.log('Created Parameters', ChatroomWithParticipants.getChatroomMetadata(chatroom, 'keyMessageSent'));
+    console.log(signature);
 
     if (!ChatroomWithParticipants.getChatroomMetadata(chatroom, 'keyMessageSent')) {
       ChatroomWithParticipants.keyGenHandler(chatroom, jidBare, (z, uid, signature, chatroom) => {
         sendKeyAgreementSecondPhaseMessage(uid, z, signature, jidBare, stanza.attrs.from, sendMessageCallback);
         chatroom.keyAgreementParamsSent = true;
         console.log('Sending parameters');
-        // Rest of Handling goes there
+        ChatroomWithParticipants.setParamsFromSecondStep(chatroom, nick, uid, z, signature, (error) => {
+          console.error(error);
+          console.log('For all participants parameters have been set');
+        });
       });
     } else {
       // Handle the params there
+      ChatroomWithParticipants.setParamsFromSecondStep(chatroom, nick, uid, z, signature, (error) => {
+        console.error(error);
+        console.log('For all participants parameters have been set');
+      });
     }
   };
 }

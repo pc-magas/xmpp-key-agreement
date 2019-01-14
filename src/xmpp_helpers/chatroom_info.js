@@ -1,12 +1,24 @@
+/**
+ * NOTICE: Please DO Refactor Thes piece of code it was written
+ * in a time of a hurry thus it ended up like a piece of sh***.
+ * 
+ * Recommended refactor tasks / requirements:
+ *  - Create a class for each participant:
+ *    - Each participant has jid, nick, signature private key, signature public key, diffie hellman private key, diffie hellman public key, z, signature.
+ *  - Create a class for chatroom:
+ *    - Also should have a method that checks is all participants have same status
+ *    - Function to search its participant by jid or a nickname
+ *    - Function to create the uid a string that has the following format: (nick|publicKey,...,nick|publicKey)
+ */
 const { jid } = require('@xmpp/client');
 const _ = require('underscore');
 const cryptoHelpers = require('../keygen_helpers');
 
-const ParticipantStatus = { 
-  INVITATION_PENDING: 'INVITATION_PENDING', 
-  JOINED: 'JOINED', 
+const ParticipantStatus = {
+  INVITATION_PENDING: 'INVITATION_PENDING',
+  JOINED: 'JOINED',
   GENERATING_KEYS: 'GENERATING_KEYS',
-  KEYS_DEFINED: 'KEYS_DEFINED', 
+  KEYS_DEFINED: 'KEYS_DEFINED',
   PARAMETERS_CONFIGURED: 'PARAMETERS_CONFIGURED',
 };
 
@@ -189,6 +201,7 @@ function ChatRoomStatus() {
    * @param {*} cryptoValues The cryptographic values.
    */
   const setCryptographicKeys = (friend, pubKey, signaturePubKey, signaturePrivKey) => {
+    console.log(signaturePubKey);
     friend.pubKey = pubKey;
     friend.signatureKey = signaturePubKey;
     friend.signaturePrivKey = signaturePrivKey;
@@ -245,7 +258,7 @@ function ChatRoomStatus() {
    */
   this.geneRateKeysUponReceival = (chatroom, jid, p, g, callback) => {
     processFriendByJid(chatroom, jid, (friend, chatroomObj) => {
-      if( friend.status === ParticipantStatus.GENERATING_KEYS) return;
+      if (friend.status === ParticipantStatus.GENERATING_KEYS) return;
       if (_.has(friend, 'pubKey') && _.has(friend, 'signatureKey')) return process.nextTick(() => callback(friend, chatroomObj));
       friend.status = ParticipantStatus.GENERATING_KEYS;
       process.nextTick(() => cryptoHelpers.createSelfKey(p, g, (dh, pubKey, signatureKey, signaturePrivateKey) => {
@@ -350,10 +363,9 @@ function ChatRoomStatus() {
   };
 
   /**
-   * 
-   * @param {Array} listSorted 
-   * @param {String} participantjid 
-   * @param {Function} callback 
+   * @param {Array} listSorted
+   * @param {String} participantjid
+   * @param {Function} callback
    */
   const getPreviousNext = (listSorted, participantjid, callback) => {
     console.log(participantjid);
@@ -379,7 +391,8 @@ function ChatRoomStatus() {
     const allParticipantsHaveKeys = _.reduce(listSorted, (memo, friend) => memo && friend.status === ParticipantStatus.KEYS_DEFINED, true);
 
     if (allParticipantsHaveKeys) {
-      const uid = _.reduce(listSorted, (memo, friend) => { return memo+friend.uidPart; }, '');
+      const uid = _.reduce(listSorted, (memo, friend) => memo + friend.uidPart, '');
+      this.setRoomMetadata(chatroom, 'uid', uid);
       getPreviousNext(listSorted, nakedJid, (current, previous, next) => {
         const zPrevious = cryptoHelpers.hashData(dh.computeSecret(previous.pubKey), uid);
         const zNext = cryptoHelpers.hashData(dh.computeSecret(next.pubKey), uid);
@@ -388,14 +401,28 @@ function ChatRoomStatus() {
             current.z = value;
             current.zPrevious = zPrevious;
             current.signature = cryptoHelpers.sign(participantjid, current.z, uid, current.signaturePrivKey);
-            current.status = ParticipantStatus.PARAMETERS_CONFIGURED
+            current.status = ParticipantStatus.PARAMETERS_CONFIGURED;
             callback(current.z, uid, current.signature, chatrooms[chatroom]);
           });
-        } catch(e) {
+        } catch (e) {
           console.error(e);
         }
       });
     }
+  };
+
+  this.setParamsFromSecondStep = (chatroom, nick, uid, z, signature, callback) => {
+    if (chatrooms[chatroom].uid !== uid) return callback(new Error('Uid is not valid'));
+    return this.getParticipantByNick(chatroom, nick, (friend) => {
+      console.log("Friend Public Key", friend.signatureKey);
+      if (!cryptoHelpers.verify(nick, z, uid, signature, friend.signatureKey)) return callback(new Error('Signature not Verified'));
+      friend.z = z;
+      friend.uid = uid;
+      friend.signature = signature;
+      friend.status = ParticipantStatus.PARAMETERS_CONFIGURED;
+      const allParticipansHaveSameStatus = _.reduce(chatrooms[chatroom].friends, (memo, friend) => memo && friend.status === ParticipantStatus.PARAMETERS_CONFIGURED, true);
+      if (allParticipansHaveSameStatus && _.isFunction(callback)) return callback(null,chatrooms[chatroom]);
+    });
   };
 
   /**

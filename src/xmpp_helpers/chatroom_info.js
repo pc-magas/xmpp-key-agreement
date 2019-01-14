@@ -420,11 +420,14 @@ function ChatRoomStatus() {
         return callback(new Error('Signature not Verified'));
       } 
       friend.z = z;
-      friend.uid = uid;
       friend.signature = signature;
       friend.status = ParticipantStatus.PARAMETERS_CONFIGURED;
       console.log("Signature Verified");
-      const allParticipansHaveSameStatus = _.reduce(chatrooms[chatroom].friends, (memo, friend) => memo && friend.status === ParticipantStatus.PARAMETERS_CONFIGURED, true);
+      const allParticipansHaveSameStatus = _.reduce(chatrooms[chatroom].friends, (memo, iteratedfriend) => {
+        console.log(iteratedfriend.status);
+       return memo && iteratedfriend.status === ParticipantStatus.PARAMETERS_CONFIGURED
+      }, true);
+      console.log("Signature Verified", allParticipansHaveSameStatus);
       if (allParticipansHaveSameStatus && _.isFunction(callback)) return callback(null, chatrooms[chatroom]);
     });
   };

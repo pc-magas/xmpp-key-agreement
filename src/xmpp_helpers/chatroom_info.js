@@ -202,7 +202,6 @@ function ChatRoomStatus() {
    * @param {*} cryptoValues The cryptographic values.
    */
   const setCryptographicKeys = (friend, pubKey, signaturePubKey, signaturePrivKey) => {
-    console.log(signaturePubKey);
     friend.pubKey = pubKey;
     friend.signatureKey = signaturePubKey;
     friend.signaturePrivKey = signaturePrivKey;
@@ -369,7 +368,6 @@ function ChatRoomStatus() {
    * @param {Function} callback
    */
   const getPreviousNext = (listSorted, participantjid, callback) => {
-    console.log(participantjid);
     const index = _.findIndex(listSorted, friend => friend.jid === participantjid);
     if (index >= 0) {
       process.nextTick(() => {
@@ -422,9 +420,8 @@ function ChatRoomStatus() {
       friend.z = z;
       friend.signature = signature;
       friend.status = ParticipantStatus.PARAMETERS_CONFIGURED;
-      console.log("Signature Verified");
       const allParticipansHaveSameStatus = _.reduce(chatrooms[chatroom].friends, (memo, iteratedfriend) => {
-        console.log(iteratedfriend.status);
+        console.log(iteratedfriend.jid, iteratedfriend.status);
        return memo && iteratedfriend.status === ParticipantStatus.PARAMETERS_CONFIGURED
       }, true);
       console.log("Signature Verified", allParticipansHaveSameStatus);

@@ -65,12 +65,13 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
     const extention = stanza.getChild('body').getChild('x');
     if (!extention) return false;
     if (!_.isString(extention.attrs.xmlns) || extention.attrs.xmlns !== 'http://pcmagas.tk/gkePlusp#intiator_key') return false;
-
     // Checking if the message provides p and g
     const chatroomFullJid = jid(stanza.attrs.from);
     const nick = chatroomFullJid.getResource();
     const chatroom = chatroomFullJid.getLocal();
-
+    
+    console.log(stanza.attrs.to, "Received Key message from", nick);
+    
     const p = extention.getChildText('p');
     const g = extention.getChildText('g');
 
@@ -84,6 +85,13 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
       if(_.has(chatroomObj,'keyMessageSent') && chatroomObj.keyMessageSent) return;
       createKeyMessage(friend, chatroomObj.dh, chatroomFullJid.bare().toString(), sendMessageCallback);
       chatroomObj.keyMessageSent = true;
+
+      ChatroomWithParticipants.setParticipantThaisIsNotAChatroomCreatorItsKeys(chatroom, nick, pubKey, signatureKey, () => {
+        ChatroomWithParticipants.keyGenHandler(chatroom, jidBare, (z, uid, signature, chatroom) => {
+          sendKeyAgreementSecondPhaseMessage(uid, z, signature, jidBare, stanza.attrs.from, sendMessageCallback);
+          chatroom.keyAgreementParamsSent = true;
+        });
+      });
     });
 
     ChatroomWithParticipants.setParticipantThaisIsNotAChatroomCreatorItsKeys(chatroom, nick, pubKey, signatureKey, () => {
@@ -109,8 +117,12 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
     const uid = extention.getChildText('uid');
     const signature = extention.getChildText('signature');
 
+    console.log(stanza.attrs.to, "Received PARAMS message from", nick);
+    console.log('Has Set Keys for parameters', ChatroomWithParticipants.getChatroomMetadata(chatroom, 'keyMessageSent'));
+
     if (!ChatroomWithParticipants.getChatroomMetadata(chatroom, 'keyMessageSent')) {
       ChatroomWithParticipants.keyGenHandler(chatroom, jidBare, (z, uid, signature, chatroom) => {
+        console.log(stanza.attrs.to, "Sending Keys when received PARAMS message");
         sendKeyAgreementSecondPhaseMessage(uid, z, signature, jidBare, stanza.attrs.from, sendMessageCallback);
         chatroom.keyAgreementParamsSent = true;
         console.log('Sending parameters');

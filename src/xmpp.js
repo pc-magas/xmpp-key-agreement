@@ -141,7 +141,7 @@ const handleRoster = (stanza, webContents) => {
     const query = stanza.getChild('query');
 
     if (!query) {
-      console.log('Iq not roster');
+      // console.log('Iq not roster');
       return false; // let other methogs handle other types of iq
     }
 
@@ -159,7 +159,7 @@ const handleRoster = (stanza, webContents) => {
               sendMessage(xml('presence', { to: element.attrs.jid, type: 'subscribe' }));
               break;
             case 'to':
-              console.log('Subscription to', element.attrs.jid);
+              // console.log('Subscription to', element.attrs.jid);
               roster.addFriend(group, element.attrs.jid, element.attrs.name);
               sendMessage(xml('presence', { to: element.attrs.jid, type: 'subscribed' }));
               break;
@@ -190,7 +190,7 @@ const pingReply = (stanza) => {
     const query = stanza.getChild('ping');
 
     if (!query || (typeof query.attrs !== 'undefined' && typeof query.attrs.xmlns !== 'undefined' && query.attrs.xmlns !== 'urn:xmpp:ping')) {
-      console.log('Iq not ping');
+      // console.log('Iq not ping');
       return false; // let other methogs handle other types of iq
     }
     const message = xml('iq', { to: stanza.attrs.from, type: 'result' });
@@ -305,14 +305,14 @@ const initXmpp = (xmpp, dialogsHelper, webContents) => {
     connectionCounter -= 1;
   });
 
-  if (process.env.NODE_ENV && process.env.NODE_ENV === 'dev') {
-    xmpp.on('input', (input) => {
-      console.debug('⮈', input);
-    });
-    xmpp.on('output', (output) => {
-      console.debug('⮊', output);
-    });
-  }
+  // if (process.env.NODE_ENV && process.env.NODE_ENV === 'dev') {
+  //   xmpp.on('input', (input) => {
+  //     console.debug('⮈', input);
+  //   });
+  //   xmpp.on('output', (output) => {
+  //     console.debug('⮊', output);
+  //   });
+  // }
 
   // We use then and catch for better error handling and for the process to run smoothly
   xmpp.start().then((s) => {
@@ -353,7 +353,7 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
   });
 
   ipcMain.on('isLogedIn', (event) => {
-    console.log(clientInstance);
+    // console.log(clientInstance);
     if (isLogedIn()) {
       event.returnValue = loginAddress.toString();
     } else {
@@ -366,12 +366,12 @@ module.exports = function XmppCli(mainWindow, ipcMain, dialogsHelper) {
   });
 
   ipcMain.on('acceptFriend', (event, friend) => {
-    console.log('Friend Accepted', friend);
+    // console.log('Friend Accepted', friend);
     sendMessage(xml('presence', { to: friend, type: 'subscribed' }));
   });
 
   ipcMain.on('rejectFriend', (event, friend) => {
-    console.log('Friend rejected', friend);
+    // console.log('Friend rejected', friend);
     sendMessage(xml('presence', { to: friend, type: 'unsubscribed' }));
   });
 

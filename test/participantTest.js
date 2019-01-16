@@ -6,7 +6,3 @@ Test.test('createItem', (t) => {
     t.equal(participant.getJid(), 'user@example.com');
     t.end();
 });
-
-Test.test('Participant has its keys', (t) => {
-    
-});

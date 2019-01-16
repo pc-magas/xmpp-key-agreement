@@ -421,11 +421,13 @@ function ChatRoomStatus() {
       friend.signature = signature;
       friend.status = ParticipantStatus.PARAMETERS_CONFIGURED;
       const allParticipansHaveSameStatus = _.reduce(chatrooms[chatroom].friends, (memo, iteratedfriend) => {
-        console.log(iteratedfriend.jid, iteratedfriend.status);
        return memo && iteratedfriend.status === ParticipantStatus.PARAMETERS_CONFIGURED
       }, true);
-      console.log("Signature Verified", allParticipansHaveSameStatus);
-      if (allParticipansHaveSameStatus && _.isFunction(callback)) return callback(null, chatrooms[chatroom]);
+      // console.log("Signature Verified", allParticipansHaveSameStatus);
+      if (allParticipansHaveSameStatus) {
+        // const buffers = _.map(chatrooms[chatroom].friends, (friend) => );
+        // cryptoHelpers.xoredBuffersAreZero([])
+      }
     });
   };
 

@@ -173,9 +173,16 @@ const verify = (nick, z, uid, signature, verificationKey) => {
   return verificationMechanism.verify(verificationKey, signature, 'hex');
 };
 
+const xoredBuffersAreZero = (buffers, callback) => {
+  xorBuffers(buffers, (value) => {
+    const zeroBuffer = Buffer.alloc(value.length, 0);
+    return callback(zeroBuffer.compare(value) === 0);
+  });
+};
+
 module.exports.createSelfKey = createSelfKey;
 module.exports.xorBuffers = xorBuffers;
 module.exports.hashData = hashData;
 module.exports.sign = sign;
 module.exports.verify = verify;
-
+module.exports.xoredBuffersAreZero = xoredBuffersAreZero;

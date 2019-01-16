@@ -86,6 +86,8 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
       createKeyMessage(friend, chatroomObj.dh, chatroomFullJid.bare().toString(), sendMessageCallback);
       chatroomObj.keyMessageSent = true;
 
+      // Placing duplicate code to shave time and fix a bug that each user does not send their key agreement params.
+      // Recommended refactor: Set a method that sends to each user their keys.
       ChatroomWithParticipants.setParticipantThaisIsNotAChatroomCreatorItsKeys(chatroom, nick, pubKey, signatureKey, () => {
         ChatroomWithParticipants.keyGenHandler(chatroom, jidBare, (z, uid, signature, chatroom) => {
           sendKeyAgreementSecondPhaseMessage(uid, z, signature, jidBare, stanza.attrs.from, sendMessageCallback);

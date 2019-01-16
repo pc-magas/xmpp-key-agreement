@@ -40,22 +40,25 @@ const xorBuffers = (buffers, callback, bytesReadPerBuffer = null, canReadStatus 
   const buffersListSize = _.size(buffers);
   if (buffersListSize === 0) return; // Do not waste resourses on recursion method calls and loops
 
-  const immutableBytesReadPerBuffer = initArrayWithValue(bytesReadPerBuffer, buffersListSize, 0);
+  let immutableBytesReadPerBuffer = null;
+  if(bytesReadPerBuffer) {
+    immutableBytesReadPerBuffer = _.map(bytesReadPerBuffer, value => value);
+  } else {
+    immutableBytesReadPerBuffer = _.map(buffers, buffer => buffer.length-1);
+  }
+
   const immutableCanReadStatus = initArrayWithValue(canReadStatus, buffersListSize, true);
 
   const value = _.reduce(buffers, (memo, buffer, key) => {
-    try {
-      if (immutableCanReadStatus[key]) {
-        const cursorToRead = immutableBytesReadPerBuffer[key];
-        const byte = buffer.readUInt8(cursorToRead);
-        const newMemo = memo ^ byte;
-        immutableBytesReadPerBuffer[key] = cursorToRead + 1;
-        return newMemo;
-      }
-    } catch (e) {
-      immutableCanReadStatus[key] = false;
-      return memo;
+    if (immutableCanReadStatus[key]) {
+      const cursorToRead = immutableBytesReadPerBuffer[key];
+      const byte = buffer.readUInt8(cursorToRead);
+      const newMemo = memo ^ byte;
+      immutableBytesReadPerBuffer[key] = cursorToRead - 1;
+      immutableCanReadStatus[key] = immutableBytesReadPerBuffer[key] >= 0;
+      return newMemo;
     }
+    return memo^0;
   }, 0);
 
   // Place the value in the buffer
@@ -175,6 +178,7 @@ const verify = (nick, z, uid, signature, verificationKey) => {
 
 const xoredBuffersAreZero = (buffers, callback) => {
   xorBuffers(buffers, (value) => {
+    console.log(value);
     const zeroBuffer = Buffer.alloc(value.length, 0);
     return callback(zeroBuffer.compare(value) === 0);
   });

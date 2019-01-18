@@ -391,14 +391,16 @@ function ChatRoomStatus() {
 
     if (allParticipantsHaveKeys) {
       const uid = _.reduce(listSorted, (memo, friend) => memo + friend.uidPart, '');
+      console.log('Generates uid', uid);
       this.setRoomMetadata(chatroom, 'uid', uid);
       getPreviousNext(listSorted, nakedJid, (current, previous, next) => {
+        console.log(previous.pubKey, next.pubKey);
         const zPrevious = cryptoHelpers.hashData(dh.computeSecret(previous.pubKey), uid);
         const zNext = cryptoHelpers.hashData(dh.computeSecret(next.pubKey), uid);
         try {
           cryptoHelpers.xorBuffers([zPrevious, zNext], (value) => {
             current.z = value;
-            current.zPrevious = zPrevious;
+            current.d = zNext;
             current.signature = cryptoHelpers.sign(participantjid, current.z, uid, current.signaturePrivKey);
             current.status = ParticipantStatus.PARAMETERS_CONFIGURED;
             callback(current.z, uid, current.signature, chatrooms[chatroom]);
@@ -410,8 +412,16 @@ function ChatRoomStatus() {
     }
   };
 
+  /**
+   * Set second phase parameters on each participant.
+   * @param {String} chatroom The chatroom that key gen is perfomed.
+   * @param {String} nick The participant nick.
+   * @param {String} uid The session id.
+   * @param {String} z The x parameter calculates on each participant
+   * @param {String} signature The cryptographic signature generated from user's jid,uid and z.
+   */
   this.setParamsFromSecondStep = (chatroom, nick, uid, z, signature, callback) => {
-    // if (chatrooms[chatroom].uid !== uid) return callback(new Error('Uid is not valid'));
+    
     return this.getParticipantByNick(chatroom, nick, (friend) => {
       if (!cryptoHelpers.verify(friend.jid, z, uid, signature, friend.signatureKey)) {
         friend.status = ParticipantStatus.SIGNATURE_ABORTED;
@@ -424,10 +434,8 @@ function ChatRoomStatus() {
        return memo && iteratedfriend.status === ParticipantStatus.PARAMETERS_CONFIGURED
       }, true);
       // console.log("Signature Verified", allParticipansHaveSameStatus);
-      if (allParticipansHaveSameStatus) {
-        // const buffers = _.map(chatrooms[chatroom].friends, (friend) => );
-        // cryptoHelpers.xoredBuffersAreZero([])
-      }
+      if (allParticipansHaveSameStatus) return callback(null, true); 
+      return callback(null, false);
     });
   };
 
@@ -442,6 +450,31 @@ function ChatRoomStatus() {
   };
 
   this.getChatroomMetadata = (chatroom, key) => chatrooms[chatroom][key];
+  
+  const generateBuffer = (value) => {
+    if(Buffer.isBuffer(value)) return value;
+    return Buffer.from(value, 'hex');
+  };
+
+  const calculateTempValuesforSecretKey = (listSorted, participantJid, uid, callback) => {
+    getPreviousNext(listSorted, participantJid, (current, previous, next) => {
+      if (!_.has(next, 'd')) {
+        return cryptoHelpers.xorBuffers([generateBuffer(current.d), generateBuffer(next.z)], (value) => {
+          next.d = value;
+          calculateTempValuesforSecretKey(listSorted, next.jid, uid, callback);
+        });
+      }
+      const buffers = _.map(listSorted, participant => participant.d);
+      buffers.push(generateBuffer(uid));
+      _.each(buffers, buffer => buffer.toString('hex'));
+      return callback(cryptoHelpers.hashBufferList(buffers));
+    });
+  };
+
+  this.generateFinalKey = (chatroom, participantJid, uid, callback) => {
+    const listSorted = _.sortBy(chatrooms[chatroom].friends, 'nick');
+    calculateTempValuesforSecretKey(listSorted, participantJid, uid, callback);
+  };
 }
 
 module.exports.ParticipantStatus = ParticipantStatus;

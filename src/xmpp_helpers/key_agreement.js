@@ -128,16 +128,22 @@ function GroupKeyAgreement(sendMessageCallback, ChatroomWithParticipants) {
         sendKeyAgreementSecondPhaseMessage(uid, z, signature, jidBare, stanza.attrs.from, sendMessageCallback);
         chatroom.keyAgreementParamsSent = true;
         console.log('Sending parameters');
-        ChatroomWithParticipants.setParamsFromSecondStep(chatroom, nick, uid, z, signature, (error) => {
-          console.error(error);
-          console.log('For all participants parameters have been set');
+        ChatroomWithParticipants.setParamsFromSecondStep(chatroom, nick, uid, z, signature, (error, status) => {
+          if(!error && status) {
+            ChatroomWithParticipants.generateFinalKey(chatroom, jidBare, uid, (key) => {
+              console.log('Final Key', key.toString('hex'));
+            });
+          }
         });
       });
     } else {
       // Handle the params there
-      ChatroomWithParticipants.setParamsFromSecondStep(chatroom, nick, uid, z, signature, (error) => {
-        console.error(error);
-        console.log('For all participants parameters have been set');
+      ChatroomWithParticipants.setParamsFromSecondStep(chatroom, nick, uid, z, signature, (error, status) => {
+        if (!error && status) {
+          ChatroomWithParticipants.generateFinalKey(chatroom, jidBare, uid, (key) => {
+            console.log('Final Key', key.toString('hex'));
+          });
+        }
       });
     }
   };

@@ -141,6 +141,16 @@ const hashData = (data, suid) => {
 };
 
 /**
+ * Hash a Bufferlist
+ * @param {Buffer[]} list 
+ */
+const hashBufferList = (buffers) => {
+  const hash = crypto.createHash('sha256');
+  _.each(buffers, (buffer)=> hash.update(buffer));
+  return hash.digest();
+};
+
+/**
  * Signing a Message for group Key Agreement.
  * @param {String} nick
  * @param {Buffer} z
@@ -187,6 +197,7 @@ const xoredBuffersAreZero = (buffers, callback) => {
 module.exports.createSelfKey = createSelfKey;
 module.exports.xorBuffers = xorBuffers;
 module.exports.hashData = hashData;
+module.exports.hashBufferList = hashBufferList;
 module.exports.sign = sign;
 module.exports.verify = verify;
 module.exports.xoredBuffersAreZero = xoredBuffersAreZero;
